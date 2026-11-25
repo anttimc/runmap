@@ -506,24 +506,6 @@ impl NumericGraph {
         let views = views(py, &self.owners)?;
         let attached = py
             .detach(|| {
-                let mut lengths = HashMap::new();
-                if owners.iter().any(|owner| owner.channel != 1) {
-                    for (index, (chunk, selected)) in
-                        views.iter().zip(&self.graph.selected).enumerate()
-                    {
-                        for (segment, enabled) in selected.iter().enumerate() {
-                            check_deadline(end)?;
-                            if *enabled {
-                                if let Some(length) = self.graph.lengths[index][segment] {
-                                    lengths.insert(
-                                        chunk.columns[SEGMENT_IDS].integer(segment),
-                                        length,
-                                    );
-                                }
-                            }
-                        }
-                    }
-                }
                 let hills = routing_input::attach_hills(
                     &owners,
                     &views,
@@ -531,7 +513,7 @@ impl NumericGraph {
                     &self.graph.selected,
                     end,
                 )?;
-                Ok::<_, RoutingError>((routing_input::attach(&owners, &lengths, end)?, hills))
+                Ok::<_, RoutingError>((routing_input::attach(&owners, &self.graph, end)?, hills))
             })
             .map_err(routing_error)?;
         let (attached, hills) = attached;

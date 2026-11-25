@@ -240,6 +240,15 @@ the stripped topology; copying unrelated packed inputs cannot satisfy it. The
 converter validates source records and publishes the completed directory together.
 Source schema 1/2 artifacts and their v1 companions remain readable unchanged.
 
+Optional covering indexes keep checksum metadata scans off payload table pages:
+numeric chunks use `(number, sha256)`, packed chunks use
+`(channel, number, sha256, byte_size)`, and hill detail uses
+`(segment_id, sha256, byte_size)`. Numeric exports also index separate legacy hill
+identity records by `(segment_id, sha256, raw_size)`. New exports/conversions create them;
+republishing an existing schema-3/schema-2 pair adds them without rewriting
+payloads. Index presence does not alter the format version, source identity, or
+validation requirements. Startup still hashes all ordered identity records.
+
 `chunks(number, channel, payload, sha256, byte_size)` uses the topology chunk ID
 and channel ID (1 hills, 2 environment, 3 signals) as its key. Every available
 channel covers every retained physical segment in that chunk, including empty

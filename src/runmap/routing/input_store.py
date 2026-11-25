@@ -8,6 +8,7 @@ from runmap import _routing_native
 from runmap.paths.numeric_database import numeric_chunk_ids
 from runmap.paths.routing_inputs import input_channels, read_input_payload, read_hill_payload
 from runmap.routing.deadlines import check_deadline
+from runmap.routing.chunk_loading import prepare_chunks
 from runmap.routing.prepared_inputs import InputRequirements
 from runmap.routing.types import Bounds
 
@@ -64,23 +65,31 @@ class SharedInputStore:
         result: list[_routing_native.RoutingInputChunk] = []
         if not requested:
             return result
-        for number in numeric_chunk_ids(self.numeric, bounds):
-            for channel in requested:
-                check_deadline(deadline)
-                key = number, channel
-                chunk = self.chunks.get(key)
-                if chunk is None:
-                    payload = read_input_payload(self.connection, number, channel)
-                    chunk = _routing_native.RoutingInputChunk(payload,
-                        timeout_seconds=None if deadline is None else max(0.0, deadline-monotonic()))
-                    check_deadline(deadline)
-                    if chunk.resident_bytes <= self.cache_bytes:
-                        self._evict(chunk.resident_bytes)
-                        self.chunks[key] = chunk
-                        self.resident_bytes += chunk.resident_bytes
-                else:
-                    self.chunks.move_to_end(key)
-                result.append(chunk)
+        keys = ((number, channel) for number in numeric_chunk_ids(self.numeric, bounds) for channel in requested)
+
+        def cached(key: tuple[int, int]) -> _routing_native.RoutingInputChunk | None:
+            check_deadline(deadline)
+            chunk = self.chunks.get(key)
+            if chunk is not None:
+                self.chunks.move_to_end(key)
+            return chunk
+
+        def read(key: tuple[int, int]) -> bytes:
+            check_deadline(deadline)
+            return read_input_payload(self.connection, *key)
+
+        def prepare(payload: bytes) -> _routing_native.RoutingInputChunk:
+            check_deadline(deadline)
+            return _routing_native.RoutingInputChunk(payload,
+                timeout_seconds=None if deadline is None else max(0.0, deadline-monotonic()))
+
+        for key, chunk in prepare_chunks(keys, cached, read, prepare):
+            check_deadline(deadline)
+            if key not in self.chunks and chunk.resident_bytes <= self.cache_bytes:
+                self._evict(chunk.resident_bytes)
+                self.chunks[key] = chunk
+                self.resident_bytes += chunk.resident_bytes
+            result.append(chunk)
         return result
 
     def clear(self) -> None:

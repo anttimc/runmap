@@ -20,6 +20,19 @@ Use the current uv setup for application development.
 
 ## Planning and implementation history
 
+The [2026-11-25 loading follow-up](history/2026-11-25-routing-loading.md)
+records indexed startup scans, bounded pipelined chunk preparation, reused segment
+length lookups, and 250 matching control/new responses.
+
+The [2026-11-25 routing storage cleanup](history/2026-11-25-routing-storage-cleanup.md)
+records deletion of obsolete SQLite generations, retained active datasets, checksums,
+and post-cleanup route validation. Historical reports retain their original results;
+some old binary artifacts referenced by them have been removed.
+
+The [2026-11-25 routing baseline](history/2026-11-25-routing-baseline.md)
+records multiple starts, format/coverage controls, fresh workers, paired requests,
+and real browser timing, with individual samples and pending OS-cache-cold checks.
+
 The [2026-11-13 compact hill follow-up](history/2026-11-13-compact-hill-inputs.md)
 records the packed-hill regression fix, topology-only conversion, compressed input
 storage, response equivalence, and remaining interaction latency.

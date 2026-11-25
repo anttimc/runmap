@@ -1,9 +1,11 @@
 """Benchmarks distinguish full requests from raw numeric-buffer access."""
 
 from pathlib import Path
+from contextlib import closing
 from tempfile import TemporaryDirectory
 import tracemalloc
 import unittest
+from unittest.mock import patch
 
 from rasterio.warp import transform
 
@@ -14,13 +16,38 @@ from runmap.experiments.benchmark_numeric_chunks import probe_numeric_window
 from runmap.experiments.benchmark_run_latency import measure_worker
 from runmap.experiments.benchmark_native_routing import benchmark_native_routing
 from runmap.experiments.benchmark_routing_edits import EditBenchmarkSettings, EditScenario, measure_edits
-from runmap.paths.database import export_network_database
+from runmap.experiments import benchmark_routing_edits
+from runmap.paths.database import export_network_database, network_metadata, open_network_database, query_network
+from runmap.experiments.prepare_routing_benchmark import prepare_control
 from runmap.paths.numeric_database import export_numeric_database
 from test_database_features import BOUNDS
 from test_path_database import publish_fixture
 
 
 class RoutingBenchmarkTests(unittest.TestCase):
+    def test_coverage_control_preserves_source_samples_and_rebinds_identity(self) -> None:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, _, _ = publish_fixture(root)
+            database = root / "network.sqlite"
+            export_network_database(source, database)
+            bounds = (374500, 6674500, 375700, 6675500)
+            control = root / "control"
+            prepare_control(database, control, bounds)
+            with closing(open_network_database(database)) as original, closing(
+                    open_network_database(control / "network.sqlite")) as extracted:
+                expected = query_network(original, bounds)
+                actual = query_network(extracted, bounds)
+                self.assertEqual(actual.graph, expected.graph)
+                self.assertEqual(actual.measurements, expected.measurements)
+                self.assertNotEqual(network_metadata(original).dataset_id, network_metadata(extracted).dataset_id)
+            self.assertTrue((control / "numeric-routing-v2.sqlite").is_file())
+            with self.assertRaises(FileExistsError):
+                prepare_control(database, control, bounds)
+            with self.assertRaises(ValueError):
+                prepare_control(database, root / "empty", (375000, 6674500, 375000, 6675500))
+            self.assertFalse((root / "empty").exists())
+
     def test_edit_sequence_preserves_results_and_disables_global_timers_for_concurrency(self) -> None:
         with TemporaryDirectory() as directory:
             root = Path(directory)
@@ -34,12 +61,17 @@ class RoutingBenchmarkTests(unittest.TestCase):
             moved = EditScenario(name="moved", home=first.home, turnaround=(lon[2], lat[2]),
                                  preferences=PreferencesRequest(hills="high"))
             original_chunk = _routing_native.NumericChunk
-            report = measure_edits(database, (first, moved), EditBenchmarkSettings(repeats=2, concurrency=2))
+            report = measure_edits(database, (first, moved), EditBenchmarkSettings(
+                repeats=2, concurrency=2, concurrent_batches=3))
             self.assertIs(_routing_native.NumericChunk, original_chunk)
             self.assertEqual(report["first_pass"][0]["cache_before"]["total_bytes"], 0)
             self.assertGreater(report["first_pass"][0]["phase_calls"]["chunk_prepare"], 0)
             self.assertGreater(report["first_pass"][0]["phases_ms"]["chunk_access"], 0)
             self.assertLessEqual(report["final_cache"]["total_bytes"], report["cache_budget_bytes"])
+            self.assertTrue(report["equivalent_to_first_pass"])
+            self.assertEqual(len(report["concurrent_batches"]), 3)
+            self.assertGreater(report["concurrent_requests_per_s"], 0)
+            self.assertEqual(report["os_cache_state"], "uncontrolled")
             for name in ("baseline", "moved"):
                 self.assertTrue(report["summaries"][name]["equivalent"])
                 self.assertEqual(report["summaries"][name]["statuses"], ["complete"]*2)
@@ -48,6 +80,33 @@ class RoutingBenchmarkTests(unittest.TestCase):
                 for sample in batch:
                     self.assertIsNone(sample["cache_before"])
                     self.assertEqual(set(sample["phases_ms"]), {"json_serialization"})
+
+    def test_edit_benchmark_rejects_unusable_measurement_conditions(self) -> None:
+        scenario = EditScenario(name="baseline", home=(24.8, 60.2), turnaround=(24.81, 60.21))
+        for settings in (EditBenchmarkSettings(timeout_s=float("nan")),
+                         EditBenchmarkSettings(timeout_s=0),
+                         EditBenchmarkSettings(concurrent_batches=1),
+                         EditBenchmarkSettings(concurrency=2, concurrent_batches=-1)):
+            with self.subTest(settings=settings), self.assertRaises(ValueError):
+                measure_edits(Path("unused.sqlite"), (scenario,), settings)
+
+    def test_edit_equivalence_includes_the_first_uncached_response(self) -> None:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, _, _ = publish_fixture(root)
+            database = root / "network.sqlite"
+            export_network_database(source, database)
+            export_numeric_database(database, root / "numeric-routing-v2.sqlite")
+            lon, lat = transform("EPSG:3067", "EPSG:4326", [375025, 375075], [6675000]*2)
+            scenario = EditScenario(name="baseline", home=(lon[0], lat[0]), turnaround=(lon[1], lat[1]))
+            with patch.object(benchmark_routing_edits, "_measure_edit", side_effect=[
+                dict(name="baseline", response_sha256="cold", elapsed_ms=1, phases_ms={}, status="complete"),
+                dict(name="baseline", response_sha256="warm", elapsed_ms=1, phases_ms={}, status="complete"),
+                dict(name="baseline", response_sha256="warm", elapsed_ms=1, phases_ms={}, status="complete"),
+            ]):
+                report = measure_edits(database, (scenario,), EditBenchmarkSettings(repeats=2))
+            self.assertTrue(report["summaries"]["baseline"]["equivalent"])
+            self.assertFalse(report["equivalent_to_first_pass"])
 
     def test_native_benchmark_compares_run_costs_and_labels_preparation(self) -> None:
         with TemporaryDirectory() as directory:

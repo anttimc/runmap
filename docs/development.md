@@ -412,6 +412,13 @@ bound. Only missing chunks are read and prepared. Each new rectangle still needs
 a merged node lookup, selected-segment records, and flags for connections beyond
 the boundary.
 
+Missing topology and packed-input chunks use a two-record preparation pipeline.
+SQLite reads and LRU updates stay under the dataset preparation lock; up to two
+independent native validations can overlap reads and decompression. The pipeline
+keeps result order stable and propagates deadlines and validation failures. This
+bounds queued records, not total active-request memory. Unrelated requests still
+wait for the dataset lock.
+
 Without packed inputs, enabled environment and signal channels load for each
 area. With those preferences Off, planning skips the loads. After choosing the
 final window, the server reads environment observations and unknown lengths only
@@ -465,6 +472,18 @@ hill columns/detail from topology, compresses input records, and rebinds the
 pair's identity. It does not replace source artifacts or change the base
 `export-numeric` command, which still produces a version-2 conversion source.
 
+New packed exports and conversions include covering indexes for startup identity
+scans. Validation still hashes every ordered checksum/size record, checks the
+paired generation, and verifies payload checksums on load. Existing files remain
+compatible. To add these indexes to an existing compressed pair, run the same
+converter with its `numeric-routing-v3.sqlite` and `routing-inputs-v2.sqlite` as
+inputs and a new output directory. That path verifies stored payload sizes and
+checksums, copies the pair without decoding or recompressing payloads, and
+preserves the dataset and routing-input identities.
+Keep the original pair until validation of the new generation is complete.
+The [November 25 loading follow-up](archive/history/2026-11-25-routing-loading.md)
+records the indexed pair, reproduction details, and control/new measurements.
+
 Packed search loads bytes directly into validated native channel chunks, avoiding
 per-interval Python records. Overlapping graphs share environment vectors and hill
 totals in contiguous chunk arrays, addressed directly by chunk and segment during
@@ -481,6 +500,14 @@ record the earlier hill regression; the
 records the revised representation and remaining latency limits. Packed artifacts
 remain optional pending broader workload and deployment acceptance.
 
+The [November 25 storage cleanup](archive/history/2026-11-25-routing-storage-cleanup.md)
+records removed historical generations and converter intermediates, with checksums
+and retained-file validation. The default numeric-v2/raw inputs and current full/
+regional compressed pairs remain available. A compressed generation needs its
+paired input file and shared network/environment/signal sources, but not its old
+numeric-v2/raw conversion inputs. The cleanup record includes commands to recreate
+the removed regional conversion inputs from the retained network.
+
 For loads using the shared store, `payload_load_ms` includes preparation of native
 chunk misses; `index_prepare_ms` measures area assembly and optional cost attachment.
 Complete-request benchmarks separately report `route_input_diagnostics` for the
@@ -496,6 +523,79 @@ independent of the graph cache. Display and inspection queries read numeric
 endpoint IDs alongside the requested intervals, without a Python routing graph.
 The snapshot byte/TTL budget charges these independent buffers; graph-cache
 eviction does not invalidate a snapshot.
+
+#### Routing performance baselines
+
+Use `benchmark_routing_edits` with a saved scenario array to measure changed
+preferences and endpoints. Each entry has a unique `name`, WGS84 `home` and
+`turnaround` coordinate pairs, and optional API `preferences` and `settings`.
+The [November 25 baseline](archive/history/2026-11-25-routing-baseline.md) records
+the measured scenarios, conditions, artifact identities, and results.
+
+```sh
+uv run --offline --no-sync python -m runmap.experiments.benchmark_routing_edits \
+  artifacts/hill-fix-2026-11-13/compressed/network.sqlite \
+  --scenarios docs/archive/history/2026-11-25-routing-scenarios.json \
+  --repeats 10 --concurrency 2 --concurrent-batches 20 \
+  --environment data/paths/prepared/helsinki-capital-area/environment-join.sqlite \
+  --environment-raster-bundle data/environment/prepared/helsinki-capital-area-v3 \
+  --report artifacts/routing-baseline/edits.json
+```
+
+The command creates a fresh worker. It records startup identity-scan phases,
+first-pass and repeated request phases, cache accounting, response fingerprints,
+process peak RSS, and empirical percentiles. Sustained concurrency uses paired
+requests for the first and last scenarios; `--concurrent-batches` defaults to the
+serial repeat count. Concurrent requests disable global phase instrumentation.
+All repeated and concurrent responses are compared with their first-pass
+fingerprints. Peak RSS is a process high-water mark, not current resident memory.
+Use a one-entry scenario file in independent workers to measure first channel
+activation. Empty application caches do not establish cold OS storage.
+`--os-cache-note` records an external storage-cache procedure; the harness does
+not reset caches itself. Preserve its actual command, timestamps, and exit status.
+The November 25 report distinguishes user-deferred OS-cache-cold checks from
+the completed fresh-worker measurements.
+
+For a coverage control from the same source snapshot and unchanged terrain
+samples, use a new destination and EPSG:3067 bounds in metres:
+
+```sh
+uv run --offline --no-sync python -m runmap.experiments.prepare_routing_benchmark \
+  data/paths/prepared/helsinki-capital-area/network.sqlite \
+  artifacts/routing-baseline/local-control \
+  --bounds 369828 6669508 385828 6685508
+```
+
+This re-prepares boundary/access features and publishes new dataset and
+measurement identities, followed by a numeric-v2 export. It preserves original
+segment records and sampled measurements; it does not invent extra coverage.
+Compare interior requests, record their route/traversal fingerprints and lengths,
+and check boundary retries before attributing a difference to coverage size.
+
+For browser timing, use the real API and Vite servers above and an isolated Chrome
+debugger on port 9234. Headless rendering needs
+`--use-angle=swiftshader --enable-unsafe-swiftshader`; record whether software or
+hardware rendering was used. Run:
+
+```sh
+node web/scripts/benchmark-routing.mjs \
+  docs/archive/history/2026-11-25-routing-scenarios.json \
+  artifacts/routing-baseline/browser.json 10
+```
+
+`RUNMAP_DEBUG_PORT` and `RUNMAP_WEB_ORIGIN` override the debugger and page origins.
+The script opens and closes its own tab, exposes the map through the development
+module, and uses actual planner controls and HTTP responses. It measures from
+control edits and an immediate explicit Generate action until the route source
+is loaded and a rendered route feature is present. Header receipt, body receipt
+and JSON decoding, and route drawing have cumulative timestamps from the edit.
+Byte sizes describe re-encoded decoded JSON rather than transport bytes.
+The initial viewport becomes idle before timing. The current UI requires Generate;
+human waiting before that action is excluded. Intermediate pins and automatic
+regeneration are not exercised. Reports are saved after every sample so failures
+retain partial evidence. Fix viewport, network, hardware, worker count, and
+percentile before comparing runs; local measurements do not establish general
+interaction acceptance.
 
 The storage layer can convert an existing prepared graph without new
 downloads or SpatiaLite:

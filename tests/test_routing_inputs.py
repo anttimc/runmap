@@ -25,12 +25,20 @@ from runmap.paths.numeric_hills import read_hill_intervals
 from runmap.paths.routing_inputs import (
     export_routing_inputs, input_channels, input_identity, main, open_routing_inputs,
     read_hill_payload, read_input_payload,
+    _identity_record,
 )
 from runmap.routing.signals import SIGNAL_MODEL
 from test_path_database import publish_fixture
 
 
 class RoutingInputTests(unittest.TestCase):
+    def test_identity_fast_path_preserves_canonical_json_including_unusual_records(self) -> None:
+        for record in ((123, "a" * 64, 456), (-1, "ABC012", 0),
+                       (1, "", 0), (1, 'quote"\\\n', 8), (2, "ää🗺", 10),
+                       (1.5, "abc", 4), (True, None, 4)):
+            self.assertEqual(_identity_record(*record),
+                             (json.dumps(record, separators=(",", ":"), allow_nan=False) + "\n").encode())
+
     def setUp(self) -> None:
         temporary = TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -145,6 +153,27 @@ class RoutingInputTests(unittest.TestCase):
                 self.assertEqual(intervals[0, 0], 0)
                 self.assertAlmostEqual(intervals[-1, 1], 100)
                 self.assertTrue(np.any(intervals[:, 2:9] != intervals[:, 9:16]))
+
+    def test_graph_length_lookup_preserves_attachment_validation_and_recovery(self) -> None:
+        self._export()
+        topology = [payload for (payload,) in self.numeric.execute("SELECT payload FROM numeric_chunks ORDER BY number")]
+        with closing(sqlite3.connect(self.output)) as connection:
+            payloads = [read_input_payload(connection, number, 2) for (number,) in connection.execute(
+                "SELECT number FROM chunks WHERE channel=2 ORDER BY number")]
+        chunks = [_routing_native.RoutingInputChunk(payload) for payload in payloads]
+        graph = _routing_native.NumericGraph(topology)
+        for invalid, message in ((chunks[:-1], "lack a selected segment"),
+                                 (chunks + chunks[:1], "Duplicate")):
+            with self.assertRaisesRegex(ValueError, message):
+                graph.set_input_chunks(invalid)
+        changed = bytearray(payloads[0])
+        for offset, value in ((32, 200.0), (64, 80.0), (120, 80.0), (128, 200.0)):
+            struct.pack_into("<d", changed, offset, value)
+        with self.assertRaisesRegex(ValueError, "chainage does not match"):
+            graph.set_input_chunks([_routing_native.RoutingInputChunk(bytes(changed)), *chunks[1:]])
+        self.assertFalse(graph.environment_prepared)
+        graph.set_input_chunks(chunks)
+        self.assertTrue(graph.environment_prepared)
 
     def test_legacy_inline_hills_match_separated_intervals(self) -> None:
         export_routing_inputs(self.numeric_path, self.output)

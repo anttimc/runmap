@@ -88,9 +88,16 @@ def _hill_detail_identity(numeric: sqlite3.Connection) -> str:
     """Bind separated hill distributions with constant-memory metadata scanning."""
     digest = hashlib.sha256()
     for row in numeric.execute("SELECT segment_id, sha256, raw_size FROM hill_intervals ORDER BY segment_id"):
-        digest.update(json.dumps(row, separators=(",", ":"), allow_nan=False).encode())
-        digest.update(b"\n")
+        digest.update(_identity_record(*row))
     return digest.hexdigest()
+
+
+def _identity_record(number: object, checksum: object, size: object) -> bytes:
+    """Encode ordinary checksum records without constructing a JSON encoder per row."""
+    if (type(number) is int and type(size) is int and isinstance(checksum, str)
+            and checksum.isascii() and checksum.isalnum()):
+        return f'[{number},"{checksum}",{size}]\n'.encode("ascii")
+    return (json.dumps((number, checksum, size), separators=(",", ":"), allow_nan=False) + "\n").encode()
 
 
 def packed_hill_identity(connection: sqlite3.Connection) -> str:
@@ -101,8 +108,7 @@ def packed_hill_identity(connection: sqlite3.Connection) -> str:
             "SELECT segment_id, sha256, byte_size FROM hill_details ORDER BY segment_id"):
         digest.update(query.encode())
         for row in connection.execute(query):
-            digest.update(json.dumps(row, separators=(",", ":")).encode())
-            digest.update(b"\n")
+            digest.update(_identity_record(*row))
     return digest.hexdigest()
 
 
@@ -145,6 +151,21 @@ def _schema(connection: sqlite3.Connection) -> None:
             sha256 TEXT NOT NULL, byte_size INTEGER NOT NULL
         );
     """)
+
+
+def index_input_identity(connection: sqlite3.Connection) -> None:
+    """Keep startup validation scans separate from the much larger payload records."""
+    connection.execute("CREATE INDEX IF NOT EXISTS hill_detail_identity ON hill_details(segment_id, sha256, byte_size)")
+    connection.execute("CREATE INDEX IF NOT EXISTS input_chunk_identity ON chunks(channel, number, sha256, byte_size)")
+
+
+def verify_input_storage(connection: sqlite3.Connection) -> None:
+    """Check stored bytes before copying a generation without recompression."""
+    for table in ("chunks", "hill_details"):
+        for payload, checksum, size in connection.execute(f"SELECT payload, sha256, byte_size FROM {table}"):
+            if (not isinstance(payload, bytes) or len(payload) != size
+                    or hashlib.sha256(payload).hexdigest() != checksum):
+                raise ValueError("Routing input storage checksum or byte count mismatch")
 
 
 def _segment_lengths(chunk: NumericChunk) -> dict[int, float]:
@@ -286,6 +307,7 @@ def export_routing_inputs(numeric_path: Path, destination: Path, *,
                                        ("format_version", FORMAT_VERSION), ("identity", identity),
                                        ("channels", channels))))
                 _write_chunks(target, numeric, environment, signals, channels)
+                index_input_identity(target)
         os.link(staging, destination)
     finally:
         staging.unlink(missing_ok=True)

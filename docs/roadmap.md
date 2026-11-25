@@ -1,7 +1,7 @@
 # Roadmap
 
 Outstanding work. Product direction reviewed 2026-11-12; detailed backlog last
-reviewed 2026-11-11. See the [guide](guide.md) for delivered
+reviewed 2026-11-11; routing baselines updated 2026-11-25. See the [guide](guide.md) for delivered
 features and [architecture](architecture.md) for implementation details.
 Implementation, automated checks, and local runner acceptance are separate.
 Record reproducible inputs, dataset/model/settings identities, and machine/toolchain
@@ -97,23 +97,34 @@ Selective SQLite loading, packed data, and bounded native working sets are
 implemented. See [prepared data](reference/prepared-data.md#prepared-network-sqlite-database)
 for contracts. Follow the [scalability proposal](routing-scalability.md):
 
-- Extend the [November 12 backend edit measurements](archive/history/2026-11-12-shared-store-measurements.md)
-  to more locations, larger prepared coverage at fixed route size, and visible
-  browser latency. Target runs up to 40 km with
-  a revised route visible within one second of a settings change or pin release.
-  Fix benchmark hardware, concurrency, network conditions, and percentile; report
-  warm edits, cold-area requests, and process-cold requests separately.
-- Extend the [packed-input measurements](archive/history/2026-11-13-packed-routing-inputs.md)
-  to larger coverage, additional starts, cold storage, and sustained concurrency.
-  Validate the compact hill arrays, compressed input loading, and topology-only
-  generation across those workloads before making packed inputs standard.
-  Reduce cold hill-channel activation and startup identity-scanning latency;
-  restored warm-edit performance does not establish first-activation acceptance.
-  Extend
-  shared chunk reuse to avoid area-wide index assembly and serialize only related
-  loads. Bound in-flight memory.
-  Add cooperative cancellation and bounded
-  admission for superseded edits. See [proposed boundaries](routing-scalability.md#proposed-architectural-boundaries).
+- **Deferred by the user:** OS-cache-cold checks in the
+  [November 25 baseline](archive/history/2026-11-25-routing-baseline.md#os-cache-cold-validation).
+  No purge succeeded; execution requires local administrator authentication.
+  Multiple starts, a 2.5× coverage comparison at fixed route size,
+  fresh-worker/channel probes, sustained paired requests, and 165 real browser
+  requests are recorded. Preserve these as the control for subsequent changes.
+- Meet the one-second visible-update target for runs up to 40 km. The baseline
+  fixes one M5/16 GiB machine, 128 MiB routing retention, loopback networking,
+  serial/two-request workloads, and empirical p95; it does not establish general
+  acceptance. Validate hardware-GPU/mobile behavior and the intended deployment
+  worker, network, memory, and sustained-load limits. The current UI still requires
+  Generate after edits; intermediate pins remain planned.
+- Reduce first hill-channel activation under cache pressure. Validate indexed
+  startup scans and two-record pipelined preparation on deployment storage;
+  these are implemented while retaining full identity validation.
+  The [loading follow-up](archive/history/2026-11-25-routing-loading.md) records
+  local checks and remaining activation variability.
+  The recorded format/coverage comparisons validate compact hill arrays,
+  compressed loading, and topology-only generation for the measured workloads;
+  packed inputs remain optional pending cold-storage and deployment acceptance.
+  Repeated hill activation under mixed-channel cache pressure remains slower than
+  legacy, despite much faster mixed preferences and lower peak RSS.
+- Extend shared chunk reuse to avoid merged area-wide connection/channel index
+  assembly and serialize only related requests. Independent chunk preparation
+  within a request now overlaps reads with at most two pending records; bound
+  total in-flight request memory as well. Add cooperative cancellation and bounded
+  admission for superseded edits. See
+  [proposed boundaries](routing-scalability.md#proposed-architectural-boundaries).
 - Prototype directed landmark lower bounds on a relaxed distance graph; validate
   overlays, access restrictions, signal states, and dataset identities. Compare
   full latency and memory against the current geometric heuristic.
@@ -139,9 +150,9 @@ Other remaining work:
 - Reduce temporary JSON/feature decoding in the reference loader if measured
   latency or peak memory justifies it. Preserve shared policy topology, artifact
   identities, and local indices; measure memory and bounded-search time.
-- Extend the recorded chunk-reuse measurements to additional starts, genuinely
-  cold storage, sustained concurrency, and larger datasets at fixed route size.
-  Further incremental/hierarchical search, spatial
+- Use the [recorded scaling baseline](archive/history/2026-11-25-routing-baseline.md)
+  for chunk-reuse comparisons, completing its pending cold-storage checks before
+  claiming storage acceptance. Further incremental/hierarchical search, spatial
   batching, and caching should follow profiles and preserve valid cost bounds.
   Address oversized graphs that bypass the cache and active-channel preparation;
   preserve selected-route diagnostics. See the

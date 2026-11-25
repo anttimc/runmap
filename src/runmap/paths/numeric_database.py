@@ -163,6 +163,8 @@ def export_numeric_database(source_path: Path, destination: Path) -> None:
             with target:
                 metadata = _write_metadata(source, target)
                 _write_chunks(source, target, metadata)
+                target.execute("CREATE INDEX numeric_chunk_identity ON numeric_chunks(number, sha256)")
+                target.execute("CREATE INDEX numeric_hill_identity ON hill_intervals(segment_id, sha256, raw_size)")
         os.link(staging, destination)
     finally:
         staging.unlink(missing_ok=True)

@@ -1,0 +1,41 @@
+[
+  {
+    "name": "local_distance",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815,
+      60.225
+    ],
+    "settings": {
+      "avoidance_ratio": 0
+    }
+  },
+  {
+    "name": "local_shaped",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815,
+      60.225
+    ]
+  },
+  {
+    "name": "local_hills",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815,
+      60.225
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  }
+]

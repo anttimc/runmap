@@ -16,7 +16,7 @@ from runmap.paths.numeric_database import open_numeric_database, read_numeric_pa
 from runmap.paths.numeric_format import NumericChunk, decode_numeric_chunk, encode_numeric_chunk
 from runmap.paths.routing_inputs import (
     _schema, compress_payload, input_channels, input_identity, open_routing_inputs, packed_hill_identity,
-    read_hill_payload, read_input_payload,
+    read_hill_payload, read_input_payload, index_input_identity, verify_input_storage,
 )
 
 
@@ -44,6 +44,12 @@ def _compact_topology(source: sqlite3.Connection, target: sqlite3.Connection,
 
 
 def _compact_inputs(source: sqlite3.Connection, target: sqlite3.Connection) -> None:
+    if source.execute("PRAGMA user_version").fetchone()[0] == 2:
+        verify_input_storage(source)
+        source.backup(target)
+        with target:
+            index_input_identity(target)
+        return
     _schema(target)
     target.execute("PRAGMA user_version=2")
     target.executemany("INSERT INTO metadata VALUES (?, ?)", source.execute("SELECT key, value FROM metadata"))
@@ -59,6 +65,7 @@ def _compact_inputs(source: sqlite3.Connection, target: sqlite3.Connection) -> N
         payload = compress_payload(read_hill_payload(source, segment))
         target.execute("INSERT INTO hill_details VALUES (?, ?, ?, ?)",
                        (segment, payload, hashlib.sha256(payload).hexdigest(), len(payload)))
+    index_input_identity(target)
     target.commit()
 
 
@@ -85,7 +92,14 @@ def compact_routing(numeric_path: Path, input_path: Path, destination: Path, *,
             packed = stack.enter_context(closing(sqlite3.connect(staging / "routing-inputs-v2.sqlite")))
             _compact_inputs(inputs, packed)
             topology = stack.enter_context(closing(sqlite3.connect(staging / "numeric-routing-v3.sqlite")))
-            _compact_topology(numeric, topology, packed)
+            if numeric.execute("PRAGMA user_version").fetchone()[0] == 3:
+                for (number,) in numeric.execute("SELECT number FROM numeric_chunks ORDER BY number"):
+                    read_numeric_payload(numeric, number, verify_checksums=True)
+                numeric.backup(topology)
+            else:
+                _compact_topology(numeric, topology, packed)
+            with topology:
+                topology.execute("CREATE INDEX IF NOT EXISTS numeric_chunk_identity ON numeric_chunks(number, sha256)")
             with packed:
                 packed.execute("UPDATE metadata SET value=? WHERE key='identity'",
                                (json.dumps(input_identity(topology, environment, signals)),))

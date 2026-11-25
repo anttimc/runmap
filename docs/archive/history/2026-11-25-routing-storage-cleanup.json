@@ -1,0 +1,216 @@
+{
+  "status": "complete",
+  "recorded_at": "2026-11-25T12:20:22.677427+00:00",
+  "files": [
+    {
+      "path": "data/paths/prepared/helsinki-capital-area/network.schema2-20261022-173402.sqlite",
+      "size_bytes": 4512153600,
+      "allocated_bytes": 4513136640,
+      "device": 16777232,
+      "inode": 4259210,
+      "link_count": 1,
+      "sha256": "e70c09c89c0cfec65305e50e0d8356484cf666cc57527c5ba5e1fa80db821fa0",
+      "deleted": true
+    },
+    {
+      "path": "data/paths/prepared/helsinki-capital-area/numeric-routing-policy-union.sqlite",
+      "size_bytes": 740032512,
+      "allocated_bytes": 755720192,
+      "device": 16777232,
+      "inode": 4390522,
+      "link_count": 2,
+      "sha256": "64cc7eaea05f4aa61c5ff2c1120ce4e6bd8b1bef3c84afe3c7c0330ec42cf445",
+      "deleted": true
+    },
+    {
+      "path": "data/paths/prepared/helsinki-capital-area/numeric-routing-v2-before-split-hills.sqlite",
+      "size_bytes": 740032512,
+      "allocated_bytes": 755720192,
+      "device": 16777232,
+      "inode": 4390522,
+      "link_count": 2,
+      "sha256": "64cc7eaea05f4aa61c5ff2c1120ce4e6bd8b1bef3c84afe3c7c0330ec42cf445",
+      "deleted": true
+    },
+    {
+      "path": "data/paths/prepared/helsinki-capital-area/numeric-routing-separate-hills.sqlite",
+      "size_bytes": 887087104,
+      "allocated_bytes": 890232832,
+      "device": 16777232,
+      "inode": 4413944,
+      "link_count": 1,
+      "sha256": "1f62c80743f7c9cedeb0edcbba66994672db11589d1169cb55f3a31cb2d502fc",
+      "deleted": true
+    },
+    {
+      "path": "data/paths/prepared/helsinki-capital-area/numeric-routing-split-hills.sqlite",
+      "size_bytes": 619126784,
+      "allocated_bytes": 621154304,
+      "device": 16777232,
+      "inode": 4421557,
+      "link_count": 2,
+      "sha256": "28161f3f7b8fc62ccd62ae6ae54171b59ff43f23eeb9652d85667a2a23760104",
+      "deleted": true
+    },
+    {
+      "path": "data/paths/prepared/helsinki-capital-area/numeric-routing-v1.sqlite",
+      "size_bytes": 773685248,
+      "allocated_bytes": 788987904,
+      "device": 16777232,
+      "inode": 4295250,
+      "link_count": 1,
+      "sha256": "f4c9815aae2d7a53dc0940113ee6cd3419d9472df5ebd8ad71319072a953b507",
+      "deleted": true
+    },
+    {
+      "path": "data/paths/prepared/helsinki-capital-area/numeric-routing-v2-before-policy-union.sqlite",
+      "size_bytes": 776671232,
+      "allocated_bytes": 789012480,
+      "device": 16777232,
+      "inode": 4308195,
+      "link_count": 1,
+      "sha256": "bf6f45c33e5d3a152e482cd0ff11cf006e8575abe16a1b0f4464bc2c8f45718a",
+      "deleted": true
+    },
+    {
+      "path": "data/paths/prepared/helsinki-capital-area/signals-before-movement-v2.sqlite",
+      "size_bytes": 9400320,
+      "allocated_bytes": 9445376,
+      "device": 16777232,
+      "inode": 5776596,
+      "link_count": 1,
+      "sha256": "66f50553db8364886cc08a690bc46076580c9c692140363d178373dc255cf661",
+      "deleted": true
+    },
+    {
+      "path": "data/paths/prepared/helsinki-capital-area/signals-map-v2.sqlite",
+      "size_bytes": 10887168,
+      "allocated_bytes": 11599872,
+      "device": 16777232,
+      "inode": 5818448,
+      "link_count": 1,
+      "sha256": "809652f859c15669ec4d7faf82e7ab245a4bb84ec02bd49bba0d04355a2846ed",
+      "deleted": true
+    },
+    {
+      "path": "data/paths/tertiary-rebuild/previous-20261025-123736/prepared/helsinki-capital-area/network.sqlite",
+      "size_bytes": 5144526848,
+      "allocated_bytes": 5153173504,
+      "device": 16777232,
+      "inode": 4279799,
+      "link_count": 1,
+      "sha256": "90756eb05483c1bd147e29cc4ed9c5a90cc5a1a629fb58b497671e66b4e5134e",
+      "deleted": true
+    },
+    {
+      "path": "data/paths/tertiary-rebuild/previous-20261025-123736/prepared/helsinki-capital-area/numeric-routing-v2.sqlite",
+      "size_bytes": 619126784,
+      "allocated_bytes": 621154304,
+      "device": 16777232,
+      "inode": 4421557,
+      "link_count": 2,
+      "sha256": "28161f3f7b8fc62ccd62ae6ae54171b59ff43f23eeb9652d85667a2a23760104",
+      "deleted": true
+    },
+    {
+      "path": "artifacts/hill-fix-2026-11-13/compact/numeric-routing-v3.sqlite",
+      "size_bytes": 327987200,
+      "allocated_bytes": 327987200,
+      "device": 16777232,
+      "inode": 6162680,
+      "link_count": 1,
+      "sha256": "a7815ac80b516ac591d2ad351f647fdcc9df139c4fbe6be61edd389142f46ee1",
+      "deleted": true
+    },
+    {
+      "path": "artifacts/hill-fix-2026-11-13/compact/routing-inputs-v1.sqlite",
+      "size_bytes": 911515648,
+      "allocated_bytes": 911515648,
+      "device": 16777232,
+      "inode": 6162719,
+      "link_count": 1,
+      "sha256": "527af8e83944ef7f6f195bdeeccbc1a36394b36b601a4149647dfc8dc8b97b34",
+      "deleted": true
+    },
+    {
+      "path": "artifacts/packed-inputs-2026-11-13/inputs-before-identity-fix.sqlite",
+      "size_bytes": 911515648,
+      "allocated_bytes": 922791936,
+      "device": 16777232,
+      "inode": 6089786,
+      "link_count": 1,
+      "sha256": "ea11dddb11447367670481ea67a1e76dfb2f92d27dadf8b561c8110ccdb6409a",
+      "deleted": true
+    },
+    {
+      "path": "artifacts/routing-baseline-2026-11-25/coverage-16km/numeric-routing-v2.sqlite",
+      "size_bytes": 250281984,
+      "allocated_bytes": 251940864,
+      "device": 16777232,
+      "inode": 6755010,
+      "link_count": 1,
+      "sha256": "8adcbd97e610393338341daa99f35965fa952497d2db9bde38360698b4cd4137",
+      "deleted": true
+    },
+    {
+      "path": "artifacts/routing-baseline-2026-11-25/coverage-16km/routing-inputs-v1.sqlite",
+      "size_bytes": 217731072,
+      "allocated_bytes": 218542080,
+      "device": 16777232,
+      "inode": 6755565,
+      "link_count": 1,
+      "sha256": "641213c01a3bd7ab815f244bbb9c15b855da8e6476743b7c8cee9cc315c4efe0",
+      "deleted": true
+    }
+  ],
+  "symlinks": [
+    {
+      "path": "artifacts/hill-fix-2026-11-13/compact/network.sqlite",
+      "target": "/Users/anttimc/coding/runmap/data/paths/prepared/helsinki-capital-area/network.sqlite",
+      "deleted": true
+    },
+    {
+      "path": "artifacts/hill-fix-2026-11-13/compact/signals.sqlite",
+      "target": "/Users/anttimc/coding/runmap/data/paths/prepared/helsinki-capital-area/signals.sqlite",
+      "deleted": true
+    }
+  ],
+  "protected_paths": [
+    "data/paths/prepared/helsinki-capital-area/network.sqlite",
+    "data/paths/prepared/helsinki-capital-area/numeric-routing-v2.sqlite",
+    "data/paths/prepared/helsinki-capital-area/routing-inputs-v1.sqlite",
+    "data/paths/prepared/helsinki-capital-area/environment-join.sqlite",
+    "data/paths/prepared/helsinki-capital-area/signals.sqlite",
+    "data/paths/prepared/helsinki-capital-area/signals-map-movements-v2.sqlite",
+    "artifacts/hill-fix-2026-11-13/compressed/numeric-routing-v3.sqlite",
+    "artifacts/hill-fix-2026-11-13/compressed/routing-inputs-v2.sqlite",
+    "artifacts/routing-baseline-2026-11-25/coverage-16km/network.sqlite",
+    "artifacts/routing-baseline-2026-11-25/coverage-16km/compressed/numeric-routing-v3.sqlite",
+    "artifacts/routing-baseline-2026-11-25/coverage-16km/compressed/routing-inputs-v2.sqlite"
+  ],
+  "unique_file_count": 14,
+  "unique_logical_bytes": 16092602368,
+  "unique_allocated_bytes": 16165240832,
+  "reason": "User requested removal of unused legacy SQLite files. Active/default v2 and raw packed inputs, shared network/environment/signals, current compressed generations, and benchmark reports are preserved.",
+  "available_bytes_before": 275560890368,
+  "completed_at": "2026-11-25T12:21:28.965865+00:00",
+  "available_bytes_after": 291726245888,
+  "observed_available_bytes_increase": 16165355520,
+  "post_cleanup_validation": [
+    {
+      "name": "default v2/raw inputs",
+      "status": "complete",
+      "response_matches_saved_baseline": true
+    },
+    {
+      "name": "full compressed",
+      "status": "complete",
+      "response_matches_saved_baseline": true
+    },
+    {
+      "name": "regional compressed",
+      "status": "complete",
+      "response_matches_saved_baseline": true
+    }
+  ]
+}

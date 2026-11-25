@@ -97,6 +97,10 @@ def _request_sample(data: SQLitePathData, options: RunRequest, timeout_s: float,
         phases.milliseconds["json_serialization"] = (perf_counter() - output_started) * 1000
         elapsed_ms = (perf_counter() - started) * 1000
     canonical = response.model_dump(mode="json", exclude={"elapsed_s"})
+    # Compare routes across extracts whose dataset and response metadata differ.
+    routes = [[dict(coordinates=leg.coordinates,
+                    traversals=[item.model_dump(mode="json") for item in leg.traversals])
+               for leg in candidate.legs] for candidate in response.candidates]
     return dict(elapsed_ms=elapsed_ms, phases_ms=phases.milliseconds, phase_calls=phases.calls,
                 status=response.status,
                 candidates=[dict(distance_m=c.distance_m, outbound_distance_m=c.legs[0].distance_m,
@@ -104,6 +108,7 @@ def _request_sample(data: SQLitePathData, options: RunRequest, timeout_s: float,
                                  expanded_nodes=c.legs[0].expanded_nodes+c.legs[1].expanded_nodes)
                             for c in response.candidates], response_bytes=len(payload.encode()),
                 response_sha256=hashlib.sha256(json.dumps(canonical, sort_keys=True).encode()).hexdigest(),
+                route_sha256=hashlib.sha256(json.dumps(routes, sort_keys=True).encode()).hexdigest(),
                 search=None if response.search is None else response.search.model_dump(mode="json"))
 
 

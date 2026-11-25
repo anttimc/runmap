@@ -1,0 +1,215 @@
+[
+  {
+    "name": "leppavaara_distance",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      25.03,
+      60.25
+    ],
+    "settings": {
+      "avoidance_ratio": 0
+    }
+  },
+  {
+    "name": "leppavaara_shaped",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      25.03,
+      60.25
+    ]
+  },
+  {
+    "name": "leppavaara_hills",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      25.03,
+      60.25
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "leppavaara_moved",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      25.028000000000002,
+      60.251
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "leppavaara_mixed",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      25.03,
+      60.25
+    ],
+    "preferences": {
+      "hills": "low",
+      "signals": "low",
+      "environment_greenery": "low",
+      "environment_water": "low",
+      "environment_traffic": "low"
+    }
+  },
+  {
+    "name": "helsinki_distance",
+    "home": [
+      24.941,
+      60.171
+    ],
+    "turnaround": [
+      24.997,
+      60.255
+    ],
+    "settings": {
+      "avoidance_ratio": 0
+    }
+  },
+  {
+    "name": "helsinki_shaped",
+    "home": [
+      24.941,
+      60.171
+    ],
+    "turnaround": [
+      24.997,
+      60.255
+    ]
+  },
+  {
+    "name": "helsinki_hills",
+    "home": [
+      24.941,
+      60.171
+    ],
+    "turnaround": [
+      24.997,
+      60.255
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "helsinki_moved",
+    "home": [
+      24.941,
+      60.171
+    ],
+    "turnaround": [
+      24.995,
+      60.256
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "helsinki_mixed",
+    "home": [
+      24.941,
+      60.171
+    ],
+    "turnaround": [
+      24.997,
+      60.255
+    ],
+    "preferences": {
+      "hills": "low",
+      "signals": "low",
+      "environment_greenery": "low",
+      "environment_water": "low",
+      "environment_traffic": "low"
+    }
+  },
+  {
+    "name": "espoo_distance",
+    "home": [
+      24.66,
+      60.206
+    ],
+    "turnaround": [
+      24.8,
+      60.18
+    ],
+    "settings": {
+      "avoidance_ratio": 0
+    }
+  },
+  {
+    "name": "espoo_shaped",
+    "home": [
+      24.66,
+      60.206
+    ],
+    "turnaround": [
+      24.8,
+      60.18
+    ]
+  },
+  {
+    "name": "espoo_hills",
+    "home": [
+      24.66,
+      60.206
+    ],
+    "turnaround": [
+      24.8,
+      60.18
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "espoo_moved",
+    "home": [
+      24.66,
+      60.206
+    ],
+    "turnaround": [
+      24.798000000000002,
+      60.181
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "espoo_mixed",
+    "home": [
+      24.66,
+      60.206
+    ],
+    "turnaround": [
+      24.8,
+      60.18
+    ],
+    "preferences": {
+      "hills": "low",
+      "signals": "low",
+      "environment_greenery": "low",
+      "environment_water": "low",
+      "environment_traffic": "low"
+    }
+  }
+]

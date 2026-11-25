@@ -19,6 +19,25 @@ The measurements below describe particular datasets and code versions. Read each
 with its cache state and measurement boundaries; earlier results do not measure
 later architectural changes.
 
+The [November 25 baseline](archive/history/2026-11-25-routing-baseline.md)
+records three starts, fresh-worker/channel probes, compressed/raw/legacy controls,
+paired requests, fixed local routes across 2.5× prepared coverage, and 165 real
+browser requests. Compressed mixed-preference backend medians range from 1.60 to
+4.39 seconds; browser p95 ranges from 2.19 to 5.00 seconds for those cases.
+Local retained routing data stays identical as coverage grows, while startup
+identity scanning grows. The one-second target is not achieved for the longer
+shaped/mixed workloads. The user deferred OS-cache-cold checks because they require
+local administrator authentication; software-rendered browser measurements do not
+establish normal desktop or mobile acceptance. Use that report as the current local baseline;
+the older observations below retain their dated measurement boundaries.
+
+The [November 25 loading follow-up](archive/history/2026-11-25-routing-loading.md)
+measures indexed identity scans, bounded pipelined preparation, and reused segment
+length lookups. Fresh-worker startup medians fall from 810 to 295 ms; the longest
+mixed case's repeated preparation falls from 1.96 to 1.76 s. All 250 control/new
+responses match. First hill activation remains variable, and these backend checks
+do not establish the visible-update target or deployment acceptance.
+
 The [2026-11-12 edit measurements](archive/history/2026-11-12-shared-store-measurements.md)
 exercise changed preferences and endpoints after shared chunk reuse. A 38.54 km
 shaped request took 1.42 s median across three repeated edit sequences at the

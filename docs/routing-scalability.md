@@ -97,12 +97,18 @@ read-only buffers alive after eviction or shutdown.
 
 Each new area still merges node indexes and marks selected paths and connections
 beyond the boundary. A single preparation lock still makes unrelated loads wait.
+Missing topology and input chunks now use a two-record pipeline: artifact reads
+stay serialized while independent native preparation overlaps them. It bounds
+pending records and preserves ordering, deadlines, and cache accounting; active
+graphs and searches still require memory beyond the cache budget.
 With the optional [packed input file](numeric-routing-format.md#packed-routing-inputs),
 overlapping graphs share validated input chunks, environment interval arrays,
 and hill-total arrays. Rust addresses hill totals directly by chunk and segment.
 Packed topology buffers omit the older hill columns. A format-3 conversion also
 removes duplicated hills from disk, leaving them in the paired compressed input
-file. Environment and signal lookups are still assembled for each area. Without
+file. Environment and signal attachment reuses the graph's segment and length
+lookup, avoiding a second area-wide length map. Channel lookups are still
+assembled for each area. Without
 packed inputs, enabled channels use the older per-area loading path.
 
 Tests cover overlapping areas, concurrent preparation, eviction, deadlines, and
@@ -126,6 +132,27 @@ The dated measurements show why both preparation and search matter:
 
 These workloads expose different costs. Measure a new request before choosing
 what to optimize. Full browser interaction acceptance remains outstanding.
+
+The [November 25 baseline](archive/history/2026-11-25-routing-baseline.md)
+extends this evidence to three starts, independent fresh workers, paired batches,
+and real browser rendering. Regional/full preparations from the same snapshot
+produce identical local route/traversal geometry and retain the same routing
+bytes despite 2.5× source coverage. Startup identity scanning still grows with
+coverage. Compressed inputs reduce mixed-preference latency and peak RSS, but
+first hill activation under cache pressure and longer-run search remain costly.
+Browser measurements use explicit Generate and software rendering; hardware,
+mobile, and deployment acceptance remain separate. The user deferred OS-cache-cold
+checks after macOS required local administrator authentication.
+
+New packed exports and conversions add covering indexes for identity scans;
+startup continues to validate every checksum/size record. Existing compressed
+pairs can be republished with these indexes without rewriting payloads. See
+[preparation commands](development.md#export-a-sqlite-network-dataset).
+The [November 25 loading follow-up](archive/history/2026-11-25-routing-loading.md)
+records 250 matching responses, fresh-worker startup medians of 810/295 ms, and
+about 10% lower repeated preparation time for the longest mixed case. First hill
+activation remains variable; complete-request timings include work outside the
+loader, and deployment/browser acceptance remains outstanding.
 
 ## Proposed sequence
 

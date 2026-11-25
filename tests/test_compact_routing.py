@@ -95,6 +95,49 @@ class CompactRoutingTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             compact_routing(self.fixture.numeric, self.packed, self.output)
 
+    def test_existing_compressed_generation_can_be_republished_with_covering_indexes(self) -> None:
+        compact_routing(self.fixture.numeric, self.packed, self.output)
+        numeric = self.output / "numeric-routing-v3.sqlite"
+        packed = self.output / "routing-inputs-v2.sqlite"
+        # Simulate an older generation without the optional startup indexes.
+        with closing(sqlite3.connect(packed)) as connection:
+            connection.executescript("DROP INDEX hill_detail_identity; DROP INDEX input_chunk_identity;")
+        with closing(sqlite3.connect(numeric)) as connection:
+            connection.execute("DROP INDEX numeric_chunk_identity")
+            connection.commit()
+        source_hashes = [hashlib.sha256(path.read_bytes()).hexdigest() for path in (numeric, packed)]
+        indexed = self.output.parent / "indexed"
+        compact_routing(numeric, packed, indexed)
+        self.assertEqual(source_hashes, [hashlib.sha256(path.read_bytes()).hexdigest() for path in (numeric, packed)])
+        with closing(open_numeric_database(indexed / numeric.name)) as connection:
+            with closing(open_routing_inputs(indexed / packed.name, connection)) as inputs:
+                for query in ("SELECT segment_id, sha256, byte_size FROM hill_details ORDER BY segment_id",
+                              "SELECT number, sha256, byte_size FROM chunks WHERE channel=1 ORDER BY number"):
+                    plan = str(inputs.execute("EXPLAIN QUERY PLAN " + query).fetchall())
+                    self.assertIn("COVERING INDEX", plan)
+                self.assertIn("COVERING INDEX", str(connection.execute(
+                    "EXPLAIN QUERY PLAN SELECT number, sha256 FROM numeric_chunks ORDER BY number").fetchall()))
+                with closing(sqlite3.connect(packed)) as original:
+                    self.assertEqual(inputs.execute("SELECT * FROM chunks ORDER BY number, channel").fetchall(),
+                                     original.execute("SELECT * FROM chunks ORDER BY number, channel").fetchall())
+
+    def test_republication_rejects_corrupt_stored_payloads_without_publishing(self) -> None:
+        compact_routing(self.fixture.numeric, self.packed, self.output)
+        numeric = self.output / "numeric-routing-v3.sqlite"
+        packed = self.output / "routing-inputs-v2.sqlite"
+        for path, table in ((numeric, "numeric_chunks"), (packed, "chunks"), (packed, "hill_details")):
+            with self.subTest(table=table), closing(sqlite3.connect(path)) as connection:
+                key = "segment_id" if table == "hill_details" else "number"
+                number, payload = connection.execute(f"SELECT {key}, payload FROM {table} LIMIT 1").fetchone()
+                connection.execute(f"UPDATE {table} SET payload=? WHERE {key}=?", (b"damaged", number))
+                connection.commit()
+                destination = self.output.parent / f"bad-{table}"
+                with self.assertRaisesRegex(ValueError, "checksum|byte count"):
+                    compact_routing(numeric, packed, destination)
+                self.assertFalse(destination.exists())
+                connection.execute(f"UPDATE {table} SET payload=? WHERE {key}=?", (payload, number))
+                connection.commit()
+
     def test_attachment_validates_missing_duplicate_and_wrong_length_hills(self) -> None:
         with closing(open_numeric_database(self.fixture.numeric)) as numeric:
             payloads = [payload for (payload,) in numeric.execute("SELECT payload FROM numeric_chunks ORDER BY number")]

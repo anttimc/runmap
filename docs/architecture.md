@@ -176,6 +176,10 @@ references to the chunks it uses, so cache eviction or database shutdown does no
 invalidate an active search. For each new area, the service still merges node
 lookups and marks selected paths and connections that continue outside the area.
 A shared preparation lock still makes unrelated loads wait for one another.
+Within preparation, `routing/chunk_loading.py` keeps at most two chunk records
+pending and overlaps artifact reads with independent native validation. Reads and
+cache updates remain on the caller; failed or expired preparation cancels queued
+work and joins running workers before releasing the dataset lock.
 Concurrent searches have separate state. See [development](development.md) for
 cache budgets and configuration.
 
@@ -218,6 +222,10 @@ store all three channels by graph chunk. `routing/input_store.py` caches validat
 Rust input chunks and partial hill bytes within a byte budget. Overlapping graphs
 share environment interval arrays and hill-total arrays. Active graphs keep their
 input data alive after cache eviction.
+
+Preference attachment reads segment lengths from the existing graph index rather
+than building another area-wide map. New packed exports and conversions include
+covering indexes for startup identity scans while keeping full validation.
 
 Rust reads hill totals directly by chunk and segment position. Packed loading
 removes the old hill columns from topology buffers before caching them. A

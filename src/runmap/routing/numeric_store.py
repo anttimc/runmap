@@ -7,6 +7,7 @@ from time import monotonic
 from runmap import _routing_native
 from runmap.paths.numeric_database import numeric_chunk_ids, read_numeric_payload
 from runmap.routing.deadlines import check_deadline
+from runmap.routing.chunk_loading import prepare_chunks
 from runmap.routing.types import Bounds
 
 
@@ -34,24 +35,33 @@ class SharedGraphStore:
     def load(self, bounds: Bounds, deadline: float | None, *,
              verify_checksums: bool = False) -> list[_routing_native.NumericChunk]:
         chunks: list[_routing_native.NumericChunk] = []
-        for number in numeric_chunk_ids(self.connection, bounds):
+
+        def cached(number: int) -> _routing_native.NumericChunk | None:
             check_deadline(deadline)
             chunk = self.chunks.get(number)
-            if chunk is None or verify_checksums:
-                if chunk is not None:
-                    self.resident_bytes -= self.chunks.pop(number).resident_bytes
-                stored = read_numeric_payload(self.connection, number, verify_checksums=verify_checksums)
-                check_deadline(deadline)
-                chunk = _routing_native.NumericChunk(
-                    stored.payload, timeout_seconds=None if deadline is None else max(0.0, deadline - monotonic()),
-                    external_hills=self.external_hills)
-                check_deadline(deadline)
-                if chunk.resident_bytes <= self.cache_bytes:
-                    self._evict(chunk.resident_bytes)
-                    self.chunks[number] = chunk
-                    self.resident_bytes += chunk.resident_bytes
-            else:
+            if chunk is not None and verify_checksums:
+                self.resident_bytes -= self.chunks.pop(number).resident_bytes
+                return None
+            if chunk is not None:
                 self.chunks.move_to_end(number)
+            return chunk
+
+        def read(number: int) -> bytes:
+            check_deadline(deadline)
+            return read_numeric_payload(self.connection, number, verify_checksums=verify_checksums).payload
+
+        def prepare(payload: bytes) -> _routing_native.NumericChunk:
+            check_deadline(deadline)
+            return _routing_native.NumericChunk(
+                payload, timeout_seconds=None if deadline is None else max(0.0, deadline - monotonic()),
+                external_hills=self.external_hills)
+
+        for number, chunk in prepare_chunks(numeric_chunk_ids(self.connection, bounds), cached, read, prepare):
+            check_deadline(deadline)
+            if number not in self.chunks and chunk.resident_bytes <= self.cache_bytes:
+                self._evict(chunk.resident_bytes)
+                self.chunks[number] = chunk
+                self.resident_bytes += chunk.resident_bytes
             chunks.append(chunk)
         return chunks
 

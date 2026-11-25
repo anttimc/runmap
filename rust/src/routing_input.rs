@@ -388,16 +388,51 @@ pub struct AttachedInputs {
     pub signals: Option<Arc<crate::signal_cost::SignalData>>,
 }
 
+pub trait SegmentLengths {
+    fn selected_length(&self, id: i64) -> Option<f64>;
+    fn selected_count(&self) -> usize;
+}
+
+#[cfg(test)]
+impl SegmentLengths for HashMap<i64, f64> {
+    fn selected_length(&self, id: i64) -> Option<f64> {
+        self.get(&id).copied()
+    }
+
+    fn selected_count(&self) -> usize {
+        self.len()
+    }
+}
+
+impl SegmentLengths for crate::chunk_graph::GraphIndex {
+    fn selected_length(&self, id: i64) -> Option<f64> {
+        let reference = self.segments.get(&id)?;
+        self.selected[reference.chunk][reference.segment]
+            .then_some(self.lengths[reference.chunk][reference.segment])
+            .flatten()
+    }
+
+    fn selected_count(&self) -> usize {
+        self.selected
+            .iter()
+            .zip(&self.lengths)
+            .flat_map(|(selected, lengths)| selected.iter().zip(lengths))
+            .filter(|(selected, length)| **selected && length.is_some())
+            .count()
+    }
+}
+
 /// Join complete channels against a graph selection without copying interval vectors.
 pub fn attach(
     owners: &[Arc<InputChunk>],
-    lengths: &HashMap<i64, f64>,
+    lengths: &impl SegmentLengths,
     end: Option<Instant>,
 ) -> Result<AttachedInputs> {
     let mut environment = HashMap::new();
     let mut signals = crate::signal_cost::SignalData::default();
     let mut seen: [HashSet<i64>; 3] = std::array::from_fn(|_| HashSet::new());
     let mut channels = [false; 3];
+    let mut matched = [0; 3];
     for owner in owners {
         check_deadline(end)?;
         let channel = owner.channel as usize - 1;
@@ -412,9 +447,10 @@ pub fn attach(
                     "Duplicate routing input segment across chunks",
                 ));
             }
-            let Some(&length) = lengths.get(&segment.id) else {
+            let Some(length) = lengths.selected_length(segment.id) else {
                 continue;
             };
+            matched[channel] += 1;
             if !matching_length(segment.length, length) {
                 return Err(RoutingError::Invalid(
                     "Routing input chainage does not match graph",
@@ -438,8 +474,9 @@ pub fn attach(
             }
         }
     }
+    let selected_count = lengths.selected_count();
     for (channel, present) in channels.into_iter().enumerate() {
-        if present && lengths.keys().any(|id| !seen[channel].contains(id)) {
+        if present && matched[channel] != selected_count {
             return Err(RoutingError::Invalid(
                 "Routing inputs lack a selected segment",
             ));
