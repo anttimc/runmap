@@ -194,7 +194,9 @@ called landmarks. Triangle inequalities then give a lower bound on the distance
 still to travel. The approach is described in Goldberg and Harrelson's
 [2004 report](https://www.microsoft.com/en-us/research/wp-content/uploads/2004/07/tr-2004-24.pdf)
 and [conference version](https://www.microsoft.com/en-us/research/wp-content/uploads/2005/01/soda05.pdf).
-The experiment is not implemented in Runmap.
+The experiment is not implemented in Runmap. The starting scope agreed on
+2026-11-26 is distance-only ALT with float32 tables, followed by experiments
+with independent hill and environment cost components.
 
 For Runmap, prepare a distance-only graph that includes every connection a
 supported request could use. Its arc costs must never exceed the corresponding
@@ -206,7 +208,8 @@ For node v, target t, and landmark L, take valid finite terms from
 `max(0, d(L,t) - d(L,v), d(v,L) - d(t,L))`, then take the maximum across landmarks.
 Combine it with the existing safe geometric bound. Handle disconnected paths,
 directed access, partial endpoint arcs, and rounding explicitly; never subtract
-infinities. Prove consistency for endpoint overlays and signal search states.
+infinities. Establish admissibility for endpoint overlays and signal search
+states, and either prove consistency or support reopening improved search states.
 A distance-only bound may give little help when preference or shape penalties
 dominate the total cost.
 
@@ -214,6 +217,55 @@ Store tables by stable global node ID, with identities for the dataset, topology
 and cost model. Prepare them over the full network, not a request rectangle, and
 limit the rows loaded at runtime. Measure table size, preparation and read time,
 bound-evaluation time, expanded search states, and full request latency.
+
+### Storage precision
+
+Start with float32 table values; keep preprocessing calculations and runtime
+bound arithmetic in float64. Encoding must preserve conservative bounds despite
+rounding: recover an interval containing each original distance and subtract the
+upper endpoint of the subtrahend from the lower endpoint of the minuend. Simply
+rounding both distances downward is insufficient. Account for preprocessing
+arithmetic error as well as storage quantization, and validate admissibility and
+search-state reopening where consistency is not established. Actual route-cost
+calculations retain their existing precision.
+
+For 16 landmarks and both directions, float32 values require 128 bytes per node
+per component, before indexes and compression. Six components would require
+768 bytes per node. Limit runtime reads and retained bytes rather than loading
+all tables for the full dataset.
+
+Consider block-scaled uint16 distance encoding later if table storage or read
+cost warrants it. Specify scales, conservative quantization intervals, overflow,
+and unreachable-value handling before comparing its memory and pruning against
+float32. Float16 is not the starting format.
+
+### Cost-component follow-up
+
+First benchmark distance-only ALT against the current geometric heuristic. Then
+experiment with separate tables for the unweighted hill penalty and each of the
+four environment penalties, using the same landmarks. Each table contains
+shortest-path costs for that component alone on the relaxed graph, in both
+directions. Preserve directional hills, missing-environment penalties, and the
+identities of the corresponding feature and cost models.
+
+Construct each component's ALT bound independently, taking its maximum across
+landmarks before combining components with the request's nonnegative weights:
+
+`h = max(h_geometric, h_distance + w_hill * h_hill + sum(w_i * h_environment_i))`.
+
+Every feasible remaining path must pay at least each component bound, so their
+weighted sum is a lower bound. It is not generally the exact shortest-path cost
+under the combined weights: the independently cheapest components may require
+different paths. Do not combine independent landmark distances before applying
+ALT subtraction; that does not generally produce a valid metric for ALT.
+Request-specific shape and reuse penalties can be omitted from the lower bound
+because they are nonnegative.
+
+Pure penalty bounds may be weak or zero when a longer path avoids that penalty.
+Measure each component's additional pruning, preparation/read cost, table bytes,
+and complete request latency before retaining it. Selected blended-profile
+tables are a later experiment if independent components are too weak; their
+runtime applicability needs a separate lower-bound justification.
 
 Landmark tables alone neither remove rectangular loading nor prove that an
 unloaded detour cannot improve a route. Such a proof needs valid bounds for every

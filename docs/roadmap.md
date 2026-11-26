@@ -126,9 +126,12 @@ for contracts. Follow the [scalability proposal](routing-scalability.md):
   admission, and cancellation behavior under intended deployment/browser load. See
   the [coordination measurements](archive/history/2026-11-26-routing-coordination.md)
   and [proposed boundaries](routing-scalability.md#proposed-architectural-boundaries).
-- Prototype directed landmark lower bounds on a relaxed distance graph; validate
-  overlays, access restrictions, signal states, and dataset identities. Compare
-  full latency and memory against the current geometric heuristic.
+- Prototype directed distance-only landmark lower bounds with float32 tables;
+  validate conservative rounding, overlays, access restrictions, signal states,
+  and dataset identities. Compare full latency and memory against the current
+  geometric heuristic, then experiment with independently weighted hill and
+  environment component bounds. Consider uint16 distance encoding later. See
+  the [landmark experiment](routing-scalability.md#landmark-experiment).
 - Evaluate bound-driven expansion or incremental loading after measuring chunk
   reuse and search improvements. Keep current heuristic expansion limits explicit.
 
