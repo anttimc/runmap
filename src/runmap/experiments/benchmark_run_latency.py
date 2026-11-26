@@ -70,6 +70,7 @@ def measure_phases() -> Iterator[PhaseTimes]:
         stack.enter_context(patch.object(reference_runs, "_retry_reason", _timed("boundary_check", reference_runs._retry_reason, phases)))
         stack.enter_context(patch.object(reference_runs, "render_run_result", _timed("render", reference_runs.render_run_result, phases)))
         stack.enter_context(patch.object(NumericRoutingData, "prepare", _timed("numeric_prepare", NumericRoutingData.prepare, phases)))
+        stack.enter_context(patch.object(NumericRoutingData, "_working_estimate", _timed("working_estimate", NumericRoutingData._working_estimate, phases)))
         stack.enter_context(patch.object(SharedGraphStore, "load", _timed("chunk_access", SharedGraphStore.load, phases)))
         stack.enter_context(patch.object(numeric_store, "read_numeric_payload", _timed("chunk_payload_read", numeric_store.read_numeric_payload, phases)))
         stack.enter_context(patch.object(numeric_store._routing_native, "NumericChunk", _timed("chunk_prepare", numeric_store._routing_native.NumericChunk, phases)))

@@ -20,6 +20,10 @@ Use the current uv setup for application development.
 
 ## Planning and implementation history
 
+The [2026-11-26 coordinated-loading follow-up](history/2026-11-26-routing-coordination.md)
+records shared connection/channel indexes, independent coalesced loads, working
+memory admission, superseded-run cancellation, and control/new benchmark results.
+
 The [2026-11-25 loading follow-up](history/2026-11-25-routing-loading.md)
 records indexed startup scans, bounded pipelined chunk preparation, reused segment
 length lookups, and 250 matching control/new responses.

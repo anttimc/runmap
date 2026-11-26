@@ -1,0 +1,282 @@
+[
+  {
+    "name": "local_drag_00",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815,
+      60.225
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "local_drag_01",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815001000000002,
+      60.224999000000004
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "local_drag_02",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815002,
+      60.224998
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "local_drag_03",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815003,
+      60.224997
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "local_drag_04",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815004000000002,
+      60.224996000000004
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "local_drag_05",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815005000000003,
+      60.224995
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "local_drag_06",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815006,
+      60.224994
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "local_drag_07",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815007,
+      60.224993000000005
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "local_drag_08",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815008000000002,
+      60.224992
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "local_drag_09",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815009,
+      60.224991
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "local_drag_10",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.81501,
+      60.22499
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "local_drag_11",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815011000000002,
+      60.224989
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "local_drag_12",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815012000000003,
+      60.224988
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "local_drag_13",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815013,
+      60.224987
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "local_drag_14",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815014,
+      60.224986
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "local_drag_15",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815015000000002,
+      60.224985000000004
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "local_drag_16",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815016,
+      60.224984
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "local_drag_17",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815017,
+      60.224983
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "local_drag_18",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815018000000002,
+      60.224982000000004
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  },
+  {
+    "name": "local_drag_19",
+    "home": [
+      24.795,
+      60.216
+    ],
+    "turnaround": [
+      24.815019000000003,
+      60.224981
+    ],
+    "preferences": {
+      "hills": "high"
+    }
+  }
+]

@@ -173,13 +173,18 @@ Each store belongs to the dataset version opened by the service.
 
 The chunks contain read-only data and validated connection indexes. A graph keeps
 references to the chunks it uses, so cache eviction or database shutdown does not
-invalidate an active search. For each new area, the service still merges node
-lookups and marks selected paths and connections that continue outside the area.
-A shared preparation lock still makes unrelated loads wait for one another.
-Within preparation, `routing/chunk_loading.py` keeps at most two chunk records
-pending and overlaps artifact reads with independent native validation. Reads and
-cache updates remain on the caller; failed or expired preparation cancels queued
-work and joins running workers before releasing the dataset lock.
+invalidate an active search. The store also caches merged connections for an
+ordered chunk set when they fit beside the chunk owners. Area selections share
+these immutable connections and keep their own selected paths and frontier flags.
+Changed chunk sets still require a merge.
+
+`routing/loading_coordinator.py` coalesces identical loads and preparations.
+Unrelated work proceeds independently through bounded read-only artifact readers;
+only cache updates and individual source operations take short locks.
+`routing/chunk_loading.py` keeps at most two records pending per preparation.
+An independent working-memory reservation stays with the returned graph through
+search; failed preparation releases it. Shutdown waits for active source work,
+while searches retain their native owners independently.
 Concurrent searches have separate state. See [development](development.md) for
 cache budgets and configuration.
 
@@ -226,6 +231,9 @@ input data alive after cache eviction.
 Preference attachment reads segment lengths from the existing graph index rather
 than building another area-wide map. New packed exports and conversions include
 covering indexes for startup identity scans while keeping full validation.
+Packed channel lookups cover the loaded chunks and can be shared across different
+bounds over the same chunk set. Each selection still computes its boundary flags;
+cost weights and endpoint detail remain request-local.
 
 Rust reads hill totals directly by chunk and segment position. Packed loading
 removes the old hill columns from topology buffers before caching them. A
@@ -307,8 +315,10 @@ a bounded result cache, chart exploration, and the map location marker. Segment
 click inspection is removed; path controllers own layers and distance starts.
 
 The frontend cancels superseded fetches and rejects late responses so old work
-cannot replace the current selection. Server computation has its own deadlines;
-browser cancellation does not immediately stop a running search. Controls and
+cannot replace the current selection. Run requests carry a page session and
+increasing revision. The server cancels superseded or disconnected runs through
+Python guards and native cancellation checks, including queued chunk work. HTTP
+admission permits two executing and two waiting runs per process. Controls and
 current user-visible behavior are documented in the [guide](guide.md).
 
 ## Ownership and deployment

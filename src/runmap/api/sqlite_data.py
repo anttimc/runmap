@@ -12,7 +12,7 @@ from runmap.paths.signals import open_signals
 class SQLitePathData:
     def __init__(self, path: Path, pool_size: int = 2, cache_kib: int = 16384, *, numeric_path: Path | None = None,
                  numeric_cache_bytes: int = 128 * 1024**2, environment_path: Path | None = None,
-                 environment_raster_bundle: Path | None = None) -> None:
+                 environment_raster_bundle: Path | None = None, numeric_working_bytes: int = 8 * 1024**3) -> None:
         if not path.is_file():
             raise FileNotFoundError(path)
         self.pool = DatabasePool(path, pool_size, cache_kib)
@@ -34,7 +34,8 @@ class SQLitePathData:
             if numeric_path is not None or candidate.is_file():
                 self.numeric = NumericRoutingData(candidate, self.metadata, numeric_cache_bytes,
                                                   environment_path=environment_path,
-                                                  raster_bundle=environment_raster_bundle, signal_path=signal_path)
+                                                  raster_bundle=environment_raster_bundle, signal_path=signal_path,
+                                                  working_bytes=numeric_working_bytes)
         except BaseException:
             if self.signal_connection is not None:
                 self.signal_connection.close()

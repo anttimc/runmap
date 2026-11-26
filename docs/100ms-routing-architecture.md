@@ -38,6 +38,13 @@ mixed case's repeated preparation falls from 1.96 to 1.76 s. All 250 control/new
 responses match. First hill activation remains variable, and these backend checks
 do not establish the visible-update target or deployment acceptance.
 
+The [November 26 coordination follow-up](archive/history/2026-11-26-routing-coordination.md)
+adds merged connection/channel reuse for matching chunk sets, independent
+coalesced loading, active-graph admission, and superseded-run cancellation.
+Small moved-endpoint preparation falls from about 8 ms to below 1 ms. Large areas
+that cannot retain their indexes remain costly, with some coordination overhead;
+these measurements do not establish a general speedup or the visible-update target.
+
 The [2026-11-12 edit measurements](archive/history/2026-11-12-shared-store-measurements.md)
 exercise changed preferences and endpoints after shared chunk reuse. A 38.54 km
 shaped request took 1.42 s median across three repeated edit sequences at the

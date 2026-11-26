@@ -433,6 +433,8 @@ fn graph_from_chunks(
         signals: None,
         hills: Arc::new(Vec::new()),
         input_owners: Vec::new(),
+        bounds,
+        input_bounds: bounds,
     })
 }
 
@@ -445,10 +447,55 @@ pub struct NumericGraph {
     signals: Option<Arc<SignalData>>,
     hills: Arc<HillInputs>,
     input_owners: Vec<Arc<InputChunk>>,
+    bounds: Option<Bounds>,
+    input_bounds: Option<Bounds>,
 }
 
 #[pymethods]
 impl NumericGraph {
+    #[pyo3(signature = (bounds, *, timeout_seconds=None))]
+    fn reselect(
+        &self,
+        py: Python<'_>,
+        bounds: Option<Bounds>,
+        timeout_seconds: Option<f64>,
+    ) -> PyResult<Self> {
+        if (!self.input_owners.is_empty() || self.environment.is_some() || self.signals.is_some())
+            && self.input_bounds.is_some_and(|(w, s, e, n)| {
+                bounds.is_none_or(|(a, b, c, d)| a < w || b < s || c > e || d > n)
+            })
+        {
+            return Err(PyValueError::new_err(
+                "Reselection exceeds prepared input coverage",
+            ));
+        }
+        let end = deadline(timeout_seconds)?;
+        let chunks = views(py, &self.owners)?;
+        let graph = py
+            .detach(|| {
+                check_deadline(end)?;
+                let graph = if bounds == self.bounds {
+                    self.graph.clone()
+                } else {
+                    chunk_graph::reselect(&self.graph, &chunks, bounds)?
+                };
+                check_deadline(end)?;
+                Ok::<_, RoutingError>(graph)
+            })
+            .map_err(routing_error)?;
+        Ok(Self {
+            owners: self.owners.clone(),
+            graph,
+            distance_scale: self.distance_scale,
+            environment: self.environment.clone(),
+            signals: self.signals.clone(),
+            hills: Arc::clone(&self.hills),
+            input_owners: self.input_owners.clone(),
+            bounds,
+            input_bounds: self.input_bounds,
+        })
+    }
+
     #[getter]
     fn input_bytes(&self) -> usize {
         let owners = self
@@ -479,12 +526,13 @@ impl NumericGraph {
         owners + maps + self.input_owners.capacity() * std::mem::size_of::<Arc<InputChunk>>()
     }
 
-    #[pyo3(signature = (chunks, *, timeout_seconds=None))]
+    #[pyo3(signature = (chunks, *, timeout_seconds=None, full_chunks=false))]
     fn set_input_chunks(
         &mut self,
         py: Python<'_>,
         chunks: Vec<PyRef<'_, RoutingInputChunk>>,
         timeout_seconds: Option<f64>,
+        full_chunks: bool,
     ) -> PyResult<()> {
         let end = deadline(timeout_seconds)?;
         check_deadline(end).map_err(routing_error)?;
@@ -506,14 +554,32 @@ impl NumericGraph {
         let views = views(py, &self.owners)?;
         let attached = py
             .detach(|| {
+                let complete_selected: Vec<Vec<bool>> = if full_chunks {
+                    views
+                        .iter()
+                        .map(|chunk| vec![true; chunk.counts.segments])
+                        .collect()
+                } else {
+                    Vec::new()
+                };
+                let complete_lengths = routing_input::CompleteLengths(&self.graph);
+                let lengths: &dyn routing_input::SegmentLengths = if full_chunks {
+                    &complete_lengths
+                } else {
+                    &self.graph
+                };
                 let hills = routing_input::attach_hills(
                     &owners,
                     &views,
                     &self.graph.lengths,
-                    &self.graph.selected,
+                    if full_chunks {
+                        &complete_selected
+                    } else {
+                        &self.graph.selected
+                    },
                     end,
                 )?;
-                Ok::<_, RoutingError>((routing_input::attach(&owners, &self.graph, end)?, hills))
+                Ok::<_, RoutingError>((routing_input::attach(&owners, lengths, end)?, hills))
             })
             .map_err(routing_error)?;
         let (attached, hills) = attached;
@@ -525,6 +591,7 @@ impl NumericGraph {
             self.signals = attached.signals;
         }
         self.input_owners = owners;
+        self.input_bounds = if full_chunks { None } else { self.bounds };
         Ok(())
     }
 
@@ -648,6 +715,7 @@ impl NumericGraph {
             }
         }
         self.signals = Some(Arc::new(data));
+        self.input_bounds = self.bounds;
         Ok(())
     }
 
@@ -678,6 +746,7 @@ impl NumericGraph {
         let chunks = views(py, &self.owners)?;
         validate_environment_graph(&self.graph, &chunks, &intervals)?;
         self.environment = Some(Arc::new(intervals));
+        self.input_bounds = self.bounds;
         Ok(())
     }
 

@@ -80,10 +80,11 @@ function postJson<T>(
   url: string,
   body: SnapshotRequest | RunRequest | { dataset_id: string; legs: Traversal[][] },
   signal: AbortSignal,
+  headers: Record<string, string> = {},
 ): Promise<T> {
   return requestJson<T>(url, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...headers },
     signal,
     body: JSON.stringify(body),
   });
@@ -151,8 +152,16 @@ export async function snapEndpoint(
   return result.snap;
 }
 
+const runSession = Array.from(crypto.getRandomValues(new Uint32Array(4)), (value) =>
+  value.toString(16).padStart(8, "0"),
+).join("");
+let runRevision = 0;
+
 export function requestRun(body: RunRequest, signal: AbortSignal): Promise<RunResponse> {
-  return postJson("/api/paths/run", body, signal);
+  return postJson("/api/paths/run", body, signal, {
+    "X-Runmap-Session": runSession,
+    "X-Runmap-Revision": String(++runRevision),
+  });
 }
 
 export interface TurnaroundRegion extends GeoJSON.FeatureCollection {

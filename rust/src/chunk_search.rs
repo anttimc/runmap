@@ -119,7 +119,7 @@ fn resolve_edge(
 }
 
 pub fn check_deadline(deadline: Option<Instant>) -> Result<(), RoutingError> {
-    if deadline.is_some_and(|end| Instant::now() >= end) {
+    if crate::cancellation::cancelled() || deadline.is_some_and(|end| Instant::now() >= end) {
         Err(RoutingError::TimedOut)
     } else {
         Ok(())

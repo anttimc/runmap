@@ -26,6 +26,7 @@ from runmap.api.path_tiles import PathTileService, render_version as path_render
 from runmap.api.path_shells import PathShellService
 from runmap.api.terrain import TerrainRenderer
 from runmap.api.runs import PlannerConfiguration, RunRequest, RunResponse
+from runmap.api.run_requests import RunRequestCoordinator
 from runmap.api.route_profile import ProfileRequest, RouteProfile, build_route_profile
 from runmap.paths.database import query_segment_record
 from runmap.routing.cost_settings import preference_capabilities, prepared_preference_capabilities
@@ -60,6 +61,7 @@ def environment_join_path(database: Path) -> Path | None:
 
 @asynccontextmanager
 async def lifespan(application):
+    application.state.run_requests = RunRequestCoordinator()
     source_override = os.environ.get("RUNMAP_ELEVATION_PATH")
     if source_override:
         application.state.terrain = TerrainRenderer.from_raster(Path(source_override))
@@ -88,6 +90,7 @@ async def lifespan(application):
             cache_kib=int(os.environ.get("RUNMAP_PATH_DATABASE_CACHE_KIB", "16384")),
             numeric_path=Path(os.environ["RUNMAP_NUMERIC_DATABASE"]) if os.environ.get("RUNMAP_NUMERIC_DATABASE") else None,
             numeric_cache_bytes=int(os.environ.get("RUNMAP_NUMERIC_CACHE_BYTES", 128 * 1024**2)),
+            numeric_working_bytes=int(os.environ.get("RUNMAP_ROUTING_WORKING_BYTES", 8 * 1024**3)),
             environment_path=environment_path,
             environment_raster_bundle=Path(os.environ.get("RUNMAP_ENVIRONMENT_JOIN_RASTER_DIRECTORY",
                 str(PROJECT_ROOT / "data/environment/prepared/helsinki-capital-area-v3"))))
@@ -196,10 +199,17 @@ class SnapshotRequest(BaseModel):
 
 
 @app.post("/api/paths/run")
-def run_route(request: Request, options: RunRequest) -> RunResponse:
+async def run_route_async(request: Request, options: RunRequest) -> RunResponse:
+    _path_data(request, options.dataset_id)
+    coordinator = request.app.state.run_requests
+    timeout = float(os.environ.get("RUNMAP_RUN_DEADLINE", "15"))
+    return await coordinator.run(request, lambda remaining: run_route(request, options, remaining), timeout)
+
+
+def run_route(request: Request, options: RunRequest, timeout_s: float | None = None) -> RunResponse:
     data = _path_data(request, options.dataset_id)
     try:
-        timeout = float(os.environ.get("RUNMAP_RUN_DEADLINE", "15"))
+        timeout = timeout_s if timeout_s is not None else float(os.environ.get("RUNMAP_RUN_DEADLINE", "15"))
         if isinstance(data, SQLitePathData):
             return generate_database_run(data, options, timeout, getattr(request.app.state, "run_limits", RunAreaLimits()))
         from runmap.routing_reference.api import generate_run

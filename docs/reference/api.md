@@ -172,11 +172,13 @@ partial hill detail is cached by segment. Sources use raw v1 or independently
 compressed v2 input records. Hills use
 shared contiguous arrays and direct chunk/segment addressing. Packed topology
 cache entries omit embedded hills; topology schema 3 also removes them from disk
-and requires matching packed inputs. Store loading is
-serialized by the existing preparation lock. Eviction and database shutdown do
-not invalidate chunk owners retained by active graphs. Area-wide node lookup,
-selection, and frontier state are still assembled for new bounds.
-With an environment preference enabled, a numeric working set retains the selected
+and requires matching packed inputs. Identical pending loads coalesce; unrelated
+loads use bounded independent readers and short cache locks. Eviction and database
+shutdown do not invalidate chunk owners retained by active graphs. Merged node
+connections can be reused for identical ordered chunk sets; new bounds retain
+independent selection/frontier state. Changed chunk sets still need merging.
+With an environment preference enabled, packed lookups cover the loaded chunks,
+allowing different selections to share them. Legacy loading retains selected
 physical-segment intervals. With all environment preferences Off, only returned
 route segments load those inputs, for unchanged unknown-length observations.
 Signal search data loads only with signal avoidance enabled; Off keeps absent
@@ -200,13 +202,31 @@ sampling, cache, and worker limits are in [distance shells](../distance-shells.m
 
 Path database connections are leased exclusively across request threads. Tile
 reads use bounded batches and release leases before styling and encoding. Planner
-admission slots bound concurrent preparation/search. One planning deadline spans
-snapping, connection waits, loading, retries, and search. Native graph construction
+admission slots bound concurrent preparation/search. HTTP run admission accepts
+two executing and two waiting requests per process. An independent conservative
+working-memory allowance is reserved before loading and remains leased through
+search. Oversized areas return `area_limited` with `working_memory` as their
+search reason; waits for capacity can return `deadline`. See
+[configuration and accounting](../development.md#export-a-sqlite-network-dataset).
+One planning deadline spans HTTP admission, snapping, connection waits, loading,
+retries, and search. The response's `elapsed_s` measures worker execution and
+excludes admission time. Native graph construction
 and traversal release the interpreter lock; the scalar integration adapter used
 by reference planning retains it during each call.
 
-Browser aborts stop waiting and generation guards suppress stale results. They do
-not immediately terminate backend work. Snapshots and caches are not shared across
+Run clients may send `X-Runmap-Session` (a nonempty page identifier, at most 128
+characters) and `X-Runmap-Revision` (an increasing nonnegative decimal integer,
+at most 16 ASCII digits). Both headers are optional together. The browser sends
+them automatically without changing the request body. A newer revision cancels
+the previous run in that session, including queued work. An equal or older
+revision in the retained session history returns 409. The server retains up to
+64 session records per process; use an unpredictable page identifier to avoid
+sharing a cancellation scope between clients.
+
+Disconnects and superseded runs set a cancellation token checked by Python and
+native loading/search. Cleanup joins running work before releasing admission;
+cancellation is cooperative at guard boundaries, rather than an immediate thread
+kill. Generation guards still suppress stale browser results. Snapshots and caches are not shared across
 API processes; use the current single-worker deployment described in
 [development](../development.md#install-and-run).
 
@@ -215,10 +235,11 @@ API processes; use the current single-worker deployment described in
 | HTTP status | Examples |
 | --- | --- |
 | 400 | Invalid settings or unsupported preferences |
-| 409 | Dataset identity mismatch |
+| 409 | Dataset identity mismatch or an equal/older run revision |
 | 410 | Expired or evicted exploration snapshot |
 | 422 | Request-schema validation; exploration area limits include explicit `area_limited` metadata |
-| 429 | Planner admission slots are busy |
+| 429 | Run admission is full or its waiting deadline expired |
+| 499 | Run request disconnected or was superseded |
 | 503 | Path data unavailable or database connection leases exhausted |
 | 504 | Exploration preparation or shell generation deadline expired |
 

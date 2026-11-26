@@ -4,6 +4,16 @@ from collections.abc import Sequence
 from runmap.paths.environment_join import EnvironmentInterval
 
 
+class Cancellation:
+    def __init__(self) -> None: ...
+    def cancel(self) -> None: ...
+    @property
+    def is_cancelled(self) -> bool: ...
+
+
+def set_cancellation(token: Cancellation | None) -> Cancellation | None: ...
+
+
 def environment_unknown_lengths(
     values: Sequence[tuple[int, Sequence[EnvironmentInterval]]],
     lengths: Sequence[tuple[int, float]],
@@ -12,7 +22,7 @@ def environment_unknown_lengths(
 
 
 class NumericChunk:
-    def __init__(self, payload: bytes, *, timeout_seconds: float | None = None) -> None: ...
+    def __init__(self, payload: bytes, *, timeout_seconds: float | None = None, external_hills: bool = False) -> None: ...
     @property
     def resident_bytes(self) -> int: ...
     @property
@@ -37,6 +47,8 @@ class RoutingInputChunk:
 
 
 class NumericGraph:
+    def reselect(self, bounds: tuple[float, float, float, float] | None, *,
+                 timeout_seconds: float | None = None) -> NumericGraph: ...
     def __init__(
         self, payloads: Sequence[bytes], *, bounds: tuple[float, float, float, float] | None = None,
         distance_scale: float = 0.0, timeout_seconds: float | None = None,
@@ -63,7 +75,7 @@ class NumericGraph:
     @property
     def signals_prepared(self) -> bool: ...
     def set_input_chunks(
-        self, chunks: Sequence[RoutingInputChunk], *, timeout_seconds: float | None = None,
+        self, chunks: Sequence[RoutingInputChunk], *, timeout_seconds: float | None = None, full_chunks: bool = False,
     ) -> None: ...
     def selected_segment_ids(self) -> bytes: ...
     def set_environment_intervals(self, values: Sequence[tuple[int, Sequence[EnvironmentInterval]]]) -> None: ...

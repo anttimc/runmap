@@ -85,8 +85,15 @@ chunk-local indexes in a byte-bounded LRU. Bounds queries first select numeric
 chunk identities; only misses fetch payloads. Eviction releases the cache's
 reference, while native graphs retain owners for their lifetime. Exploration
 snapshots retain independent result buffers. Existing artifacts need no re-export.
-Each new area still merges node identities and computes selection/frontier state;
-this is not yet incremental traversal over a persistent global graph index.
+The topology budget can also retain merged connection indexes and their chunk
+owners, charging each chunk once within that store. Selections over an identical
+ordered chunk set share immutable merged connections and recompute their own
+selection/frontier state. Packed preference lookups can cover the loaded chunks
+and be shared across those selections; endpoint detail and costs remain local.
+Reselection cannot expand beyond the coverage of partially prepared inputs.
+Changed chunk sets still require merging; this is not incremental traversal over
+a persistent global graph index. Active graph admission is separate from retained
+cache accounting; see [working memory](development.md#export-a-sqlite-network-dataset).
 
 ## Identity and chunk connections
 

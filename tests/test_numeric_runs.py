@@ -96,6 +96,15 @@ class NumericRunTests(unittest.TestCase):
             else:
                 self.assertEqual(actual.search.retries, 0)
 
+    def test_working_memory_limit_is_an_explicit_area_outcome(self) -> None:
+        data, _ = self.publish(detour_graph())
+        data.numeric.working_memory.capacity = 1
+        result = generate_database_run(data, self.options(data, detour=True))
+        self.assertEqual(result.status, "area_limited")
+        self.assertEqual(result.search.area_limited_reason, "working_memory")
+        self.assertFalse(result.candidates)
+        self.assertEqual(data.numeric.working_memory.resident_bytes, 0)
+
     def test_cache_concurrency_eviction_deadlines_and_artifact_identity(self) -> None:
         data, source = self.publish(detour_graph())
         options = self.options(data, detour=True)

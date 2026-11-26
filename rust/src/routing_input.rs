@@ -393,6 +393,24 @@ pub trait SegmentLengths {
     fn selected_count(&self) -> usize;
 }
 
+pub struct CompleteLengths<'a>(pub &'a crate::chunk_graph::GraphIndex);
+
+impl SegmentLengths for CompleteLengths<'_> {
+    fn selected_length(&self, id: i64) -> Option<f64> {
+        let reference = self.0.segments.get(&id)?;
+        self.0.lengths[reference.chunk][reference.segment]
+    }
+
+    fn selected_count(&self) -> usize {
+        self.0
+            .lengths
+            .iter()
+            .flatten()
+            .filter(|length| length.is_some())
+            .count()
+    }
+}
+
 #[cfg(test)]
 impl SegmentLengths for HashMap<i64, f64> {
     fn selected_length(&self, id: i64) -> Option<f64> {
@@ -425,7 +443,7 @@ impl SegmentLengths for crate::chunk_graph::GraphIndex {
 /// Join complete channels against a graph selection without copying interval vectors.
 pub fn attach(
     owners: &[Arc<InputChunk>],
-    lengths: &impl SegmentLengths,
+    lengths: &(impl SegmentLengths + ?Sized),
     end: Option<Instant>,
 ) -> Result<AttachedInputs> {
     let mut environment = HashMap::new();

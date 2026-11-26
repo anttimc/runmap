@@ -119,12 +119,13 @@ for contracts. Follow the [scalability proposal](routing-scalability.md):
   packed inputs remain optional pending cold-storage and deployment acceptance.
   Repeated hill activation under mixed-channel cache pressure remains slower than
   legacy, despite much faster mixed preferences and lower peak RSS.
-- Extend shared chunk reuse to avoid merged area-wide connection/channel index
-  assembly and serialize only related requests. Independent chunk preparation
-  within a request now overlaps reads with at most two pending records; bound
-  total in-flight request memory as well. Add cooperative cancellation and bounded
-  admission for superseded edits. See
-  [proposed boundaries](routing-scalability.md#proposed-architectural-boundaries).
+- Extend merged connection/channel reuse to changed chunk sets and oversized
+  working areas. Same-set reuse, coalesced related work, independent bounded
+  readers, active-graph memory admission, and cooperative cancellation for
+  superseded edits are implemented. Validate the configured working-memory,
+  admission, and cancellation behavior under intended deployment/browser load. See
+  the [coordination measurements](archive/history/2026-11-26-routing-coordination.md)
+  and [proposed boundaries](routing-scalability.md#proposed-architectural-boundaries).
 - Prototype directed landmark lower bounds on a relaxed distance graph; validate
   overlays, access restrictions, signal states, and dataset identities. Compare
   full latency and memory against the current geometric heuristic.

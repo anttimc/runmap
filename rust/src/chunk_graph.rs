@@ -3,6 +3,8 @@
 use crate::numeric::*;
 use std::cmp::Reverse;
 use std::collections::{BinaryHeap, HashMap, HashSet};
+use std::ops::Deref;
+use std::sync::Arc;
 
 pub type Bounds = (f64, f64, f64, f64);
 
@@ -18,23 +20,42 @@ pub struct Occurrence {
     pub node: usize,
 }
 
-pub struct GraphIndex {
+#[derive(Clone)]
+pub struct ConnectionIndex {
     pub node_ids: Vec<i64>,
     pub points: Vec<(f64, f64)>,
     pub occurrence_offsets: Vec<usize>,
     pub occurrences: Vec<Occurrence>,
     pub chunk_nodes: Vec<Vec<usize>>,
-    pub selected: Vec<Vec<bool>>,
-    pub frontier: Vec<bool>,
-    pub active: Vec<bool>,
     pub segments: HashMap<i64, SegmentRef>,
     pub lengths: Vec<Vec<Option<f64>>>,
     pub profiles: usize,
     pub node_allowed: Vec<u8>,
 }
 
+/// Request-local selection over shared, immutable merged connections.
+#[derive(Clone)]
+pub struct GraphIndex {
+    pub connections: Arc<ConnectionIndex>,
+    pub selected: Vec<Vec<bool>>,
+    pub frontier: Vec<bool>,
+    pub active: Vec<bool>,
+}
+
+impl Deref for GraphIndex {
+    type Target = ConnectionIndex;
+    fn deref(&self) -> &Self::Target {
+        &self.connections
+    }
+}
+
+fn connection_builder(graph: &mut GraphIndex) -> &mut ConnectionIndex {
+    Arc::get_mut(&mut graph.connections).expect("Connections are shared only after construction")
+}
+
 pub fn graph_index_bytes(graph: &GraphIndex) -> usize {
     std::mem::size_of::<GraphIndex>()
+        + std::mem::size_of::<ConnectionIndex>() + 64
         + graph.node_ids.capacity() * std::mem::size_of::<i64>()
         + graph.points.capacity() * std::mem::size_of::<(f64, f64)>()
         + graph.occurrence_offsets.capacity() * std::mem::size_of::<usize>()
@@ -85,7 +106,7 @@ pub fn prepare_chunk(chunk: &Chunk<'_>) -> Result<ChunkIndex, RoutingError> {
     Ok(ChunkIndex {
         node_order: graph.occurrences.iter().map(|o| o.node).collect(),
         arc_ids,
-        lengths: graph.lengths.into_iter().next().unwrap(),
+        lengths: graph.lengths[0].clone(),
         distance_scale: scale,
     })
 }
@@ -125,19 +146,22 @@ fn build_ordered_lookup(
     order: impl Iterator<Item = (i64, usize, usize)>,
 ) -> Result<GraphIndex, RoutingError> {
     let mut graph = GraphIndex {
-        node_ids: Vec::new(),
-        points: Vec::new(),
-        occurrence_offsets: Vec::new(),
-        occurrences: Vec::with_capacity(chunks.iter().map(|c| c.counts.nodes).sum()),
-        chunk_nodes: chunks.iter().map(|c| vec![0; c.counts.nodes]).collect(),
+        connections: Arc::new(ConnectionIndex {
+            node_ids: Vec::new(),
+            points: Vec::new(),
+            occurrence_offsets: Vec::new(),
+            occurrences: Vec::with_capacity(chunks.iter().map(|c| c.counts.nodes).sum()),
+            chunk_nodes: chunks.iter().map(|c| vec![0; c.counts.nodes]).collect(),
+            segments: HashMap::new(),
+            lengths: Vec::new(),
+            profiles: chunks.first().map_or(0, |c| c.counts.profiles),
+            node_allowed: Vec::new(),
+        }),
         selected: Vec::new(),
         frontier: Vec::new(),
         active: Vec::new(),
-        segments: HashMap::new(),
-        lengths: Vec::new(),
-        profiles: chunks.first().map_or(0, |c| c.counts.profiles),
-        node_allowed: Vec::new(),
     };
+    let connections = connection_builder(&mut graph);
     let mut last = None;
     let mut degree = 0;
     for (id, c, n) in order {
@@ -151,36 +175,40 @@ fn build_ordered_lookup(
             chunks[c].columns[NODE_XY].float(n * 2 + 1),
         );
         if last != Some(id) {
-            graph.node_ids.push(id);
-            graph.points.push(point);
-            graph.occurrence_offsets.push(graph.occurrences.len());
+            connections.node_ids.push(id);
+            connections.points.push(point);
+            let occurrence_count = connections.occurrences.len();
+            connections.occurrence_offsets.push(occurrence_count);
             degree = chunks[c].columns[NODE_DEGREE].integer(n);
-            let profiles = graph.profiles;
-            graph.node_allowed.extend_from_slice(
+            let profiles = connections.profiles;
+            connections.node_allowed.extend_from_slice(
                 &chunks[c].columns[NODE_ALLOWED].bytes[n * profiles..(n + 1) * profiles],
             );
-        } else if graph.points.last() != Some(&point)
+        } else if connections.points.last() != Some(&point)
             || degree != chunks[c].columns[NODE_DEGREE].integer(n)
-            || graph.occurrences.last().is_some_and(|o| o.chunk == c)
+            || connections.occurrences.last().is_some_and(|o| o.chunk == c)
         {
             return Err(RoutingError::Invalid(
                 "Inconsistent duplicate node records across chunks",
             ));
         }
-        let profiles = graph.profiles;
-        let global = graph.node_ids.len() - 1;
-        if graph.node_allowed[global * profiles..(global + 1) * profiles]
+        let profiles = connections.profiles;
+        let global = connections.node_ids.len() - 1;
+        if connections.node_allowed[global * profiles..(global + 1) * profiles]
             != chunks[c].columns[NODE_ALLOWED].bytes[n * profiles..(n + 1) * profiles]
         {
             return Err(RoutingError::Invalid(
                 "Node access masks disagree across chunks",
             ));
         }
-        graph.chunk_nodes[c][n] = graph.node_ids.len() - 1;
-        graph.occurrences.push(Occurrence { chunk: c, node: n });
+        connections.chunk_nodes[c][n] = connections.node_ids.len() - 1;
+        connections
+            .occurrences
+            .push(Occurrence { chunk: c, node: n });
         last = Some(id);
     }
-    graph.occurrence_offsets.push(graph.occurrences.len());
+    let occurrence_count = connections.occurrences.len();
+    connections.occurrence_offsets.push(occurrence_count);
     Ok(graph)
 }
 
@@ -189,13 +217,12 @@ fn register_segments(
     chunks: &[Chunk<'_>],
     bounds: Option<Bounds>,
 ) -> Result<(), RoutingError> {
-    let mut incidence = vec![0i64; graph.node_ids.len()];
+    let connections = connection_builder(graph);
     for (c, chunk) in chunks.iter().enumerate() {
-        let mut selected = Vec::with_capacity(chunk.counts.segments);
         for s in 0..chunk.counts.segments {
             let id = chunk.columns[SEGMENT_IDS].integer(s);
             if id < 0
-                || graph
+                || connections
                     .segments
                     .insert(
                         id,
@@ -210,17 +237,33 @@ fn register_segments(
                     "Duplicate or invalid global segment identity",
                 ));
             }
-            let active = selected_segment(chunk, s, bounds);
+        }
+        connections.lengths.push(vec![None; chunk.counts.segments]);
+    }
+    select_segments(graph, chunks, bounds)
+}
+
+fn select_segments(
+    graph: &mut GraphIndex,
+    chunks: &[Chunk<'_>],
+    bounds: Option<Bounds>,
+) -> Result<(), RoutingError> {
+    let mut incidence = vec![0i64; graph.node_ids.len()];
+    for (c, chunk) in chunks.iter().enumerate() {
+        let mut selected = Vec::with_capacity(chunk.counts.segments);
+        for segment in 0..chunk.counts.segments {
+            crate::chunk_search::check_deadline(None)?;
+            let active = selected_segment(chunk, segment, bounds);
             selected.push(active);
-            for direction in 0..2 {
-                if active {
-                    let node = chunk.columns[SEGMENT_NODES].integer(s * 2 + direction) as usize;
+            if active {
+                for direction in 0..2 {
+                    let node =
+                        chunk.columns[SEGMENT_NODES].integer(segment * 2 + direction) as usize;
                     incidence[graph.chunk_nodes[c][node]] += 1;
                 }
             }
         }
         graph.selected.push(selected);
-        graph.lengths.push(vec![None; chunk.counts.segments]);
     }
     graph.active = incidence.iter().map(|n| *n > 0).collect();
     for (node, loaded) in incidence.into_iter().enumerate() {
@@ -236,10 +279,38 @@ fn register_segments(
     Ok(())
 }
 
+pub fn reselect(
+    graph: &GraphIndex,
+    chunks: &[Chunk<'_>],
+    bounds: Option<Bounds>,
+) -> Result<GraphIndex, RoutingError> {
+    validate_bounds(bounds)?;
+    let mut selection = GraphIndex {
+        connections: Arc::clone(&graph.connections),
+        selected: Vec::new(),
+        frontier: Vec::new(),
+        active: Vec::new(),
+    };
+    select_segments(&mut selection, chunks, bounds)?;
+    Ok(selection)
+}
+
+fn validate_bounds(bounds: Option<Bounds>) -> Result<(), RoutingError> {
+    if let Some((w, s, e, n)) = bounds {
+        if ![w, s, e, n].iter().all(|v| v.is_finite()) || w > e || s > n {
+            return Err(RoutingError::Invalid(
+                "Expected finite ordered projected bounds",
+            ));
+        }
+    }
+    Ok(())
+}
+
 fn register_arcs(graph: &mut GraphIndex, chunks: &[Chunk<'_>]) -> Result<(), RoutingError> {
+    let connections = connection_builder(graph);
     let mut ids = HashSet::new();
     for (c, chunk) in chunks.iter().enumerate() {
-        if chunk.counts.profiles != graph.profiles {
+        if chunk.counts.profiles != connections.profiles {
             return Err(RoutingError::Invalid(
                 "Numeric chunks disagree on profile count",
             ));
@@ -277,12 +348,12 @@ fn register_arcs(graph: &mut GraphIndex, chunks: &[Chunk<'_>]) -> Result<(), Rou
                 }
             }
             let length = chunk.columns[ARC_LENGTHS].float(a);
-            if graph.lengths[c][s].is_some_and(|old| (old - length).abs() > 1e-6) {
+            if connections.lengths[c][s].is_some_and(|old| (old - length).abs() > 1e-6) {
                 return Err(RoutingError::Invalid(
                     "Directed arc lengths disagree on physical segment length",
                 ));
             }
-            graph.lengths[c][s] = Some(length);
+            connections.lengths[c][s] = Some(length);
         }
     }
     Ok(())
@@ -337,8 +408,9 @@ pub fn build_prepared_graph(
     let mut graph = merge_node_indexes(chunks, indexes)?;
     register_segments(&mut graph, chunks, bounds)?;
     check_arc_identities(indexes)?;
+    let connections = connection_builder(&mut graph);
     for (c, index) in indexes.iter().enumerate() {
-        graph.lengths[c].clone_from(&index.lengths);
+        connections.lengths[c].clone_from(&index.lengths);
     }
     Ok(graph)
 }

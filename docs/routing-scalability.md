@@ -56,12 +56,12 @@ cost bounds at the boundary. Rust must be able to obtain missing chunks without
 calling Python for every edge. Proposed landmark data needs the same loading and
 memory limits.
 
-Outdated requests should stop doing work. Today, the browser ignores old responses,
-but this does not immediately stop Rust. Add request versions and cancellation
-checks during preparation and traversal. Limit active work and keep only the
-latest pending edit for each client, without cancelling other users' requests.
-Load a shared chunk once when several requests need it, while allowing unrelated
-loads to proceed. Release reserved resources after cancellation or load failure.
+Outdated run requests now use page revisions and cooperative cancellation during
+preparation and traversal. Admission bounds executing/waiting runs, and superseded
+pending edits stop under their own cancellation token without cancelling other
+clients. Shared chunk loads coalesce while unrelated loads proceed. Validate
+cancellation latency and reserved-resource release under deployment load, including
+rapid edits during source reads, index assembly, and search.
 
 Finally, keep result construction proportional to the selected route. Read its
 segments in batches, reuse decoded geometry, and measure response building and
@@ -95,26 +95,36 @@ chunks. Rust retains validated connections, sorted node and arc IDs, segment
 lengths, and safe scales for the geometric lower bound. Active graphs keep these
 read-only buffers alive after eviction or shutdown.
 
-Each new area still merges node indexes and marks selected paths and connections
-beyond the boundary. A single preparation lock still makes unrelated loads wait.
-Missing topology and input chunks now use a two-record pipeline: artifact reads
-stay serialized while independent native preparation overlaps them. It bounds
-pending records and preserves ordering, deadlines, and cache accounting; active
-graphs and searches still require memory beyond the cache budget.
+Merged connection indexes can be retained alongside chunk owners for identical
+ordered chunk sets. New selections share those connections while computing their
+own selected paths and frontier flags; changed chunk sets still require a merge.
+Missing chunks use independent bounded SQLite readers and a two-record pipeline.
+Identical pending chunks, merges, and preparations coalesce, while unrelated work
+continues without a dataset-wide preparation lock. Short cache locks preserve
+accounting and LRU order. A cancelled/expired producer does not poison a healthy
+waiter, which retries under its own deadline.
 With the optional [packed input file](numeric-routing-format.md#packed-routing-inputs),
 overlapping graphs share validated input chunks, environment interval arrays,
 and hill-total arrays. Rust addresses hill totals directly by chunk and segment.
 Packed topology buffers omit the older hill columns. A format-3 conversion also
 removes duplicated hills from disk, leaving them in the paired compressed input
 file. Environment and signal attachment reuses the graph's segment and length
-lookup, avoiding a second area-wide length map. Channel lookups are still
-assembled for each area. Without
+lookup, avoiding a second area-wide length map. Packed lookups cover the loaded
+chunks and can be reused across bounds over the same chunk set and enabled
+channels. This does not retain oversized sets beyond the cache budget. Without
 packed inputs, enabled channels use the older per-area loading path.
 
 Tests cover overlapping areas, concurrent preparation, eviction, deadlines, and
 route equivalence. Graphs too large for the exact-area cache can still reuse
 chunks that fit the shared cache. See [cache accounting](development.md#export-a-sqlite-network-dataset)
 for what the budgets include.
+
+Active graphs separately reserve conservative working-memory allowances before
+payload loading, holding their leases through search. HTTP run admission bounds
+executing and waiting work, cancels superseded page revisions, and observes
+disconnects. Python guards and native checks share a cancellation token. These
+limits do not cap process RSS or the OS page cache; deployment limits still need
+measurement with the intended hardware and workload.
 
 The dated measurements show why both preparation and search matter:
 
@@ -154,15 +164,23 @@ about 10% lower repeated preparation time for the longest mixed case. First hill
 activation remains variable; complete-request timings include work outside the
 loader, and deployment/browser acceptance remains outstanding.
 
+The [November 26 coordination follow-up](archive/history/2026-11-26-routing-coordination.md)
+measures same-set index/channel reuse, independent reads, working-memory admission,
+and request cancellation. Small moved-endpoint preparation is much faster, while
+large areas exceeding retention still incur loading/coordination costs. The
+report preserves the control/new samples and separates these cases from general
+deployment and visible-update acceptance.
+
 ## Proposed sequence
 
 1. Measure representative longer runs with real preferences. Separate loading,
    search, retries, response serialization, and browser latency. Include moved
    endpoints, cached and uncached data, simultaneous requests, and larger coverage
    at a fixed route size.
-2. Build on shared graph chunks and packed preference inputs. Reduce index assembly
-   for each area and avoid making unrelated loads wait. Measure first loads as
-   well as reuse; a larger whole-graph cache alone will not resolve these costs.
+2. Extend connection/channel reuse to changed chunk sets and oversized areas.
+   Same-set reuse, independent reads, active-graph admission, and superseded-edit
+   cancellation are implemented. Validate deployment memory/concurrency limits;
+   a larger whole-graph cache alone will not resolve the remaining assembly costs.
 3. Test landmark lower bounds in Rust. Compare the same requests with the current
    heuristic and Python reference, including full latency and memory.
 4. Test expansion guided by cost bounds or loading chunks as needed. Keep true

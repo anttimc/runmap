@@ -63,6 +63,12 @@ def _cache_state(data: SQLitePathData) -> dict[str, int]:
     if data.numeric is None:
         raise ValueError("Routing edit measurements require a matching numeric artifact")
     return dict(graphs=len(data.numeric.graphs), graph_bytes=data.numeric.resident_bytes,
+                merged_indexes=len(data.numeric.chunk_store.indexes),
+                merged_index_bytes=sum(index.size for index in data.numeric.chunk_store.indexes.values()),
+                estimate_bytes=data.numeric.estimate_bytes,
+                working_bytes=data.numeric.working_memory.resident_bytes,
+                peak_working_bytes=data.numeric.working_memory.peak_bytes,
+                working_budget_bytes=data.numeric.working_memory.capacity,
                 chunks=len(data.numeric.chunk_store.chunks), chunk_bytes=data.numeric.chunk_store.resident_bytes,
                 input_chunks=len(data.numeric.input_store.chunks) if data.numeric.input_store else 0,
                 input_bytes=data.numeric.input_store.resident_bytes if data.numeric.input_store else 0,

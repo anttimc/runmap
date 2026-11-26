@@ -13,6 +13,8 @@ from runmap import _routing_native
 from runmap.environment_fields import EnvironmentField, EnvironmentValues, EnvironmentSupport
 from runmap.paths.database import NetworkMetadata, network_metadata
 from runmap.paths.numeric_database import iter_numeric_payloads
+from runmap.paths.numeric_database import numeric_chunk_ids
+from runmap.routing.working_memory import WorkingLease
 from runmap.paths.numeric_hills import read_hill_intervals
 from runmap.paths.environment_join import read_environment_segments
 from runmap.paths.signals import read_signals
@@ -42,6 +44,8 @@ class LoadedNumericGraph:
     signal_bytes: int = 0
     input_bytes: int = 0
     hill_intervals: Mapping[int, bytes] = field(default_factory=dict)
+    chunk_ids: tuple[int, ...] = ()
+    lease: WorkingLease | None = field(default=None, compare=False, repr=False)
 
 
 @dataclass(frozen=True)
@@ -118,7 +122,13 @@ def load_numeric_graph(connection: sqlite3.Connection, bounds: Bounds, *,
                        signal_connection: sqlite3.Connection | None = None,
                        chunk_store: SharedGraphStore | None = None,
                        hill_segments: tuple[int, ...] = ()) -> LoadedNumericGraph:
-    metadata = network_metadata(connection)
+    if chunk_store is not None:
+        with chunk_store.connection_lock:
+            metadata = network_metadata(connection)
+            chunk_ids = numeric_chunk_ids(connection, bounds)
+    else:
+        metadata = network_metadata(connection)
+        chunk_ids = numeric_chunk_ids(connection, bounds)
     started = perf_counter()
     if chunk_store is not None and chunk_store.connection is not connection:
         raise ValueError("Shared graph store belongs to a different artifact connection")
@@ -136,8 +146,7 @@ def load_numeric_graph(connection: sqlite3.Connection, bounds: Bounds, *,
         native = _routing_native.NumericGraph(payloads, bounds=bounds, distance_scale=metadata.distance_scale,
                                               timeout_seconds=_remaining(deadline))
     else:
-        native = _routing_native.NumericGraph.from_chunks(chunks, bounds=bounds, distance_scale=metadata.distance_scale,
-                                                          timeout_seconds=_remaining(deadline))
+        native = chunk_store.graph(bounds, chunks, metadata.distance_scale, deadline)
     environment_bytes = 0
     if environment_connection is not None:
         environment_bytes = _attach_environment(native, environment_connection, deadline)
@@ -154,7 +163,8 @@ def load_numeric_graph(connection: sqlite3.Connection, bounds: Bounds, *,
     chunk_count = len(payloads) if chunk_store is None else len(chunks)
     buffer_bytes = sum(map(len, payloads)) if chunk_store is None else sum(c.payload_bytes for c in chunks)
     return LoadedNumericGraph(native, metadata, bounds, chunk_count, buffer_bytes, payload_ms, index_ms,
-                              environment_bytes, signal_bytes, hill_intervals=legacy_hill_detail(connection, hill_segments))
+                              environment_bytes, signal_bytes, hill_intervals=legacy_hill_detail(connection, hill_segments),
+                              chunk_ids=chunk_ids)
 
 
 def legacy_hill_detail(connection: sqlite3.Connection, segments: tuple[int, ...]) -> dict[int, bytes]:

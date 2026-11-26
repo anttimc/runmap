@@ -175,6 +175,28 @@ class RoutingInputTests(unittest.TestCase):
         graph.set_input_chunks(chunks)
         self.assertTrue(graph.environment_prepared)
 
+    def test_full_chunk_inputs_can_be_reselected_beyond_the_first_area(self) -> None:
+        self._export()
+        topology = [payload for (payload,) in self.numeric.execute("SELECT payload FROM numeric_chunks ORDER BY number")]
+        with closing(sqlite3.connect(self.output)) as connection:
+            chunks = [_routing_native.RoutingInputChunk(read_input_payload(connection, number, 2))
+                      for (number,) in connection.execute("SELECT number FROM chunks WHERE channel=2 ORDER BY number")]
+        small = (375040, 6674990, 375060, 6675010)
+        expanded = (374990, 6674990, 375210, 6675010)
+        partial = _routing_native.NumericGraph(topology, bounds=small)
+        partial.set_input_chunks(chunks)
+        with self.assertRaisesRegex(ValueError, "coverage"):
+            partial.reselect(expanded)
+        complete = _routing_native.NumericGraph(topology, bounds=small)
+        complete.set_input_chunks(chunks, full_chunks=True)
+        changed = complete.reselect(expanded)
+        reference = _routing_native.NumericGraph(topology)
+        reference.set_input_chunks(chunks)
+        actual = changed.shortest_path(self.nodes["s"], self.nodes["c"], environment_weights={"greenery": .5})
+        expected = reference.shortest_path(self.nodes["s"], self.nodes["c"], environment_weights={"greenery": .5})
+        self.assertEqual(actual[0], expected[0])
+        self.assertEqual(actual[2], expected[2])
+
     def test_legacy_inline_hills_match_separated_intervals(self) -> None:
         export_routing_inputs(self.numeric_path, self.output)
         with closing(sqlite3.connect(self.numeric_path)) as connection:

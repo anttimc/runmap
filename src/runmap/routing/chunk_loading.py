@@ -4,6 +4,8 @@ from collections import deque
 from collections.abc import Callable, Iterable, Iterator
 from concurrent.futures import Future, ThreadPoolExecutor
 from typing import TypeVar
+from runmap import _routing_native
+from runmap.routing.cancellation import current_cancellation
 
 Key = TypeVar("Key")
 Record = TypeVar("Record")
@@ -15,7 +17,13 @@ def prepare_chunks(keys: Iterable[Key], cached: Callable[[Key], Chunk | None],
                    ) -> Iterator[tuple[Key, Chunk]]:
     """Keep at most two pending records; SQLite and cache mutation stay on the caller."""
     pending: deque[tuple[Key, Future[Chunk]]] = deque()
-    with ThreadPoolExecutor(max_workers=2, thread_name_prefix="routing-chunk") as workers:
+    token = current_cancellation.get()
+
+    def initialize_worker() -> None:
+        current_cancellation.set(token)
+        _routing_native.set_cancellation(token)
+
+    with ThreadPoolExecutor(max_workers=2, thread_name_prefix="routing-chunk", initializer=initialize_worker) as workers:
         try:
             for key in keys:
                 chunk = cached(key)

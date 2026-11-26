@@ -24,6 +24,7 @@ from runmap.paths.exploration import Snap
 from runmap.routing.cost_settings import prepared_preference_capabilities, resolve_prepared_preferences
 from runmap.routing.cost_types import PreferenceSettings
 from runmap.routing.deadlines import check_deadline
+from runmap.routing.working_memory import WorkingSetLimitError
 from runmap.routing.geometry import projected_points
 from runmap.routing.numeric_planner import NumericRunResult, numeric_plan_run
 from runmap.routing.prepared_inputs import search_input_requirements
@@ -90,6 +91,16 @@ def _generate_run(data: SQLitePathData, options: RunRequest, started: float,
 
             planner = _plan_windows
         return planner(data, options, response, settings, preferences, bounds, started, deadline, limits)
+    except WorkingSetLimitError:
+        response.status = "area_limited"
+        response.outcomes = ["area_limited"]
+        response.elapsed_s = monotonic() - started
+        if response.search is not None:
+            response.search.area_limited_reason = "working_memory"
+            if response.search.attempts:
+                response.search.attempts[-1].reason = "working_memory"
+        response.coverage_note = "Planning reached the configured working-memory limit. Try closer endpoints."
+        return response
     except TimeoutError:
         if response.search and response.search.attempts:
             response.search.attempts[-1].reason = "deadline"

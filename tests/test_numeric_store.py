@@ -62,7 +62,8 @@ class SharedGraphStoreTests(unittest.TestCase):
         self.assertAlmostEqual(actual.cost, expected.cost)
         np.testing.assert_array_equal(actual.arc_ids, expected.arc_ids)
         self.assertFalse(numeric_distances(moved, start).frontier_node_ids.size)
-        self.assertEqual(self.store.resident_bytes, sum(c.resident_bytes for c in self.store.chunks.values()))
+        self.assertEqual(self.store.resident_bytes, sum(c.resident_bytes for c in self.store.chunks.values())
+                         + sum(index.size for index in self.store.indexes.values()))
 
     def test_eviction_and_connection_close_preserve_active_searches(self) -> None:
         graph = load_numeric_graph(self.connection, EXPANDED, chunk_store=self.store)

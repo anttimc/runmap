@@ -394,13 +394,28 @@ Rust indexes, and allowances for environment and signal data. Shared data is
 conservatively charged in both stores and area graphs. Set the budget to zero to
 disable retention.
 
+Admission-size metadata is cached lazily for immutable chunk/channel sets, up to
+the smaller of 4 MiB or one sixteenth of the retention budget. It is charged
+against the topology half of that budget and disabled when retention is zero;
+repeated edits do not rescan payload headers just to reserve working memory.
+
 A cached area graph records which search channels it contains. A graph prepared
 with a channel Off cannot serve a request that needs it On. Changing the actual
 weight within an enabled channel reuses the graph; weights belong to the request.
 
 This budget limits accounted cache bytes, not total process memory (RSS). Active
 requests can keep evicted graphs alive, SQLite has its own page caches, and each
-search needs working memory. Two planning slots limit simultaneous searches.
+search needs working memory. `RUNMAP_ROUTING_WORKING_BYTES` independently defaults
+to 8589934592 (8 GiB) of conservative admitted graph/search allowances per dataset.
+Before payload loading, the loader estimates topology, decoded channels, indexes,
+and scratch space from bounded headers and record sizes. A graph holds its lease
+through search; retries release the previous graph before admitting the next.
+Oversized individual areas return `area_limited` with reason `working_memory`;
+waiting for capacity uses the request deadline and cancellation state. This is an
+accounted working-set limit, not an RSS or OS-cache guarantee.
+Two planning slots limit simultaneous searches; HTTP admission allows two more
+waiting requests and rejects further work with 429. Queue time uses the same
+planning deadline.
 Graphs keep their buffers alive independently of database connections. All caches
 belong to one opened dataset version and are cleared on shutdown. Request costs
 and temporary endpoint connections are never cached.
@@ -408,16 +423,22 @@ and temporary endpoint connections are never cached.
 When the working area changes, the service first selects chunk IDs without
 reading their binary payloads. Cached chunks reuse validated connections, sorted
 node and arc IDs, segment lengths, and the safe scale used by the distance lower
-bound. Only missing chunks are read and prepared. Each new rectangle still needs
-a merged node lookup, selected-segment records, and flags for connections beyond
-the boundary.
+bound. Only missing chunks are read and prepared. Merged connection indexes are
+reused for identical ordered chunk sets when they fit in the topology budget;
+index admission preserves resident chunk owners. New rectangles compute their
+selected-segment and frontier flags over those shared connections. Changed chunk
+sets still require a merge. Packed channel lookups can be shared by different
+bounds over the same chunk set and enabled channels.
 
 Missing topology and packed-input chunks use a two-record preparation pipeline.
-SQLite reads and LRU updates stay under the dataset preparation lock; up to two
-independent native validations can overlap reads and decompression. The pipeline
-keeps result order stable and propagates deadlines and validation failures. This
-bounds queued records, not total active-request memory. Unrelated requests still
-wait for the dataset lock.
+Each numeric/input artifact has two independently leased read-only handles with
+2 MiB SQLite page-cache targets. Unrelated reads and validations can overlap;
+identical pending chunks, merges, and preparations coalesce. Short cache locks
+keep LRU accounting consistent. A cancelled or expired producer does not poison
+healthy waiters, which retry under their own deadlines. The pipeline keeps result
+order stable and joins running work before returning a failure. Native searches
+and loaders poll the request cancellation token. Rebuild the extension and restart
+the API to use the new native interfaces; existing artifacts require no conversion.
 
 Without packed inputs, enabled environment and signal channels load for each
 area. With those preferences Off, planning skips the loads. After choosing the
@@ -426,9 +447,9 @@ for the returned route. Signals Off reports no passage counts. Older loading
 uses embedded hill totals; packed loading removes these from cached topology and
 loads hill totals only when enabled. Partial endpoints load hill detail through
 the same [preparation interface](architecture.md#prepared-routing-inputs).
-Preparation and selected-route source reads still share a lock, so they wait for
-one another. Rebuild the native extension to use this behavior; existing artifacts
-need no re-export to keep the older loading path.
+Selected-route diagnostics and legacy sidecar loading share a source lock;
+packed artifact readers and unrelated native work continue independently. Existing
+artifacts need no re-export to keep the older loading path.
 
 To enable packed inputs, prepare a new artifact from the numeric database and
 the same optional sources configured for the API:
@@ -853,7 +874,7 @@ cargo fmt --manifest-path rust/Cargo.toml -- --check
 cargo test --manifest-path rust/Cargo.toml --locked
 cargo clippy --manifest-path rust/Cargo.toml --locked --all-targets -- -D warnings
 uv run --no-sync cargo clippy --manifest-path rust/Cargo.toml --locked --all-targets --features python -- -D warnings
-uv run --extra web --extra experiments python -m unittest discover -s tests
+uv run --extra web --extra experiments --with pytest python -m pytest tests
 pnpm --dir web build
 pnpm --dir web test
 pnpm --dir web format:check
