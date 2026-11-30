@@ -20,6 +20,11 @@ Use the current uv setup for application development.
 
 ## Planning and implementation history
 
+The [2026-11-30 maintained-path rebuild](history/2026-11-30-maintained-path-policy.json)
+records policy-v3 eligibility, preserved graph/terrain identities, the retained
+previous generation, and live snapping, routing, and map-tile checks for
+Seiliniitynreitti and the runner-reviewed Monikko paths.
+
 The [2026-11-26 coordinated-loading follow-up](history/2026-11-26-routing-coordination.md)
 records shared connection/channel indexes, independent coalesced loads, working
 memory admission, superseded-run cancellation, and control/new benchmark results.

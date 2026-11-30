@@ -40,6 +40,11 @@ class PathTileTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.data = load_path_data(write_graph_outputs(fixture(), directory.name)["graph"])
 
+    def test_policy_changes_invalidate_static_tile_urls(self) -> None:
+        current = render_version(self.data)
+        with patch("runmap.api.path_tiles.POLICY_VERSION", "public-pedestrian-v1"):
+            self.assertNotEqual(render_version(self.data), current)
+
     def replace_interval(self, number: int, *, grade: float | None = None,
                          geometry: list[list[float]] | None = None) -> None:
         feature = self.data.features[number]
@@ -74,6 +79,11 @@ class PathTileTests(unittest.TestCase):
     def test_static_display_policy_matches_search_eligibility(self) -> None:
         for tags, restricted_node, missing_arc in (
             ({"surface": "asphalt"}, False, False),
+            ({"highway": "cycleway", "surface": "", "foot": "designated"}, False, False),
+            ({"highway": "cycleway", "surface": "", "foot": "designated"}, True, False),
+            ({"highway": "cycleway", "surface": "unpaved", "foot": "yes"}, False, False),
+            ({"highway": "cycleway", "surface": "unpaved", "foot": "yes"}, True, False),
+            ({"highway": "footway", "surface": "wood", "bridge": "yes"}, False, False),
             ({"surface": "ground"}, False, False),
             ({"surface": ""}, False, False),
             ({"highway": "steps"}, False, False),

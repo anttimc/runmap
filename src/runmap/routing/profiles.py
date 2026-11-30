@@ -1,7 +1,9 @@
 """Reusable pedestrian access, surface, and stair profile filtering."""
 
+from collections.abc import Mapping
 
-POLICY_VERSION = "public-pedestrian-v1"
+
+POLICY_VERSION = "public-pedestrian-v3"
 PUBLIC_ACCESS_DENIED = ("no", "private", "destination", "customers", "permit", "delivery")
 
 
@@ -41,7 +43,7 @@ def forbidden_reason(segment, profile):
         return f"surface:{surface}"
     if not surface and highway in set(profile.get("forbid_unknown_surface_highways", ())):
         return f"unknown_surface:{highway}"
-    if profile.get("surface_preference") == "surfaced" and surface_category(segment) not in {"paved", "gravel"}:
+    if profile.get("surface_preference") == "surfaced" and not maintained_surface_candidate(segment):
         return "surface:unknown" if not surface else f"surface:{surface}"
     if highway == "cycleway" and _tag(segment, "foot") not in {"yes", "designated", "permissive", "official"}:
         return "cycleway_without_foot_permission"
@@ -80,6 +82,14 @@ def classify_segments(index, profile):
         if reason:
             reasons[segment_id] = reason
     return reasons
+
+
+def maintained_surface_candidate(segment: Mapping[str, object]) -> bool:
+    """Include constructed-path candidates without relabeling their material."""
+    if surface_category(segment) in {"paved", "gravel"}:
+        return True
+    surface = _tag(segment, "surface")
+    return surface == "wood" or (surface in {"", "unpaved"} and _tag(segment, "highway") == "cycleway")
 
 
 def surface_category(segment):

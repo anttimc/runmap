@@ -331,9 +331,18 @@ sections are not available.
 ## Shared settings and coverage
 
 Open **Run settings** from the Plan run heading, including when planning is Off.
-**Paths & routing** offers all prepared
-candidates or explicitly paved/gravel surfaces, with unknown surface tags kept
-explicit. Stairs are avoided by default. Access, pedestrian direction, and
+**Paths & routing** offers all prepared candidates or **Paved & maintained paths**.
+The latter accepts explicit paved/gravel surfaces, wooden surfaces (including
+short bridges), and pedestrian-accessible `highway=cycleway` ways with
+`surface=unpaved` or missing surface tags. These are suitability candidates,
+not verified maintenance. Explicit dirt, ground, mud, and other unaccepted
+surface values remain excluded even on cycleways. A missing surface or `unpaved`
+alone does not qualify a `footway`, `path`, or `track`. Material classifications retain
+their original meaning: missing surfaces remain “unknown”, and accepted
+`unpaved` and `wood` remain “other”. Ski-route tags do not grant eligibility.
+The exact material allowlist is in the
+[prepared-data reference](reference/prepared-data.md#published-graph-and-measurements).
+Stairs are avoided by default. Access, pedestrian direction, and
 prepared route boundaries govern eligibility for
 snapping, exploration, and planning. Display filters cannot restore paths rejected
 during import. The default snap radius is 50 m, configurable up to 200 m under

@@ -247,6 +247,14 @@ are deferred, rather than blocking this feature:
 
 ### Map and terrain
 
+- Visually review **Paved & maintained paths** around
+  Seiliniitynreitti: both named unpaved cycleway sections and wooden bridge
+  connectors should be usable; nearby dirt/mud paths should stay excluded.
+  Check the rendered Monikko examples: include `26153430`; exclude `23284673`,
+  `762695435`, and `911483885` (runner classifications accepted on 2026-11-30).
+  The [2026-11-30 rebuild checks](archive/history/2026-11-30-maintained-path-policy.json)
+  already validate prepared eligibility, snapping, routing, and tile delivery.
+
 - If needed, complete keyboard-only and screen-reader review of the Environment
   layer controls. The local runner accepted their visuals, ordinary UI use, and
   rendering latency on 2026-11-05; see the

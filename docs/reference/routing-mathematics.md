@@ -61,6 +61,9 @@ All terms are measured in metres or equivalent penalty metres. A longer path
 wins when its penalty savings exceed its additional distance. There is no fixed
 target distance. Access rules, surface selection and stair avoidance determine
 which paths are eligible before scoring.
+The shared [path policy](prepared-data.md#published-graph-and-measurements)
+includes wooden surfaces and pedestrian-accessible cycleways with unpaved or missing surfaces in
+**Paved & maintained paths**; surface material labels remain unchanged.
 
 One-way mode minimizes $C_{\mathrm{one\ way}}(P)=L(P)+C_{\mathrm{hills}}(P)$
 with one directed search. Effective loop width is zero, so centre, side, and reuse

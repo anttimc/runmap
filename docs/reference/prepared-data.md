@@ -197,6 +197,24 @@ reference segments. Pedestrian permissions determine legal directions independen
 of ordinary vehicle one-way rules. Import rules and later policies have distinct
 roles: a runtime policy cannot restore geometry excluded during import.
 
+The shared `surface=surfaced` policy is labeled **Paved & maintained paths**.
+It accepts `surface=asphalt`, `concrete`, `concrete:plates`, `concrete:lanes`,
+`paved`, `paving_stones`, `sett`, `cobblestone`, `unhewn_cobblestone`,
+`compacted`, `fine_gravel`, `gravel`, `pebblestone`, and `wood`.
+It also accepts missing surfaces or `surface=unpaved` on `highway=cycleway` ways, which still
+require explicit pedestrian permission. Other highway types receive no
+missing-surface or `unpaved` exception. All other materials (including
+`ground`, `dirt`, `mud`, `grass`, `sand`, and `rock`) are excluded.
+Eligibility does not infer or rewrite material: `wood` and `unpaved` retain
+the surface class `other`, and missing surfaces remain `unknown`.
+Ski designation, grooming, width, and MTB difficulty alone do not grant eligibility.
+The runner-reviewed Monikko examples include way `26153430` (walking cycleway
+with no surface) and exclude `23284673` (dirt track), `762695435`, and
+`911483885` (paths with no surface).
+Access, node restrictions, pedestrian directions,
+route boundaries, and the independent stair setting continue to apply.
+The policy identifies suitability candidates, not verified maintenance.
+
 Terrain preparation produces ordered per-segment intervals containing sampled
 grade, height change, geometry, validity, and quality flags. Intervals retain both
 projected chainage and graph chainage. Graph length uses geodesic geometry;

@@ -327,7 +327,7 @@
               </div>
               <div class="path-settings">
                 <div class="control-label">
-                  <label class="control-label" for="path-surface">Allowed surfaces</label>
+                  <label class="control-label" for="path-surface">Path policy</label>
                   <span class="help-tip"
                     ><button
                       type="button"
@@ -337,14 +337,16 @@
                     >
                       ?</button
                     ><span role="tooltip" class="help-content">
-                      Surface tags describe material; they do not prove maintenance. Unknown
-                      surfaces stay explicit.
+                      Paved &amp; maintained paths includes paved, gravel, and wooden surfaces, plus
+                      walking-permitted cycleways with unpaved or missing surfaces. These tags
+                      suggest suitability; they do not verify maintenance. Explicit dirt, ground,
+                      and mud remain excluded.
                     </span></span
                   >
                 </div>
                 <select id="path-surface" disabled>
                   <option value="all">All prepared candidate paths</option>
-                  <option value="surfaced">Paved / gravel surface tags</option>
+                  <option value="surfaced">Paved &amp; maintained paths</option>
                 </select>
                 <label class="contour-toggle"
                   ><input id="path-avoid-stairs" type="checkbox" checked disabled /> Avoid

@@ -636,6 +636,22 @@ geometry, flat thresholds, and hill features. SQLite must include R-tree support
 no additional Python dependency is needed. The current format is schema version 3.
 Re-export older databases into a new filename; there is no in-place migration.
 Model-setting changes also require re-export, and readers reject stale features.
+The `public-pedestrian-v3` policy broadens **Paved & maintained paths** to wooden
+surfaces and pedestrian-accessible cycleways with missing or `unpaved` surfaces.
+Existing `graph.json` and terrain measurements already contain the required tags:
+this policy change does not require downloading OSM, rebuilding graph topology,
+or recalculating terrain. Databases prepared with policy v1 or v2 must be
+re-exported from that graph; regenerate dependent signals, environment
+joins, numeric routing, and packed routing inputs against the new feature
+identity before serving them together. See
+[prepared routing inputs](architecture.md#prepared-routing-inputs).
+
+The default local capital-area generation was rebuilt and activated with policy
+v3 on 2026-11-30. Its previous generation is retained at
+`data/paths/prepared/helsinki-capital-area-policy-v1-backup-2026-11-30/`.
+The [rebuild record](archive/history/2026-11-30-maintained-path-policy.json)
+identifies the unchanged graph and measurements, new feature identity,
+reviewed paths, and live API checks.
 
 Programmatic readers use `open_network_database`, `network_metadata`, and
 `query_network` from `runmap.paths.database`. Bounds are `(west, south, east,

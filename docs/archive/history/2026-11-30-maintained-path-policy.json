@@ -1,0 +1,684 @@
+{
+  "policy_version": "public-pedestrian-v3",
+  "dataset_id": "2f8b220e40a1cf1c40b733db19b1be939e7e93ca064e52c3c110f29f824034b5",
+  "feature_identity": "d95791efa24a5dda2f00eecdcb5c3afd80a68746afb49b2d80cc56238c41a0cc",
+  "accepted_examples": {
+    "23284673": [
+      {
+        "segment_id": "w23284673p0",
+        "forward": false,
+        "backward": false,
+        "reason": "surface:dirt",
+        "tags": {
+          "highway": "track",
+          "surface": "dirt",
+          "foot": "yes"
+        },
+        "length_m": 26.099,
+        "geometry": [
+          [
+            24.7950904,
+            60.2345861
+          ],
+          [
+            24.7950862,
+            60.2348208
+          ]
+        ]
+      },
+      {
+        "segment_id": "w23284673p1",
+        "forward": false,
+        "backward": false,
+        "reason": "surface:dirt",
+        "tags": {
+          "highway": "track",
+          "surface": "dirt",
+          "foot": "yes"
+        },
+        "length_m": 94.665,
+        "geometry": [
+          [
+            24.7950862,
+            60.2348208
+          ],
+          [
+            24.7950858,
+            60.2348419
+          ],
+          [
+            24.795078,
+            60.2350319
+          ],
+          [
+            24.7950721,
+            60.235172
+          ],
+          [
+            24.7951128,
+            60.2353352
+          ],
+          [
+            24.7951979,
+            60.2355944
+          ],
+          [
+            24.7951979,
+            60.2356674
+          ]
+        ]
+      },
+      {
+        "segment_id": "w23284673p2",
+        "forward": false,
+        "backward": false,
+        "reason": "surface:dirt",
+        "tags": {
+          "highway": "track",
+          "surface": "dirt",
+          "foot": "yes"
+        },
+        "length_m": 313.338,
+        "geometry": [
+          [
+            24.7951979,
+            60.2356674
+          ],
+          [
+            24.795261,
+            60.2360351
+          ],
+          [
+            24.795283,
+            60.2361857
+          ],
+          [
+            24.7953039,
+            60.2364398
+          ],
+          [
+            24.7953355,
+            60.2366339
+          ],
+          [
+            24.7954487,
+            60.2369614
+          ],
+          [
+            24.7954794,
+            60.2370727
+          ],
+          [
+            24.7955473,
+            60.237189
+          ],
+          [
+            24.7956558,
+            60.2373559
+          ],
+          [
+            24.795805,
+            60.2376024
+          ],
+          [
+            24.795918,
+            60.2378005
+          ],
+          [
+            24.7962829,
+            60.238419
+          ]
+        ]
+      }
+    ],
+    "26153430": [
+      {
+        "segment_id": "w26153430p0",
+        "forward": true,
+        "backward": true,
+        "reason": null,
+        "tags": {
+          "highway": "cycleway",
+          "foot": "designated",
+          "bicycle": "designated"
+        },
+        "length_m": 12.006,
+        "geometry": [
+          [
+            24.7902057,
+            60.2302858
+          ],
+          [
+            24.790002,
+            60.2303236
+          ]
+        ]
+      },
+      {
+        "segment_id": "w26153430p1",
+        "forward": true,
+        "backward": true,
+        "reason": null,
+        "tags": {
+          "highway": "cycleway",
+          "foot": "designated",
+          "bicycle": "designated"
+        },
+        "length_m": 28.028,
+        "geometry": [
+          [
+            24.790002,
+            60.2303236
+          ],
+          [
+            24.7894999,
+            60.2303608
+          ]
+        ]
+      },
+      {
+        "segment_id": "w26153430p2",
+        "forward": true,
+        "backward": true,
+        "reason": null,
+        "tags": {
+          "highway": "cycleway",
+          "foot": "designated",
+          "bicycle": "designated"
+        },
+        "length_m": 5.911,
+        "geometry": [
+          [
+            24.7894999,
+            60.2303608
+          ],
+          [
+            24.789394,
+            60.2303686
+          ]
+        ]
+      },
+      {
+        "segment_id": "w26153430p3",
+        "forward": true,
+        "backward": true,
+        "reason": null,
+        "tags": {
+          "highway": "cycleway",
+          "foot": "designated",
+          "bicycle": "designated"
+        },
+        "length_m": 19.725,
+        "geometry": [
+          [
+            24.789394,
+            60.2303686
+          ],
+          [
+            24.7892951,
+            60.230323
+          ],
+          [
+            24.7892358,
+            60.2302982
+          ],
+          [
+            24.7891049,
+            60.2302675
+          ]
+        ]
+      }
+    ],
+    "75066082": [
+      {
+        "segment_id": "w75066082p0",
+        "forward": true,
+        "backward": true,
+        "reason": null,
+        "tags": {
+          "highway": "cycleway",
+          "name": "Seiliniitynreitti",
+          "surface": "unpaved",
+          "foot": "yes",
+          "lit": "no"
+        },
+        "length_m": 144.103,
+        "geometry": [
+          [
+            24.7711729,
+            60.1852847
+          ],
+          [
+            24.7724006,
+            60.1857005
+          ],
+          [
+            24.7725352,
+            60.1857635
+          ],
+          [
+            24.7726985,
+            60.1859582
+          ],
+          [
+            24.7729308,
+            60.186185
+          ]
+        ]
+      },
+      {
+        "segment_id": "w75066082p1",
+        "forward": true,
+        "backward": true,
+        "reason": null,
+        "tags": {
+          "highway": "cycleway",
+          "name": "Seiliniitynreitti",
+          "surface": "unpaved",
+          "foot": "yes",
+          "lit": "no"
+        },
+        "length_m": 9.365,
+        "geometry": [
+          [
+            24.7729308,
+            60.186185
+          ],
+          [
+            24.7730247,
+            60.1862551
+          ]
+        ]
+      },
+      {
+        "segment_id": "w75066082p2",
+        "forward": true,
+        "backward": true,
+        "reason": null,
+        "tags": {
+          "highway": "cycleway",
+          "name": "Seiliniitynreitti",
+          "surface": "unpaved",
+          "foot": "yes",
+          "lit": "no"
+        },
+        "length_m": 108.598,
+        "geometry": [
+          [
+            24.7730247,
+            60.1862551
+          ],
+          [
+            24.7741135,
+            60.187068
+          ]
+        ]
+      }
+    ],
+    "762695435": [
+      {
+        "segment_id": "w762695435p0",
+        "forward": false,
+        "backward": false,
+        "reason": "surface:unknown",
+        "tags": {
+          "highway": "path"
+        },
+        "length_m": 86.65,
+        "geometry": [
+          [
+            24.7962829,
+            60.238419
+          ],
+          [
+            24.7963646,
+            60.2386961
+          ],
+          [
+            24.7965839,
+            60.2391833
+          ]
+        ]
+      }
+    ],
+    "911483885": [
+      {
+        "segment_id": "w911483885p0",
+        "forward": false,
+        "backward": false,
+        "reason": "surface:unknown",
+        "tags": {
+          "highway": "path"
+        },
+        "length_m": 129.06,
+        "geometry": [
+          [
+            24.7843677,
+            60.2400288
+          ],
+          [
+            24.7841025,
+            60.2399714
+          ],
+          [
+            24.7832427,
+            60.239773
+          ],
+          [
+            24.7822411,
+            60.2395463
+          ]
+        ]
+      }
+    ],
+    "1210744875": [
+      {
+        "segment_id": "w1210744875p0",
+        "forward": true,
+        "backward": true,
+        "reason": null,
+        "tags": {
+          "highway": "cycleway",
+          "name": "Seiliniitynreitti",
+          "surface": "unpaved",
+          "foot": "designated",
+          "bicycle": "designated",
+          "lit": "no"
+        },
+        "length_m": 70.621,
+        "geometry": [
+          [
+            24.7741135,
+            60.187068
+          ],
+          [
+            24.7747968,
+            60.1875549
+          ],
+          [
+            24.7748099,
+            60.1875958
+          ]
+        ]
+      },
+      {
+        "segment_id": "w1210744875p1",
+        "forward": true,
+        "backward": true,
+        "reason": null,
+        "tags": {
+          "highway": "cycleway",
+          "name": "Seiliniitynreitti",
+          "surface": "unpaved",
+          "foot": "designated",
+          "bicycle": "designated",
+          "lit": "no"
+        },
+        "length_m": 52.568,
+        "geometry": [
+          [
+            24.7748099,
+            60.1875958
+          ],
+          [
+            24.7748062,
+            60.1876554
+          ],
+          [
+            24.7747799,
+            60.1877197
+          ],
+          [
+            24.774735,
+            60.18777
+          ],
+          [
+            24.7746601,
+            60.1878137
+          ],
+          [
+            24.7745327,
+            60.1878668
+          ],
+          [
+            24.7743248,
+            60.1879311
+          ],
+          [
+            24.7742704,
+            60.1879456
+          ]
+        ]
+      },
+      {
+        "segment_id": "w1210744875p2",
+        "forward": true,
+        "backward": true,
+        "reason": null,
+        "tags": {
+          "highway": "cycleway",
+          "name": "Seiliniitynreitti",
+          "surface": "unpaved",
+          "foot": "designated",
+          "bicycle": "designated",
+          "lit": "no"
+        },
+        "length_m": 16.645,
+        "geometry": [
+          [
+            24.7742704,
+            60.1879456
+          ],
+          [
+            24.7741675,
+            60.187973
+          ],
+          [
+            24.7740026,
+            60.188014
+          ]
+        ]
+      }
+    ]
+  },
+  "network_quick_check": "ok",
+  "policy_counts": [
+    {
+      "policy_id": "public:all:stairs-0",
+      "total": 655699,
+      "included_now": 609933,
+      "included_before": 609933,
+      "newly_included": 0,
+      "newly_excluded": 0
+    },
+    {
+      "policy_id": "public:all:stairs-1",
+      "total": 655699,
+      "included_now": 601020,
+      "included_before": 601020,
+      "newly_included": 0,
+      "newly_excluded": 0
+    },
+    {
+      "policy_id": "public:surfaced:stairs-0",
+      "total": 655699,
+      "included_now": 396954,
+      "included_before": 388677,
+      "newly_included": 8277,
+      "newly_excluded": 0
+    },
+    {
+      "policy_id": "public:surfaced:stairs-1",
+      "total": 655699,
+      "included_now": 393126,
+      "included_before": 385327,
+      "newly_included": 7799,
+      "newly_excluded": 0
+    }
+  ],
+  "unchanged_graph_and_measurements": true,
+  "application_inspection": {
+    "23284673": {
+      "eligible": false,
+      "segments_checked": 3
+    },
+    "26153430": {
+      "eligible": true,
+      "segments_checked": 4
+    },
+    "75066082": {
+      "eligible": true,
+      "segments_checked": 3
+    },
+    "762695435": {
+      "eligible": false,
+      "segments_checked": 1
+    },
+    "911483885": {
+      "eligible": false,
+      "segments_checked": 1
+    },
+    "1210744875": {
+      "eligible": true,
+      "segments_checked": 3
+    }
+  },
+  "numeric_and_packed_inputs_opened": true,
+  "environment_and_signals_opened": true,
+  "snap_status": "ready",
+  "routes": [
+    {
+      "preferences": {},
+      "status": "complete",
+      "distance_m": 57.86110003355678,
+      "traversals": [
+        "w26153430p0",
+        "w26153430p1",
+        "w26153430p2",
+        "w26153430p3"
+      ]
+    },
+    {
+      "preferences": {
+        "hills": "low",
+        "signals": "low",
+        "environment_greenery": "low"
+      },
+      "status": "complete",
+      "distance_m": 57.86110003355678,
+      "traversals": [
+        "w26153430p0",
+        "w26153430p1",
+        "w26153430p2",
+        "w26153430p3"
+      ]
+    }
+  ],
+  "accepted_tile_runs": 9,
+  "smoke_test_endpoints": {
+    "home": {
+      "longitude": 24.790154775,
+      "latitude": 60.23029525,
+      "segment_id": "w26153430p0"
+    },
+    "turnaround": {
+      "longitude": 24.789177175000003,
+      "latitude": 60.230292774999995,
+      "segment_id": "w26153430p3"
+    }
+  },
+  "active_directory": "data/paths/prepared/helsinki-capital-area",
+  "backup_directory": "data/paths/prepared/helsinki-capital-area-policy-v1-backup-2026-11-30",
+  "publication": "complete",
+  "reload_parent_pid": 55235,
+  "live_api": {
+    "ready": true,
+    "dataset_id": "2f8b220e40a1cf1c40b733db19b1be939e7e93ca064e52c3c110f29f824034b5",
+    "run_status": "complete",
+    "route_distance_m": 57.86110003355678,
+    "route_traversals": [
+      "w26153430p0",
+      "w26153430p1",
+      "w26153430p2",
+      "w26153430p3"
+    ],
+    "signals_map_available": true,
+    "tile_template": "/api/paths/tiles/v4-8e083acde13ed20cd3654dabf9e19989/2f8b220e40a1cf1c40b733db19b1be939e7e93ca064e52c3c110f29f824034b5/static/{policy}/{variant}/{z}/{x}/{y}.mvt",
+    "shell_methods": [
+      "grid",
+      "triangulation"
+    ],
+    "decoded_tile_checks": {
+      "23284673": {
+        "segment_id": "w23284673p0",
+        "eligible": false,
+        "decoded_features": 3,
+        "tile": [
+          16,
+          37281,
+          18945
+        ]
+      },
+      "26153430": {
+        "segment_id": "w26153430p0",
+        "eligible": true,
+        "decoded_features": 2,
+        "tile": [
+          16,
+          37280,
+          18947
+        ]
+      },
+      "75066082": {
+        "segment_id": "w75066082p0",
+        "eligible": true,
+        "decoded_features": 17,
+        "tile": [
+          16,
+          37277,
+          18963
+        ]
+      },
+      "762695435": {
+        "segment_id": "w762695435p0",
+        "eligible": false,
+        "decoded_features": 10,
+        "tile": [
+          16,
+          37282,
+          18944
+        ]
+      },
+      "911483885": {
+        "segment_id": "w911483885p0",
+        "eligible": false,
+        "decoded_features": 9,
+        "tile": [
+          16,
+          37279,
+          18943
+        ]
+      },
+      "1210744875": {
+        "segment_id": "w1210744875p0",
+        "eligible": true,
+        "decoded_features": 8,
+        "tile": [
+          16,
+          37278,
+          18963
+        ]
+      }
+    }
+  },
+  "date": "2026-11-30",
+  "source_osm_sha256": "d3e549ef9618efe06bb7a4ce96b5e511de3154fd946329735cbc857f27ca28f9",
+  "rebuilt_files": [
+    "network.sqlite",
+    "numeric-routing-v2.sqlite",
+    "routing-inputs-v1.sqlite",
+    "environment-join.sqlite",
+    "signals.sqlite"
+  ],
+  "remaining_validation": "Visual map review of Seiliniitynreitti and Monikko; user classifications already accepted."
+}

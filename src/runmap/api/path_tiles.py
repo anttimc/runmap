@@ -21,7 +21,7 @@ from runmap.api.sqlite_data import SQLitePathData
 from runmap.api.sqlite_exploration import (ExplorationLimits, LocalExploration, NumericExploration,
                                           prepare_local_exploration, retained_exploration_bytes)
 from runmap.paths.display import measurement_quality
-from runmap.routing.profiles import exploration_profile
+from runmap.routing.profiles import POLICY_VERSION, exploration_profile
 from runmap.paths.dead_ends import ACCESS_POLICY, CLASSIFIER_VERSION, ENTRANCE_LIMIT_M
 from runmap.paths.exploration import DistanceData, Snap
 from runmap.routing.numeric_exploration import NumericDistanceData
@@ -139,7 +139,8 @@ def measurement_identity(data: PathData | SQLitePathData) -> str:
 
 
 def render_version(data: PathData | SQLitePathData) -> str:
-    identity: tuple[object, ...] = (measurement_identity(data), ACCESS_POLICY, CLASSIFIER_VERSION, ENTRANCE_LIMIT_M)
+    identity: tuple[object, ...] = (measurement_identity(data), ACCESS_POLICY, CLASSIFIER_VERSION,
+                                    ENTRANCE_LIMIT_M, POLICY_VERSION)
     if isinstance(data, SQLitePathData):
         identity = (*identity, data.metadata.feature_identity)
     digest = sha256(repr(identity).encode()).hexdigest()[:32]

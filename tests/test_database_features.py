@@ -22,8 +22,10 @@ from runmap.paths.exploration import segment_reason
 from runmap.paths.graph import write_graph_outputs
 from runmap.paths.measurements import segment_measurements
 from runmap.routing.geometry import indexed_node_point, indexed_segment_points
+from runmap.routing.graph import apply_profile, build_graph_index
 from runmap.routing.hill_types import HillData
 from runmap.routing.hills import indexed_traversal_hills
+from runmap.routing.profiles import exploration_profile
 from runmap.routing.types import GraphDocument
 from test_dead_ends import CORE, graph_fixture
 from test_measurements import enrich
@@ -50,6 +52,35 @@ def driveway_graph() -> GraphDocument:
 
 
 class PreparedDatabaseTests(unittest.TestCase):
+    def test_maintained_path_policy_is_persisted_without_reclassifying_material(self) -> None:
+        graph = driveway_graph()
+        tags = (
+            {"highway": "cycleway", "surface": "unpaved", "foot": "yes"},
+            {"highway": "cycleway", "foot": "designated", "bicycle": "designated"},
+            {"highway": "footway", "surface": "wood", "bridge": "yes"},
+            {"highway": "path", "surface": "unpaved"},
+            {"highway": "path"},
+        )
+        for segment, material in zip(graph["segments"], tags, strict=True):
+            segment["tags"] = material
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = write_graph_outputs(graph, root)["graph"]
+            database = root / "network.sqlite"
+            export_network_database(source, database)
+            reference = build_graph_index(graph)
+            with closing(open_network_database(database)) as connection:
+                features = query_segment_features(connection, BOUNDS)
+                for number, segment in enumerate(graph["segments"]):
+                    stored = features[segment["id"]]
+                    self.assertEqual(stored.surface_class, "unknown" if number in {1, 4} else "other")
+                    for stairs in (False, True):
+                        index = apply_profile(reference, exploration_profile("surfaced", stairs))
+                        policy = next(p for p in stored.policies if p.policy_id == index.profile["id"])
+                        self.assertEqual(policy.reason, index.ineligible_segments.get(segment["id"]))
+                        self.assertEqual(policy.forward, number < 3)
+                        self.assertEqual(policy.backward, number < 3)
+
     def test_routing_features_can_omit_geometry_hills_and_other_profiles(self) -> None:
         with TemporaryDirectory() as directory:
             root = Path(directory)
