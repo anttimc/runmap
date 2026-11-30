@@ -12,6 +12,7 @@ crate-type = ["cdylib", "rlib"]
 [features]
 python = ["dep:pyo3"]
 profiling = []
+search-tracing = []
 integration-experiment = []
 
 [[example]]

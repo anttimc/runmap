@@ -1,5 +1,14 @@
 # Historical documentation
 
+The [2026-11-30 Gaussian search footprints](history/2026-11-30-gaussian-search-footprints.md)
+compare examined segments, loaded-window retries, and cumulative search work for
+three large loop cases, including the work omitted from final-attempt leg counts.
+
+The [2026-11-30 native Gaussian experiment](history/2026-11-30-gaussian-rust.md)
+records the compact upper-half-plane Rust implementation, tests, and initial
+fixed-leg/full-loop baseline comparisons; see its
+[measurement JSON](history/2026-11-30-gaussian-rust.json).
+
 These documents preserve design discussions, implementation history, and dated
 measurements. They are not the current product specification or task list.
 Read the [guide](../guide.md), [architecture](../architecture.md), and
@@ -24,6 +33,14 @@ The [2026-11-30 maintained-path rebuild](history/2026-11-30-maintained-path-poli
 records policy-v3 eligibility, preserved graph/terrain identities, the retained
 previous generation, and live snapping, routing, and map-tile checks for
 Seiliniitynreitti and the runner-reviewed Monikko paths.
+
+The [2026-11-30 Cartesian Gaussian prototype](history/2026-11-30-gaussian-cartesian.md)
+records fixed-strength Cartesian half-plane tables, a continuous subsolution
+construction, goal-radius selection losses, and isolated native lookup timings.
+
+The [2026-11-30 Gaussian table experiment](history/2026-11-30-gaussian-tables.md)
+records exploratory continuous distance fields, radius–cosine tables, and
+resolution/domain checks. These numerical samples are not certified lower bounds.
 
 The [2026-11-26 coordinated-loading follow-up](history/2026-11-26-routing-coordination.md)
 records shared connection/channel indexes, independent coalesced loads, working

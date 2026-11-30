@@ -232,6 +232,8 @@ centre, retracing, and equivalent candidates remain possible. Increasing width
 does not guarantee a longer run or enclosure of the midpoint. Zero width still
 plans a round trip, disabling shape penalties while keeping supported avoidance preferences active;
 both Orientation choices show the single candidate.
+Loop planning uses approximate optimization to keep searches responsive; it does
+not guarantee the minimum possible preference cost.
 The Distance from start budget does not constrain either planner type.
 
 Changing route type retains endpoints and loop settings, cancels pending browser

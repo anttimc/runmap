@@ -39,6 +39,11 @@ fn integrate_fields(
 
 #[pymodule]
 fn _routing_native(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    #[cfg(feature = "search-tracing")]
+    {
+        module.add_function(wrap_pyfunction!(search_trace_begin, module)?)?;
+        module.add_function(wrap_pyfunction!(search_trace_finish, module)?)?;
+    }
     #[cfg(feature = "profiling")]
     {
         module.add_function(wrap_pyfunction!(profile_begin, module)?)?;
@@ -58,6 +63,18 @@ fn _routing_native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     )?)?;
     module.add_class::<crate::native_graph::RoutingInputChunk>()?;
     module.add_class::<crate::native_graph::NumericGraph>()
+}
+
+#[cfg(feature = "search-tracing")]
+#[pyfunction]
+fn search_trace_begin() {
+    crate::search_trace::begin();
+}
+
+#[cfg(feature = "search-tracing")]
+#[pyfunction]
+fn search_trace_finish() -> Vec<i64> {
+    crate::search_trace::finish()
 }
 
 #[cfg(feature = "profiling")]

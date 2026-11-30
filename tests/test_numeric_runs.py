@@ -35,6 +35,21 @@ class NumericRunTests(unittest.TestCase):
     test_one_way_expands_detours_and_reports_area_and_deadline_limits = test_sqlite_runs.SQLiteRunTests.test_one_way_expands_detours_and_reports_area_and_deadline_limits
     test_one_way_policies_and_reversed_partial_endpoints = test_sqlite_runs.SQLiteRunTests.test_one_way_policies_and_reversed_partial_endpoints
 
+    def test_backend_gaussian_policy_is_default_and_validated(self) -> None:
+        data, source = self.publish(detour_graph())
+        approximate = generate_database_run(data, self.options(data, detour=True))
+        self.assertEqual(data.heuristic_policy, "gaussian_approximate")
+        data.heuristic_policy = "baseline"
+        baseline = generate_database_run(data, self.options(data, detour=True))
+        self.assertEqual(approximate.status, baseline.status)
+        self.assertEqual(len(approximate.candidates), len(baseline.candidates))
+        for candidate in approximate.candidates:
+            for leg in candidate.legs:
+                self.assertGreater(leg.cost, 0)
+                self.assertTrue(leg.traversals)
+        with self.assertRaisesRegex(ValueError, "Unknown routing heuristic"):
+            SQLitePathData(source.with_name("network.sqlite"), heuristic_policy="typo")
+
     def publish(self, graph: GraphDocument) -> tuple[SQLitePathData, Path]:
         data, source = test_sqlite_runs.SQLiteRunTests.publish(self, graph)
         database = source.with_name("network.sqlite")
@@ -188,7 +203,7 @@ class NumericRunTests(unittest.TestCase):
         def partial(graph: LoadedNumericGraph, home: NumericEndpoint, turnaround: NumericEndpoint,
                     home_point: Point, turnaround_point: Point, settings: RunSettings, *,
                     profile: EdgeProfile, preferences: PreferenceSettings, deadline: float,
-                    mode: RunMode) -> NumericRunResult:
+                    mode: RunMode, heuristic_policy: str = "gaussian_approximate") -> NumericRunResult:
             result = numeric_plan_run(graph, home, turnaround, home_point, turnaround_point, settings,
                                       profile=profile, preferences=preferences, deadline=deadline)
             return replace(result, candidates=result.candidates[:1], outcomes=("complete", "deadline"))

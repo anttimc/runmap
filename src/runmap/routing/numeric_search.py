@@ -19,6 +19,7 @@ from runmap.paths.numeric_hills import read_hill_intervals
 from runmap.paths.environment_join import read_environment_segments
 from runmap.paths.signals import read_signals
 from runmap.routing.environment_costs import EnvironmentWeights
+from runmap.routing.heuristic import HeuristicPolicy
 from runmap.routing.settings import resolve_shape_strengths
 from runmap.routing.deadlines import check_deadline
 from runmap.routing.run_types import RunSettings
@@ -217,6 +218,7 @@ def numeric_shortest_path(graph: LoadedNumericGraph, start: NumericEndpoint, des
                           profile: EdgeProfile | None = None, hill_weight: float = 0.0,
                           shape: NumericShapeCosts | None = None, deadline: float | None = None,
                           environment_weights: EnvironmentWeights = EnvironmentWeights(),
+                          heuristic_policy: HeuristicPolicy = "gaussian_approximate",
                           signal_weight: float = 0.0,
                           signal_arrival: tuple[int, float, float] | None = None) -> NumericPath:
     if hill_weight > 0 and graph.metadata.models.hill_model is None:
@@ -227,7 +229,7 @@ def numeric_shortest_path(graph: LoadedNumericGraph, start: NumericEndpoint, des
         start_point=start.point, destination_point=destination.point,
         profile=_profile_index(graph, profile), hill_weight=hill_weight,
         environment_weights={field.value: getattr(environment_weights, field) for field in EnvironmentField},
-        shape=_shape_arguments(shape),
+        shape=_shape_arguments(shape), heuristic_policy=heuristic_policy,
         used_segments=() if shape is None else shape.used_segment_ids,
         used_spans=() if shape is None else shape.used_spans, hill_intervals=list(intervals.items()),
         signal_weight=signal_weight, signal_arrival=signal_arrival,

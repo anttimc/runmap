@@ -1,0 +1,261 @@
+{
+  "status": "microbenchmark_not_full_search",
+  "repeats": 7,
+  "warmup_passes": 1,
+  "limitations": "Fixed variant order; warmed working set; no ALT, graph traversal, request attachment, contention, or cold-storage measurement",
+  "binary_sha256": "0b86ddebf7d3877fb979bb94f2917a51fa5fc27d34b96b171e761a98416c7a5e",
+  "measurements": [
+    {
+      "point_count": 262144,
+      "table_bytes": 1284804,
+      "variants": [
+        {
+          "name": "geometric",
+          "median_ns_per_node": 0.6626472473144531,
+          "maximum_ns_per_node": 0.7197036743164062,
+          "checksum": 611226073.0539689
+        },
+        {
+          "name": "raw_combined",
+          "median_ns_per_node": 3.0317306518554688,
+          "maximum_ns_per_node": 3.104053497314453,
+          "checksum": 860394871.101648
+        },
+        {
+          "name": "continuous_combined",
+          "median_ns_per_node": 3.5986900329589844,
+          "maximum_ns_per_node": 3.7237815856933594,
+          "checksum": 711286736.7508054
+        }
+      ],
+      "goal_radius": 1,
+      "spacing": 0.05,
+      "table_file": "goal-1-stride-2.bin",
+      "probe_max_abs": 0.0
+    },
+    {
+      "point_count": 262144,
+      "table_bytes": 322404,
+      "variants": [
+        {
+          "name": "geometric",
+          "median_ns_per_node": 0.6616935729980469,
+          "maximum_ns_per_node": 0.6750450134277344,
+          "checksum": 611226073.0539689
+        },
+        {
+          "name": "raw_combined",
+          "median_ns_per_node": 3.05938720703125,
+          "maximum_ns_per_node": 3.3520050048828125,
+          "checksum": 860418503.945287
+        },
+        {
+          "name": "continuous_combined",
+          "median_ns_per_node": 3.551006317138672,
+          "maximum_ns_per_node": 3.597736358642578,
+          "checksum": 678860078.3312579
+        }
+      ],
+      "goal_radius": 1,
+      "spacing": 0.1,
+      "table_file": "goal-1-stride-4.bin",
+      "probe_max_abs": 0.0
+    },
+    {
+      "point_count": 262144,
+      "table_bytes": 81204,
+      "variants": [
+        {
+          "name": "geometric",
+          "median_ns_per_node": 0.6623268127441406,
+          "maximum_ns_per_node": 0.6728172302246094,
+          "checksum": 611226073.0539689
+        },
+        {
+          "name": "raw_combined",
+          "median_ns_per_node": 2.964496612548828,
+          "maximum_ns_per_node": 2.995807647705078,
+          "checksum": 860511672.9992461
+        },
+        {
+          "name": "continuous_combined",
+          "median_ns_per_node": 3.548145294189453,
+          "maximum_ns_per_node": 3.6864280700683594,
+          "checksum": 639006651.4362246
+        }
+      ],
+      "goal_radius": 1,
+      "spacing": 0.2,
+      "table_file": "goal-1-stride-8.bin",
+      "probe_max_abs": 0.0
+    },
+    {
+      "point_count": 262144,
+      "table_bytes": 1336612,
+      "variants": [
+        {
+          "name": "geometric",
+          "median_ns_per_node": 0.6626472473144531,
+          "maximum_ns_per_node": 0.7074699401855469,
+          "checksum": 706325910.7248039
+        },
+        {
+          "name": "raw_combined",
+          "median_ns_per_node": 3.1447410583496094,
+          "maximum_ns_per_node": 3.1566619873046875,
+          "checksum": 784909839.5559505
+        },
+        {
+          "name": "continuous_combined",
+          "median_ns_per_node": 3.668468475341797,
+          "maximum_ns_per_node": 3.6783218383789062,
+          "checksum": 735770886.0966887
+        }
+      ],
+      "goal_radius": 3.3333333333333335,
+      "spacing": 0.049019607843137254,
+      "table_file": "goal-3.33333-stride-2.bin",
+      "probe_max_abs": 2.8102520310824275e-15
+    },
+    {
+      "point_count": 262144,
+      "table_bytes": 335380,
+      "variants": [
+        {
+          "name": "geometric",
+          "median_ns_per_node": 0.6701164245605469,
+          "maximum_ns_per_node": 0.690460205078125,
+          "checksum": 706325910.7248039
+        },
+        {
+          "name": "raw_combined",
+          "median_ns_per_node": 3.043651580810547,
+          "maximum_ns_per_node": 3.1151771545410156,
+          "checksum": 784935493.4890794
+        },
+        {
+          "name": "continuous_combined",
+          "median_ns_per_node": 3.5686492919921875,
+          "maximum_ns_per_node": 3.6330223083496094,
+          "checksum": 722144517.7967864
+        }
+      ],
+      "goal_radius": 3.3333333333333335,
+      "spacing": 0.09803921568627451,
+      "table_file": "goal-3.33333-stride-4.bin",
+      "probe_max_abs": 2.8171909249863347e-15
+    },
+    {
+      "point_count": 262144,
+      "table_bytes": 84460,
+      "variants": [
+        {
+          "name": "geometric",
+          "median_ns_per_node": 0.6542205810546875,
+          "maximum_ns_per_node": 0.6628036499023438,
+          "checksum": 706325910.7248039
+        },
+        {
+          "name": "raw_combined",
+          "median_ns_per_node": 2.989452362060547,
+          "maximum_ns_per_node": 3.112476348876953,
+          "checksum": 785037773.4984561
+        },
+        {
+          "name": "continuous_combined",
+          "median_ns_per_node": 3.5452842712402344,
+          "maximum_ns_per_node": 3.626506805419922,
+          "checksum": 711885333.9453701
+        }
+      ],
+      "goal_radius": 3.3333333333333335,
+      "spacing": 0.19607843137254902,
+      "table_file": "goal-3.33333-stride-8.bin",
+      "probe_max_abs": 2.831068712794149e-15
+    },
+    {
+      "point_count": 262144,
+      "table_bytes": 1284804,
+      "variants": [
+        {
+          "name": "geometric",
+          "median_ns_per_node": 0.6621665954589844,
+          "maximum_ns_per_node": 0.6626434326171875,
+          "checksum": 925224757.3273809
+        },
+        {
+          "name": "raw_combined",
+          "median_ns_per_node": 3.0194931030273438,
+          "maximum_ns_per_node": 3.2176971435546875,
+          "checksum": 979264569.4372815
+        },
+        {
+          "name": "continuous_combined",
+          "median_ns_per_node": 3.599964141845703,
+          "maximum_ns_per_node": 3.612518310546875,
+          "checksum": 938515006.1421741
+        }
+      ],
+      "goal_radius": 6,
+      "spacing": 0.05,
+      "table_file": "goal-6-stride-2.bin",
+      "probe_max_abs": 0.0
+    },
+    {
+      "point_count": 262144,
+      "table_bytes": 322404,
+      "variants": [
+        {
+          "name": "geometric",
+          "median_ns_per_node": 0.6543807983398438,
+          "maximum_ns_per_node": 0.6899833679199219,
+          "checksum": 925224757.3273809
+        },
+        {
+          "name": "raw_combined",
+          "median_ns_per_node": 2.970378875732422,
+          "maximum_ns_per_node": 3.036022186279297,
+          "checksum": 979288483.5478961
+        },
+        {
+          "name": "continuous_combined",
+          "median_ns_per_node": 3.5923309326171875,
+          "maximum_ns_per_node": 3.63922119140625,
+          "checksum": 931798233.9370372
+        }
+      ],
+      "goal_radius": 6,
+      "spacing": 0.1,
+      "table_file": "goal-6-stride-4.bin",
+      "probe_max_abs": 0.0
+    },
+    {
+      "point_count": 262144,
+      "table_bytes": 81204,
+      "variants": [
+        {
+          "name": "geometric",
+          "median_ns_per_node": 0.6623268127441406,
+          "maximum_ns_per_node": 0.6628036499023438,
+          "checksum": 925224757.3273809
+        },
+        {
+          "name": "raw_combined",
+          "median_ns_per_node": 2.990245819091797,
+          "maximum_ns_per_node": 3.0778236389160156,
+          "checksum": 979383656.4427137
+        },
+        {
+          "name": "continuous_combined",
+          "median_ns_per_node": 3.520172119140625,
+          "maximum_ns_per_node": 3.5284347534179688,
+          "checksum": 927213768.3510071
+        }
+      ],
+      "goal_radius": 6,
+      "spacing": 0.2,
+      "table_file": "goal-6-stride-8.bin",
+      "probe_max_abs": 0.0
+    }
+  ]
+}

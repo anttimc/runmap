@@ -22,7 +22,7 @@ from runmap.paths.exploration import Snap
 from runmap.routing.cost_types import PreferenceSettings
 from runmap.routing.graph import build_graph_index
 from runmap.routing.numeric_planner import numeric_plan_run
-from runmap.routing.numeric_search import NumericEndpoint, load_numeric_graph, numeric_shortest_path
+from runmap.routing.numeric_search import NumericEndpoint, NumericShapeCosts, load_numeric_graph, numeric_shortest_path
 from runmap.routing.run_types import RunSettings
 from runmap.routing.signals import SignalData, SignalGate, SignalTraversal, signal_counts
 from runmap.routing_reference.signal_search import signal_shortest_path
@@ -125,6 +125,20 @@ class SignalRoutingTests(unittest.TestCase):
                 "SELECT number, external_id FROM identities WHERE kind='segment'")}
             self.nodes = {key: number for number, key in connection.execute(
                 "SELECT number, external_id FROM identities WHERE kind='node'")}
+
+    def test_gaussian_guidance_preserves_signal_costs_and_arrival(self) -> None:
+        self.loaded.native.set_signals([], [(self.nodes["j"], self.segments["sj"], self.segments["jt"], False)])
+        start, end = NumericEndpoint(node_id=self.nodes["s"]), NumericEndpoint(node_id=self.nodes["t"])
+        shape = NumericShapeCosts((375000, 6675000), (375200, 6675000), RunSettings(), False)
+        for a, b, arrival in ((start, end, None), (end, start, (self.segments["jt"], 0.0, 100.0))):
+            baseline = numeric_shortest_path(self.loaded, a, b, shape=shape, heuristic_policy="baseline", signal_weight=180,
+                                            signal_arrival=arrival)
+            actual = numeric_shortest_path(self.loaded, a, b, shape=shape, signal_weight=180,
+                                          signal_arrival=arrival, heuristic_policy="gaussian_approximate")
+            self.assertIsNotNone(actual.cost)
+            self.assertAlmostEqual(actual.cost, actual.components.sum() + 180 * actual.signal_counts.sum())
+            self.assertAlmostEqual(actual.cost, baseline.cost)
+            self.assertEqual(actual.signal_counts.tolist(), baseline.signal_counts.tolist())
 
     def test_branching_requires_different_labels_for_different_arrivals(self) -> None:
         self.loaded.native.set_signals([], [(self.nodes["j"], self.segments["sj"], self.segments["jt"], False)])

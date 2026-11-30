@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import sqlite3
+from runmap.routing.heuristic import parse_heuristic_policy
 from runmap.api.numeric_data import NumericRoutingData
 from runmap.paths.coverage import geometry_bounds
 from runmap.paths.database import dataset_presentation, network_metadata
@@ -12,7 +13,9 @@ from runmap.paths.signals import open_signals
 class SQLitePathData:
     def __init__(self, path: Path, pool_size: int = 2, cache_kib: int = 16384, *, numeric_path: Path | None = None,
                  numeric_cache_bytes: int = 128 * 1024**2, environment_path: Path | None = None,
-                 environment_raster_bundle: Path | None = None, numeric_working_bytes: int = 8 * 1024**3) -> None:
+                 environment_raster_bundle: Path | None = None, numeric_working_bytes: int = 8 * 1024**3,
+                 heuristic_policy: str = "gaussian_approximate") -> None:
+        self.heuristic_policy = parse_heuristic_policy(heuristic_policy)
         if not path.is_file():
             raise FileNotFoundError(path)
         self.pool = DatabasePool(path, pool_size, cache_kib)

@@ -1,5 +1,12 @@
 # API and request contracts
 
+Numeric target routing defaults to approximate Gaussian queue ordering for
+eligible shape settings, with geometric/ALT fallback. Set
+`RUNMAP_ROUTING_HEURISTIC=baseline` to select baseline guidance; this is not a
+request field. Approximate mode preserves routing constraints and
+cost reporting but can return a higher-cost feasible path. See
+[configuration](../development.md#native-gaussian-guidance).
+
 The [glossary](../glossary.md) explains traversals, chainage, snapshots, and other
 terms used in request and response descriptions.
 

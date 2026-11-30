@@ -435,11 +435,13 @@ fn graph_from_chunks(
         input_owners: Vec::new(),
         bounds,
         input_bounds: bounds,
+        landmarks: None,
     })
 }
 
 #[pyclass(module = "runmap._routing_native")]
 pub struct NumericGraph {
+    landmarks: Option<Arc<crate::landmarks::LandmarkTable>>,
     owners: Vec<Arc<PreparedChunk>>,
     graph: GraphIndex,
     distance_scale: f64,
@@ -493,6 +495,7 @@ impl NumericGraph {
             input_owners: self.input_owners.clone(),
             bounds,
             input_bounds: self.input_bounds,
+            landmarks: self.landmarks.clone(),
         })
     }
 
@@ -639,6 +642,10 @@ impl NumericGraph {
     #[getter]
     fn index_bytes(&self) -> usize {
         chunk_graph::graph_index_bytes(&self.graph)
+            + self
+                .landmarks
+                .as_ref()
+                .map_or(0, |rows| crate::landmarks::table_bytes(rows))
             + self.owners.capacity() * std::mem::size_of::<Arc<PreparedChunk>>()
             + std::mem::size_of::<Self>()
             + 128
@@ -657,6 +664,54 @@ impl NumericGraph {
     #[getter]
     fn has_frontier(&self) -> bool {
         self.graph.frontier.iter().any(|value| *value)
+    }
+
+    #[getter]
+    fn landmark_row_count(&self) -> usize {
+        self.graph.node_ids.len()
+    }
+
+    fn landmark_node_ids<'py>(&self, py: Python<'py>) -> Bound<'py, PyBytes> {
+        let bytes: Vec<u8> = self
+            .graph
+            .node_ids
+            .iter()
+            .flat_map(|id| id.to_le_bytes())
+            .collect();
+        PyBytes::new(py, &bytes)
+    }
+
+    #[pyo3(signature = (values=None, *, count=0, errors=Vec::new(), timeout_seconds=None))]
+    fn set_landmarks(
+        &mut self,
+        py: Python<'_>,
+        values: Option<Py<PyBytes>>,
+        count: usize,
+        errors: Vec<f64>,
+        timeout_seconds: Option<f64>,
+    ) -> PyResult<()> {
+        let end = deadline(timeout_seconds)?;
+        if let Some(values) = values {
+            let bytes = values.bind(py).as_bytes();
+            let table = py
+                .detach(|| {
+                    check_deadline(end)?;
+                    let table = crate::landmarks::decode_table(
+                        bytes,
+                        count,
+                        self.graph.node_ids.len(),
+                        errors,
+                        end,
+                    )?;
+                    check_deadline(end)?;
+                    Ok::<_, RoutingError>(table)
+                })
+                .map_err(routing_error)?;
+            self.landmarks = Some(Arc::new(table));
+        } else {
+            self.landmarks = None;
+        }
+        Ok(())
     }
 
     #[getter]
@@ -779,6 +834,8 @@ impl NumericGraph {
                     endpoint_overlay::prepare_overlay(&self.graph, &chunks, start, None, profile)?;
                 let start_id = node_id(&self.graph, overlay.start);
                 let settings = SearchSettings {
+                    landmarks: None,
+                    heuristic_policy: crate::routing_heuristic::HeuristicPolicy::Baseline,
                     signals: None,
                     profile,
                     cost_budget: maximum,
@@ -810,7 +867,7 @@ impl NumericGraph {
     }
 
     #[pyo3(signature = (start_node=None, destination_node=None, *, start_segment=None, destination_segment=None,
-                       start_point=None, destination_point=None, profile=0, hill_weight=0.0, environment_weights=None, shape=None, used_segments=Vec::new(), used_spans=Vec::new(), hill_intervals=Vec::new(), signal_weight=0.0, signal_arrival=None, timeout_seconds=None))]
+                       start_point=None, destination_point=None, heuristic_policy="gaussian_approximate", profile=0, hill_weight=0.0, environment_weights=None, shape=None, used_segments=Vec::new(), used_spans=Vec::new(), hill_intervals=Vec::new(), signal_weight=0.0, signal_arrival=None, timeout_seconds=None))]
     #[allow(clippy::too_many_arguments)] // Core search receives structured settings.
     fn shortest_path(
         &self,
@@ -821,6 +878,7 @@ impl NumericGraph {
         destination_segment: Option<SegmentEndpoint>,
         start_point: Option<(f64, f64)>,
         destination_point: Option<(f64, f64)>,
+        heuristic_policy: &str,
         profile: usize,
         hill_weight: f64,
         environment_weights: Option<HashMap<String, f64>>,
@@ -832,6 +890,8 @@ impl NumericGraph {
         signal_arrival: Option<(i64, f64, f64)>,
         timeout_seconds: Option<f64>,
     ) -> PyResult<PathOutput> {
+        let heuristic_policy =
+            crate::routing_heuristic::parse_policy(heuristic_policy).map_err(routing_error)?;
         let end = deadline(timeout_seconds)?;
         if !signal_weight.is_finite() || signal_weight < 0.0 {
             return Err(PyValueError::new_err("Invalid signal weight"));
@@ -884,6 +944,8 @@ impl NumericGraph {
                 let start_id = node_id(&self.graph, overlay.start);
                 let destination_id = node_id(&self.graph, overlay.destination.unwrap());
                 let settings = SearchSettings {
+                    heuristic_policy,
+                    landmarks: self.landmarks.clone(),
                     signals,
                     profile,
                     cost_budget: f64::INFINITY,

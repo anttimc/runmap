@@ -72,6 +72,85 @@ class NumericSearchTests(unittest.TestCase):
     def _endpoint(self, key: str) -> NumericEndpoint:
         return NumericEndpoint(node_id=self.nodes[key])
 
+    @unittest.skipUnless(hasattr(_routing_native, "search_trace_begin"), "requires search-tracing build")
+    def test_segment_trace_covers_route_without_changing_search(self) -> None:
+        start, end = self._endpoint("s"), self._endpoint("c")
+        expected = numeric_shortest_path(self.graph, start, end)
+        _routing_native.search_trace_begin()
+        try:
+            actual = numeric_shortest_path(self.graph, start, end)
+        finally:
+            segments = _routing_native.search_trace_finish()
+        self.assertEqual(segments, sorted(set(segments)))
+        self.assertTrue(set(actual.segment_ids).issubset(segments))
+        self.assertEqual(actual.expanded_nodes, expected.expanded_nodes)
+        self.assertEqual(actual.cost, expected.cost)
+        np.testing.assert_array_equal(actual.arc_ids, expected.arc_ids)
+        self.assertEqual(_routing_native.search_trace_finish(), [])
+
+    def test_gaussian_guidance_partial_endpoints_return_and_fallback(self) -> None:
+        start = replace(self._segment_endpoint("sb", 25), point=(375025, 6675000))
+        end = replace(self._segment_endpoint("bc", 75), point=(375175, 6675000))
+        for settings in (RunSettings(), RunSettings(radius_ratio=.2), RunSettings(avoidance_ratio=0)):
+            shape = NumericShapeCosts((375025, 6675000), (375175, 6675000), settings, False)
+            for a, b in ((start, end), (end, start), (start, start)):
+                baseline = numeric_shortest_path(self.graph, a, b, shape=shape, heuristic_policy="baseline")
+                actual = numeric_shortest_path(self.graph, a, b, shape=shape,
+                                              heuristic_policy="gaussian_approximate")
+                # This fixture has a unique corridor: approximate ordering must
+                # preserve its partial traversals and actual integrated costs.
+                self.assertAlmostEqual(actual.cost, baseline.cost)
+                np.testing.assert_array_equal(actual.arc_ids, baseline.arc_ids)
+                np.testing.assert_allclose(actual.components, baseline.components)
+        with self.assertRaisesRegex(ValueError, "Unknown routing heuristic"):
+            self.graph.native.shortest_path(self.nodes["s"], self.nodes["c"], heuristic_policy="typo")
+        with self.assertRaises(TimeoutError):
+            numeric_shortest_path(self.graph, start, end, heuristic_policy="gaussian_approximate",
+                                  deadline=monotonic() - 1)
+
+    def test_gaussian_policy_reaches_both_loop_legs(self) -> None:
+        with patch("runmap.routing.numeric_planner.numeric_shortest_path", wraps=numeric_shortest_path) as search:
+            result = numeric_plan_run(self.graph, self._endpoint("s"), self._endpoint("c"),
+                (375000, 6675000), (375200, 6675000), heuristic_policy="gaussian_approximate")
+        self.assertEqual(result.outcomes, ("complete", "complete"))
+        self.assertEqual([call.kwargs["heuristic_policy"] for call in search.call_args_list],
+                         ["gaussian_approximate"] * 4)
+
+    def test_approximate_goal_pop_can_return_a_higher_cost_legal_path(self) -> None:
+        # Deliberately short stored lengths make projected-distance table
+        # estimates overstate remaining graph costs. This tests the distinct
+        # approximate contract, rather than asserting minimum-cost parity.
+        xy = [(375000, 6675000), (375100, 6675000), (375050, 6675100)]
+        lon, lat = transform("EPSG:3067", "EPSG:4326", *zip(*xy))
+        document = graph_document([(key, x, y) for key, x, y in zip(("s", "t", "a"), lon, lat)],
+            [(key, a, b, 1, 0, {"highway": "path"})
+             for key, a, b in (("st", "s", "t"), ("sa", "s", "a"), ("at", "a", "t"))])
+        document["summary"] = {}
+        source = self.root / "approximate.json"
+        source.write_text(json.dumps(document))
+        reference, numeric = self.root / "approximate.sqlite", self.root / "approximate-numeric.sqlite"
+        export_network_database(source, reference)
+        export_numeric_database(reference, numeric)
+        with closing(open_numeric_database(numeric)) as connection:
+            loaded = load_numeric_graph(connection, BOUNDS)
+            ids = dict(connection.execute("SELECT external_id, number FROM identities WHERE kind='node'"))
+        start, end = NumericEndpoint(node_id=ids["s"]), NumericEndpoint(node_id=ids["t"])
+        shape = NumericShapeCosts(xy[0], xy[1], RunSettings(side_strength=0), False)
+        baseline = numeric_shortest_path(loaded, start, end, shape=shape, heuristic_policy="baseline")
+        approximate = numeric_shortest_path(loaded, start, end, shape=shape,
+                                            heuristic_policy="gaussian_approximate")
+        default = numeric_shortest_path(loaded, start, end, shape=shape)
+        self.assertEqual(default.cost, approximate.cost)
+        self.assertEqual(default.expanded_nodes, approximate.expanded_nodes)
+        np.testing.assert_array_equal(default.arc_ids, approximate.arc_ids)
+        native_default = loaded.native.shortest_path(ids["s"], ids["t"],
+            shape=(xy[0], xy[1], 15, 5, 1.25, math.exp(.72), 0, 4, False))
+        self.assertAlmostEqual(native_default[0], approximate.cost)
+        self.assertGreater(approximate.cost, baseline.cost)
+        self.assertEqual(len(approximate.arc_ids), 1)
+        self.assertEqual(len(baseline.arc_ids), 2)
+        self.assertAlmostEqual(approximate.cost, approximate.components.sum())
+
     def test_native_environment_partial_cost_matches_pure_function(self) -> None:
         selected = set(np.frombuffer(self.graph.native.selected_segment_ids(), dtype="<i8").tolist())
         with closing(open_network_database(self.reference)) as connection:

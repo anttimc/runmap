@@ -2,12 +2,17 @@
 
 use crate::chunk_graph::{GraphIndex, SegmentRef};
 use crate::endpoint_overlay::{Edge, Overlay, node_id};
+use crate::landmarks::LandmarkTable;
 use crate::numeric::*;
 use crate::routing_cost::{
     CostCache, CostSettings, evaluate_cost, evaluate_search_cost, validate_settings,
 };
+use crate::routing_heuristic::{
+    HeuristicPolicy, PreparedHeuristic, estimate_remaining_cost, prepare_heuristic,
+};
 use std::cmp::Ordering;
 use std::collections::{BinaryHeap, HashMap};
+use std::sync::Arc;
 use std::time::Instant;
 
 #[derive(Clone, Copy)]
@@ -40,6 +45,8 @@ impl Ord for QueueEntry {
 }
 
 pub struct SearchSettings {
+    pub landmarks: Option<Arc<LandmarkTable>>,
+    pub heuristic_policy: HeuristicPolicy,
     pub signals: Option<crate::signal_cost::SignalSettings>,
     pub profile: usize,
     pub cost_budget: f64,
@@ -124,34 +131,6 @@ pub fn check_deadline(deadline: Option<Instant>) -> Result<(), RoutingError> {
     } else {
         Ok(())
     }
-}
-
-fn node_coordinates(graph: &GraphIndex, overlay: &Overlay, node: usize) -> (f64, f64) {
-    if node < graph.points.len() {
-        graph.points[node]
-    } else {
-        overlay.points[node - graph.points.len()]
-    }
-}
-
-fn compute_safe_heuristic_scale(graph: &GraphIndex, overlay: &Overlay, mut scale: f64) -> f64 {
-    for edge in &overlay.edges {
-        let a = node_coordinates(graph, overlay, edge.source);
-        let b = node_coordinates(graph, overlay, edge.target);
-        let straight_line_distance = (a.0 - b.0).hypot(a.1 - b.1);
-        if straight_line_distance > 0.0 {
-            scale = scale.min(edge.length / straight_line_distance);
-        }
-    }
-    scale * (1.0 - 1e-12)
-}
-
-fn estimate_remaining_cost(graph: &GraphIndex, overlay: &Overlay, node: usize, scale: f64) -> f64 {
-    overlay.destination.map_or(0.0, |target| {
-        let a = node_coordinates(graph, overlay, node);
-        let b = node_coordinates(graph, overlay, target);
-        scale * (a.0 - b.0).hypot(a.1 - b.1)
-    })
 }
 
 fn visit_base_graph_edges(
@@ -247,26 +226,26 @@ fn reconstruct_path(
 }
 
 struct SearchState {
+    heuristic: PreparedHeuristic,
     best_costs: Vec<f64>,
     predecessor_edges: Vec<Option<EdgeRef>>,
     cache: CostCache,
     open_queue: BinaryHeap<QueueEntry>,
     expanded: usize,
     frontier: Vec<i64>,
-    scale: f64,
 }
 
 fn initialize_search_state(
     graph: &GraphIndex,
     overlay: &Overlay,
     settings: &SearchSettings,
-) -> SearchState {
+) -> Result<SearchState, RoutingError> {
     let _profile = crate::profiling::span(crate::profiling::Phase::Initialize);
     let count = graph.node_ids.len() + overlay.points.len();
-    let scale = compute_safe_heuristic_scale(graph, overlay, settings.heuristic_distance_scale);
+    let heuristic = prepare_heuristic(graph, overlay, settings)?;
     let mut best_costs = vec![f64::INFINITY; count];
     best_costs[overlay.start] = 0.0;
-    SearchState {
+    Ok(SearchState {
         best_costs,
         predecessor_edges: if overlay.destination.is_some() {
             vec![None; count]
@@ -277,15 +256,20 @@ fn initialize_search_state(
             integrals: HashMap::new(),
         },
         open_queue: BinaryHeap::from([QueueEntry {
-            estimated_total_cost: estimate_remaining_cost(graph, overlay, overlay.start, scale),
+            estimated_total_cost: estimate_remaining_cost(
+                graph,
+                overlay,
+                overlay.start,
+                &heuristic,
+            ),
             cost_so_far: 0.0,
             node_id: node_id(graph, overlay.start),
             node: overlay.start,
         }]),
         expanded: 0,
         frontier: Vec::new(),
-        scale,
-    }
+        heuristic,
+    })
 }
 
 fn relax_edge(
@@ -298,6 +282,7 @@ fn relax_edge(
     traversal: EdgeVisit<'_>,
 ) -> Result<(), RoutingError> {
     let edge = traversal.edge;
+    crate::search_trace::record(|| chunks[edge.chunk].columns[SEGMENT_IDS].integer(edge.segment));
     let next = if settings.reverse {
         edge.source
     } else {
@@ -322,7 +307,7 @@ fn relax_edge(
         }
         state.open_queue.push(QueueEntry {
             estimated_total_cost: candidate
-                + estimate_remaining_cost(graph, overlay, next, state.scale),
+                + estimate_remaining_cost(graph, overlay, next, &state.heuristic),
             cost_so_far: candidate,
             node_id: node_id(graph, next),
             node: next,
@@ -474,7 +459,7 @@ pub fn search_routes(
     if settings.signals.is_some() {
         return search_signal_routes(graph, chunks, overlay, &settings);
     }
-    let mut state = initialize_search_state(graph, overlay, &settings);
+    let mut state = initialize_search_state(graph, overlay, &settings)?;
     expand_search_frontier(graph, chunks, overlay, &settings, &mut state)?;
     build_search_result(graph, chunks, overlay, &settings, state)
 }
@@ -494,6 +479,7 @@ struct MovementLabel {
 }
 
 struct MovementSearch {
+    heuristic: PreparedHeuristic,
     labels: Vec<MovementLabel>,
     indices: HashMap<MovementState, usize>,
     queue: BinaryHeap<QueueEntry>,
@@ -501,16 +487,15 @@ struct MovementSearch {
     frontier: Vec<i64>,
     expanded: usize,
     destination: Option<usize>,
-    scale: f64,
 }
 
 fn initialize_movement_search(
     graph: &GraphIndex,
     overlay: &Overlay,
     settings: &SearchSettings,
-) -> MovementSearch {
+) -> Result<MovementSearch, RoutingError> {
     let signals = settings.signals.as_ref().unwrap();
-    let scale = compute_safe_heuristic_scale(graph, overlay, settings.heuristic_distance_scale);
+    let heuristic = prepare_heuristic(graph, overlay, settings)?;
     let start = MovementState {
         node: overlay.start,
         segment: signals.arrival.map_or(-1, |a| a.segment),
@@ -524,7 +509,7 @@ fn initialize_movement_search(
     }];
     let indices = HashMap::from([(start, 0_usize)]);
     let queue = BinaryHeap::from([QueueEntry {
-        estimated_total_cost: estimate_remaining_cost(graph, overlay, start.node, scale),
+        estimated_total_cost: estimate_remaining_cost(graph, overlay, start.node, &heuristic),
         cost_so_far: 0.0,
         node_id: node_id(graph, start.node),
         node: 0,
@@ -532,7 +517,7 @@ fn initialize_movement_search(
     let cache = CostCache {
         integrals: HashMap::new(),
     };
-    MovementSearch {
+    Ok(MovementSearch {
         labels,
         indices,
         queue,
@@ -540,8 +525,8 @@ fn initialize_movement_search(
         frontier: Vec::new(),
         expanded: 0,
         destination: None,
-        scale,
-    }
+        heuristic,
+    })
 }
 
 fn relax_movement_edge(
@@ -556,6 +541,7 @@ fn relax_movement_edge(
     use crate::signal_cost::{arrival, counts};
     let signals = settings.signals.as_ref().unwrap();
     let edge = *visit.edge;
+    crate::search_trace::record(|| chunks[edge.chunk].columns[SEGMENT_IDS].integer(edge.segment));
     let current = arrival(chunks, edge);
     let label = &search.labels[entry.node];
     let previous = label.arrival;
@@ -611,7 +597,7 @@ fn relax_movement_edge(
         search.labels[number].predecessor = Some((entry.node, visit.reference));
         search.queue.push(QueueEntry {
             estimated_total_cost: cost
-                + estimate_remaining_cost(graph, overlay, edge.target, search.scale),
+                + estimate_remaining_cost(graph, overlay, edge.target, &search.heuristic),
             cost_so_far: cost,
             node_id: node_id(graph, edge.target),
             node: number,
@@ -717,7 +703,7 @@ fn search_signal_routes(
             "Signal search requires a forward destination",
         ));
     }
-    let mut search = initialize_movement_search(graph, overlay, settings);
+    let mut search = initialize_movement_search(graph, overlay, settings)?;
     expand_movement_frontier(graph, chunks, overlay, settings, &mut search)?;
     build_movement_result(graph, chunks, overlay, settings, search)
 }

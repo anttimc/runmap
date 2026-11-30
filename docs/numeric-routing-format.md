@@ -1,5 +1,6 @@
 # Numeric routing artifacts
 
+
 The numeric routing database stores the pedestrian graph as integer IDs and typed
 arrays. Python loads the relevant chunks, and Rust searches them directly. This
 avoids reconstructing Python records for every node and arc during a request.
@@ -418,3 +419,39 @@ approximately 32–38 ms. The first fixed working set, including snapping,
 preparation, and initial native run, took approximately 122–224 ms. These are
 primitive measurements, exclude HTTP rendering/serialization and automatic
 window expansion, and do not establish a complete 100 ms request guarantee.
+
+## Embedded Gaussian guidance table
+
+`rust/data/gaussian-default.bin` is independent of graph and routing-input database
+versions. The native package embeds it and decodes it lazily once into immutable
+float32 storage shared by all requests. It is an approximate queue estimate,
+not a certified lower bound. The adjacent JSON records generator inputs, source
+hashes, NumPy version, byte count and SHA-256; hashing is offline.
+
+All numbers are little-endian. Version 1 supports exactly one slice:
+
+| Offset | Type | Meaning |
+| --- | --- | --- |
+| 0 | 8 bytes | Magic `RMGCT001` |
+| 8 | u32 | Format version 1 |
+| 12 | u32 | Normalization 1: density `1 + strength * exp(-r²/2)` |
+| 16 | u32 | Slice count 1 |
+| 20 | u32 | Directory offset 24 |
+| 24, 28 | u32 each | Columns, rows |
+| 32 | u64 | Payload offset 72 |
+| 40, 48 | f64 each | Grid spacing, minimum x |
+| 56, 64 | f64 each | Goal radius, Gaussian strength |
+| 72 | f32 array | Row-major values, x increasing fastest, y starting at zero |
+
+Current dimensions are 163×82, spacing 0.09803921568627451, x minimum
+−7.9411764705882355, reflected y extent 7.9411764705882355, goal radius 10/3,
+and strength 2.05. Encoded size is 53,536 bytes; decoded values use 53,464 bytes.
+Both representations may remain resident (107,000 bytes plus small metadata and
+allocator overhead), globally per process, outside graph-cache and per-request
+working-set budgets. No table copy is attached to each graph or movement label.
+
+The decoder rejects wrong identity/version/layout, overflow/truncation/trailing
+bytes, unsupported strength/radius, nonfinite or negative values, invalid extents,
+asymmetric grid shape, misaligned source, and nonzero source value. Invalid
+embedded data returns an activation/search error; unsupported request parameters
+use baseline guidance. The experimental `GCTEXP01` file is a different contract.

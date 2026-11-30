@@ -187,6 +187,29 @@ deployment and visible-update acceptance.
    source boundaries distinct from unloaded connections, preserve deadlines, and
    report when limits prevent completion.
 
+## Gaussian Cartesian guidance
+
+The default [Rust implementation](gaussian-routing-plan.md) uses an
+approximate remaining-cost estimate from a normalized, rotated Cartesian table.
+Only the upper half-plane is stored, reflecting nodes with absolute y. The
+initial candidate is a compact float32 grid near 0.1-scale spacing at Gaussian
+strength 2.05, with bilinear lookup and the default normalized goal radius.
+
+The user accepts approximate optimization; exact minimum-cost equality and
+certification of the Gaussian field are not prerequisites for the experiment.
+Keep the current geometric/ALT policy as a control and fallback. Existing Rust
+search reopens improved states but stops when the goal is popped, so an
+overestimating table can return a higher-cost route. Use it only for queue
+ordering, while retaining actual edge/movement costs, budgets, eligibility,
+deadlines, and cancellation. The backend, Python planner and native target API
+default to `gaussian_approximate`. Select `RUNMAP_ROUTING_HEURISTIC=baseline`
+for the control. Unsupported shape settings retain baseline guidance.
+
+The plan defines native modules and bindings, packaged immutable data, compact
+domain/resolution comparisons, and same-graph/full-loop cost-quality and latency
+checks. The [Cartesian measurements](archive/history/2026-11-30-gaussian-cartesian.md)
+provide isolated lookup evidence, not deployment acceptance.
+
 ## Landmark experiment
 
 The proposed ALT experiment would prepare distances to and from selected nodes,

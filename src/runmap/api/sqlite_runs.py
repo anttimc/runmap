@@ -172,7 +172,8 @@ def _plan_numeric_windows(data: SQLitePathData, options: RunRequest, response: R
         graph, home, turnaround = data.numeric.prepare(bounds, snaps, deadline, requirements=requirements)
         attempt.nodes = graph.native.node_count
         result = numeric_plan_run(graph, home, turnaround, points[0], points[1], settings,
-            profile=exploration_profile(options.surface, options.avoid_stairs), preferences=preferences, deadline=deadline, mode=options.mode)
+            profile=exploration_profile(options.surface, options.avoid_stairs), preferences=preferences,
+            heuristic_policy=data.heuristic_policy, deadline=deadline, mode=options.mode)
         expired = "deadline" in result.outcomes
         with data.pool.connection(deadline=None if expired else deadline) as connection:
             segments = load_route_segments(connection, result, None if expired else deadline)

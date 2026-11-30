@@ -2,6 +2,9 @@
 .env.*
 !.env.example
 data/
+!/rust/data/
+!/rust/data/gaussian-default.bin
+!/rust/data/gaussian-default.json
 artifacts/
 .venv/
 __pycache__/

@@ -12,6 +12,7 @@ from runmap.routing.cost_settings import prepared_preference_capabilities, resol
 from runmap.routing.settings import effective_run_settings
 from runmap.routing.cost_types import PreferenceSettings
 from runmap.routing.environment_costs import EnvironmentWeights
+from runmap.routing.heuristic import HeuristicPolicy
 from runmap.routing.deadlines import check_deadline
 from runmap.routing.numeric_search import (LoadedNumericGraph, NumericEndpoint, NumericPath, NumericShapeCosts,
                                            Point, numeric_shortest_path)
@@ -40,6 +41,7 @@ def _used_spans(path: NumericPath) -> tuple[tuple[int, float, float], ...]:
 def numeric_plan_run(graph: LoadedNumericGraph, home: NumericEndpoint, turnaround: NumericEndpoint,
                      home_point: Point, turnaround_point: Point, settings: RunSettings = RunSettings(), *,
                      profile: EdgeProfile | None = None, preferences: PreferenceSettings = PreferenceSettings(),
+                     heuristic_policy: HeuristicPolicy = "gaussian_approximate",
                      deadline: float | None = None, mode: RunMode = "round_trip",
                      environment_weights: EnvironmentWeights = EnvironmentWeights()) -> NumericRunResult:
     settings = effective_run_settings(settings, mode)
@@ -60,7 +62,7 @@ def numeric_plan_run(graph: LoadedNumericGraph, home: NumericEndpoint, turnaroun
             check_deadline(deadline)
             shape = NumericShapeCosts(home_point, turnaround_point, settings, left)
             outbound = numeric_shortest_path(graph, home, turnaround, profile=profile,
-                hill_weight=resolved.weights.hills, shape=shape, deadline=deadline,
+                hill_weight=resolved.weights.hills, heuristic_policy=heuristic_policy, shape=shape, deadline=deadline,
                 environment_weights=environment_weights, signal_weight=resolved.weights.signals)
             frontiers.append(outbound.frontier_node_ids)
             if outbound.cost is None:
@@ -69,7 +71,7 @@ def numeric_plan_run(graph: LoadedNumericGraph, home: NumericEndpoint, turnaroun
             legs = (outbound,)
             if mode == "round_trip":
                 returning = numeric_shortest_path(graph, turnaround, home, profile=profile,
-                    hill_weight=resolved.weights.hills,
+                    hill_weight=resolved.weights.hills, heuristic_policy=heuristic_policy,
                     shape=replace(shape, penalize_right=not left, used_spans=_used_spans(outbound)), deadline=deadline,
                     environment_weights=environment_weights, signal_weight=resolved.weights.signals,
                     signal_arrival=(int(outbound.segment_ids[-1]), float(outbound.start_m[-1]),

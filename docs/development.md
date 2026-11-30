@@ -858,6 +858,7 @@ authorization layer; do not expose a deployment containing private coverage.
 | `RUNMAP_PATH_DATABASE_CACHE_KIB` | 16,384 KiB page-cache target per connection; excludes decoded responses, tile caches, and OS caches |
 | `RUNMAP_NUMERIC_DATABASE` | Optional numeric artifact override; otherwise prefer sibling `numeric-routing-v3.sqlite`, then `numeric-routing-v2.sqlite` |
 | `RUNMAP_NUMERIC_CACHE_BYTES` | 134,217,728 accounted bytes of retained numeric working sets per process |
+| `RUNMAP_ROUTING_HEURISTIC` | `gaussian_approximate` (default) or `baseline` queue guidance for numeric target searches |
 | `RUNMAP_RUN_DEADLINE` | 15 seconds per planner request |
 | `RUNMAP_RUN_MAX_AREA_KM2` | 2,500 km² maximum run-planning query area |
 | `RUNMAP_RUN_MAX_SEGMENTS` | 650,000 complete candidate segments per planning query |
@@ -946,6 +947,104 @@ tab and restores the original preset storage afterward. Screenshots default to
 `RUNMAP_WEB_ORIGIN` overrides the default `http://127.0.0.1:5173`.
 
 ## Experiments and reports
+
+### Gaussian distance tables
+
+Build numerical reference tables for the continuous centre-avoidance field:
+
+```sh
+uv run --extra experiments python -m runmap.experiments.gaussian_tables
+```
+
+Defaults solve goal radii 1, 10/3, and 6, with strengths 0, exp(0.72), and 10.
+Distances are normalized by Gaussian scale and baseline density is one. The
+fine Cartesian grid spacing is at most 0.025 scales, adjusted to place both the
+centre and the point goal exactly on grid nodes. Coarse spacing is approximately
+twice that. The square domain extends to at least ±8 scales; a separate coarse
+solve extends it to ±10 to check domain sensitivity.
+
+The output `artifacts/gaussian-tables/` contains `reference-tables.npz`,
+`report.json`, and three PNG figures: `distance-fields.png`, `polar-tables.png`,
+and `sections.png`. The archive axes are goal radius, strength, node radius,
+and cosine of angle to the goal; its shape is 3 × 3 × 193 × 257 by default.
+The report includes source/archive hashes, timing, exact radial and zero-strength
+checks, reflection symmetry, and coarse/fine/domain comparisons.
+
+Use `--goal-radii`, `--strengths`, `--spacing`, `--extent`, `--max-radius`,
+`--radius-samples`, `--cosine-samples`, and `--output` to change the experiment.
+Each run replaces its generated files in the selected output directory; use a
+different `--output` to retain a comparison. The prototype limits individual
+fine grids to four million points. No OSM data or native routing build is needed.
+
+These are first-order fast-marching reference values, not certified A* lower
+bounds. The zero-strength plots deliberately expose discretization error.
+Gradient-descent curves are illustrative. This experiment does not change
+production routing, cover the full supported parameter range, or establish
+graph-length/quadrature admissibility. See the
+[mathematical definition](reference/routing-mathematics.md#continuous-centre-distance-experiment-offline)
+and [dated results](archive/history/2026-11-30-gaussian-tables.md).
+
+```sh
+uv run python -m unittest discover -s tests -p 'test_gaussian_eikonal.py'
+```
+
+### Cartesian Gaussian lookup prototype
+
+Build fixed-strength Cartesian half-plane tables and optional Rust lookup timings:
+
+```sh
+source "$HOME/.cargo/env"
+cargo build --manifest-path rust/Cargo.toml --offline --release --example gaussian_lookup
+uv run --extra experiments python -m runmap.experiments.gaussian_cartesian \
+  --benchmark-binary rust/target/release/examples/gaussian_lookup
+```
+
+The first line is needed only when Cargo is absent from the shell's PATH; use
+your own Rust environment path on another machine. Omitting `--benchmark-binary`
+builds tables and figures without Rust. No native Python extension rebuild or
+OSM dataset is required. Normal application routing is unchanged.
+
+Defaults use strength 2.05, goal radii 1, 10/3, and 6, and requested reference
+spacing 0.025 on a square extending to at least ±20 Gaussian scales. Alignment
+preserves the point goal and centre under strides 2, 4, and 8; each runtime
+slice directly retains the upper half-plane as row-major float32 values.
+Separate coarse and expanded-domain solves check sensitivity. The evaluation
+grid has 127 × 127 points on [-6,6]², including queries between table nodes.
+
+Use `--strength`, `--goal-radii`, `--spacing`, `--extent`, and `--output` to change
+the experiment. The default output is `artifacts/gaussian-cartesian/`; a run
+replaces its generated files. Select another output directory to retain a trial.
+Very large reference grids are rejected by a six-million-point prototype guard.
+
+Each `goal-*-stride-*.bin` is a standalone benchmark artifact: 8-byte magic
+`GCTEXP01`, little-endian uint32 x/y counts, six float64 values (spacing, minimum
+x, goal radius, strength, multiplier, offset), then row-major float32 values.
+The 64-byte header is followed by y rows from zero upwards and increasing x.
+The prototype loader validates sizes and finite values; this is not the
+production routing format or an accepted deployment contract.
+
+`report.json` records source/table hashes, correction choices, memory, numerical
+differences, and remaining correctness limitations. The optional
+`native-benchmark.json` records seven measured passes after one warmup pass,
+plus Python/Rust probe agreement; its hash is linked from `report.json` when run.
+Only use a benchmark whose hash matches the current report. A later run without
+`--benchmark-binary` does not refresh previous benchmark files.
+
+Figures are `cartesian-fields.png`, `resolution-tradeoffs.png`, `goal-selection.png`,
+and, with native timings, `native-timing.png`. The native example compares direct
+geometric distance with raw-table and corrected-table combinations in warmed
+batches. It excludes actual A*, ALT, contention, attachment, and cold I/O; it is
+not a full-request speedup measurement.
+
+```sh
+uv run python -m unittest discover -s tests -p 'test_gaussian*.py'
+cargo test --manifest-path rust/Cargo.toml --offline --example gaussian_lookup
+```
+
+The [continuous subsolution derivation](reference/routing-mathematics.md#cartesian-lookup-prototype-offline)
+and [experiment report](archive/history/2026-11-30-gaussian-cartesian.md) distinguish
+the exact-arithmetic argument from floating-point and graph-cost certification
+still needed for deployment.
 
 ### Loop-length parameter grid
 
@@ -1572,3 +1671,86 @@ pnpm --dir web build
 These checks do not authenticate or create real routes. The user confirmed the
 live Runmap workflow and successful watch sync on 2026-11-11. Selection recovery,
 elevation display, and keyboard/touch review remain explicit acceptance checks.
+
+### Native Gaussian guidance
+
+The native library uses a compact raw upper-half-plane table for approximate
+Gaussian queue ordering by default. To select baseline geometric/ALT guidance
+for comparison, set:
+
+```sh
+RUNMAP_ROUTING_HEURISTIC=baseline uv run --extra web python -m uvicorn runmap.api.app:app
+```
+
+Unset the option or use `gaussian_approximate` to use the default. Unknown policies fail configuration
+validation. This option applies to target-directed numeric routing; the JSON
+reference backend and all-destination queries retain their existing behavior.
+The native `NumericGraph.shortest_path`, Python `numeric_shortest_path`, and
+`numeric_plan_run` also accept `heuristic_policy` explicitly. It is not a saved
+runner preference or an HTTP request field. Minimum-cost equality is not promised
+in approximate mode; actual routing costs and constraints remain unchanged.
+See [eligibility and mathematics](reference/routing-mathematics.md#native-approximate-gaussian-guidance).
+
+Generate the packaged slice from a padded fine-grid solve, then rebuild:
+
+```sh
+uv run python -m runmap.experiments.prepare_gaussian_table
+uv run --no-sync maturin develop --release --locked --uv
+```
+
+The generator writes `rust/data/gaussian-default.bin` and its provenance JSON.
+The [binary contract](numeric-routing-format.md#embedded-gaussian-guidance-table)
+includes its shared memory footprint. To compare fixed graph legs and independent
+complete loops, use the existing edit-scenario JSON schema:
+
+```sh
+uv run python -m runmap.experiments.benchmark_gaussian \
+  data/paths/prepared/helsinki-capital-area/network.sqlite scenarios.json \
+  --environment data/paths/prepared/helsinki-capital-area/environment-join.sqlite \
+  --environment-raster-bundle data/environment/prepared/helsinki-capital-area-v3 \
+  --repeats 3 --report artifacts/gaussian-rust/comparison.json
+```
+
+Environment arguments must match the dataset's packed-input identity; omit them
+only for datasets prepared without environment joins. Repeat 0 is warmup; later
+samples use randomized policy order with shared process/OS caches. Fixed-leg
+comparisons freeze graph, costs, reuse and arrival inputs and return the baseline
+leg to the surrounding planner. Full requests construct their own loop legs and
+may expand different windows. These exploratory comparisons do not replace
+held-out quality, cold-start, concurrency, and deployment acceptance.
+
+#### Visualize searched segments
+
+`experiments.gaussian_search_footprint` records physical segment IDs considered
+for relaxation from expanded states. Both loop candidates and both legs are
+combined. It uses a diagnostic native build with thread-local capture; tracing
+is compiled away in normal builds. The capture includes candidate edges skipped
+before cost evaluation and draws entire segment geometry for partial edges.
+It is not a trace of only improved labels or only the returned path.
+
+Install experiment dependencies before the diagnostic build. Use `--no-sync`
+after building so uv does not replace that extension with its normal build:
+
+```sh
+uv sync --extra experiments --extra web
+uv run --no-sync maturin develop --release --locked --uv \
+  --features python,pyo3/extension-module,search-tracing
+uv run --no-sync python -m runmap.experiments.gaussian_search_footprint \
+  data/paths/prepared/helsinki-capital-area/network.sqlite scenarios.json \
+  --cases helsinki_shaped helsinki_hills helsinki_mixed \
+  --environment data/paths/prepared/helsinki-capital-area/environment-join.sqlite \
+  --environment-raster-bundle data/environment/prepared/helsinki-capital-area-v3
+```
+
+The default output is `artifacts/gaussian-search-footprints/`: raw `traces.json`,
+PNG/PDF comparisons of initial and cumulative footprints, and smaller
+`*-initial.png` figures. Add `--replot` to render saved traces without rerunning
+requests; no diagnostic build is needed for replay. Traces can be large and their
+capture distorts timings. Query rectangles show spatial selections, which can
+retain whole segments crossing the boundary. Cumulative expanded-state counts
+include discarded area attempts; API leg counts cover the returned final attempt.
+Restore the normal native build after capture:
+
+```sh
+uv run --no-sync maturin develop --release --locked --uv
+```

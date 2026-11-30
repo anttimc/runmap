@@ -134,6 +134,13 @@ for contracts. Follow the [scalability proposal](routing-scalability.md):
   the [landmark experiment](routing-scalability.md#landmark-experiment).
 - Evaluate bound-driven expansion or incremental loading after measuring chunk
   reuse and search improvements. Keep current heuristic expansion limits explicit.
+- Validate default [Cartesian Gaussian guidance](gaussian-routing-plan.md)
+  on held-out routes, signals, concurrency, cold startup, and deployment memory
+  under intended deployment load. Compare resolutions/domains and
+  weighted-baseline/zero-heuristic controls; add explicit reopening fixtures and
+  evaluate broader goal-radius coverage. Initial baseline/approximate fixed-leg
+  and full-loop measurements are recorded in the
+  [Rust experiment report](archive/history/2026-11-30-gaussian-rust.md).
 
 Other remaining work:
 

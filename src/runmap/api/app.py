@@ -91,6 +91,7 @@ async def lifespan(application):
             numeric_path=Path(os.environ["RUNMAP_NUMERIC_DATABASE"]) if os.environ.get("RUNMAP_NUMERIC_DATABASE") else None,
             numeric_cache_bytes=int(os.environ.get("RUNMAP_NUMERIC_CACHE_BYTES", 128 * 1024**2)),
             numeric_working_bytes=int(os.environ.get("RUNMAP_ROUTING_WORKING_BYTES", 8 * 1024**3)),
+            heuristic_policy=os.environ.get("RUNMAP_ROUTING_HEURISTIC", "gaussian_approximate"),
             environment_path=environment_path,
             environment_raster_bundle=Path(os.environ.get("RUNMAP_ENVIRONMENT_JOIN_RASTER_DIRECTORY",
                 str(PROJECT_ROOT / "data/environment/prepared/helsinki-capital-area-v3"))))

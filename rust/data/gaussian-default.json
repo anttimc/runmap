@@ -1,0 +1,24 @@
+{
+  "format": "RMGCT001",
+  "normalization": "unit-baseline-plus-radial-gaussian",
+  "strength": 2.05,
+  "goal_radius": 3.3333333333333335,
+  "spacing": 0.09803921568627451,
+  "x_min": -7.9411764705882355,
+  "dimensions": [
+    163,
+    82
+  ],
+  "payload_offset": 72,
+  "solver_requested_spacing": 0.025,
+  "solver_extent": 20,
+  "stride": 4,
+  "sha256": "d6d55a0098a0ea818a386e5673c55a7edd7c022abe5bcfb15d142695bb87f645",
+  "bytes": 53536,
+  "numpy": "2.5.4",
+  "sources": {
+    "src/runmap/experiments/prepare_gaussian_table.py": "729aa2086148fa3ab013e61df2e31f5b30934066d8429e80c6c19e24dd51c33a",
+    "src/runmap/experiments/gaussian_eikonal.py": "7ce02eb084b4c274f54761eae499849c404a2e665a79531e18261b1503557e4b",
+    "src/runmap/experiments/gaussian_cartesian_lookup.py": "f6fe65d1548b9b0fbbc434878b580a91b2a6901a9f3af748e5fbfbf23185a504"
+  }
+}

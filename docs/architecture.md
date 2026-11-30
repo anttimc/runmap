@@ -165,6 +165,15 @@ Planning and distance exploration use the same Rust graph service.
 
 ### Reusing graph data
 
+Default Cartesian Gaussian guidance is prepared in `routing_heuristic.rs` and
+shared by ordinary and signal-state search. `gaussian_table.rs` validates and
+decodes the embedded upper-half-plane slice once per process; requests retain
+only a reference and their goal frame. Python forwards an explicit policy, and
+the SQLite backend defaults to Gaussian guidance with baseline fallback. Table estimates affect queue
+ordering; actual costs remain in `routing_cost.rs`. See
+[configuration](development.md#native-gaussian-guidance) and
+[mathematical behavior](reference/routing-mathematics.md#native-approximate-gaussian-guidance).
+
 The numeric data service keeps two kinds of cache. One reuses a graph already
 assembled for exactly the same area. The other, in `routing/numeric_store.py`,
 keeps independently loadable graph chunks within a byte budget. When a new area

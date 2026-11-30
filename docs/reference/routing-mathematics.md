@@ -120,6 +120,152 @@ $$
 This discourages paths near the midpoint. The penalty decreases smoothly with
 distance from it. Crossing the centre remains legal.
 
+### Continuous centre-distance experiment (offline)
+
+The optional `experiments.gaussian_tables` experiment solves a normalized
+continuous cost field with goal $g=(v,0)$:
+
+$$
+U(z)=\inf_{\gamma:z\to g}\int_\gamma
+\left(1+\lambda e^{-\|w\|^2/2}\right)ds,
+\qquad U(g)=0.
+$$
+
+Its eikonal equation is
+
+$$
+\|\nabla U(z)\|=1+\lambda e^{-\|z\|^2/2}.
+$$
+
+The experiment uses a first-order upwind fast-marching solve on a finite
+Cartesian square. Let $a,b$ be the smallest accepted neighbor values on the two
+coordinate axes, ordered so $a\le b$. With local density $n$ and spacing $h$,
+the update is
+
+$$
+U_{\mathrm{new}}=
+\begin{cases}
+a+hn,& b-a\ge hn,\\
+\dfrac{a+b+\sqrt{2(hn)^2-(b-a)^2}}{2},&b-a<hn.
+\end{cases}
+$$
+
+If only one axis has an accepted neighbor, use the one-axis update. A priority
+queue accepts grid nodes in increasing tentative cost order. This is an eikonal
+discretization, rather than shortest paths restricted to a fixed set of grid
+directions. See [Sethian's method reference](https://math.berkeley.edu/~sethian/2006/Papers/sethian.siam_fast.pdf).
+
+The initial experiment bilinearly samples each field at $z=(uc,u\sqrt{1-c^2})$
+to study node radius $u$ and angle cosine $c$. Rotational symmetry
+makes goal radius $v$ and relative strength $\lambda$ the remaining parameters.
+For current midpoint geometry, $v=1/(2\rho)$, independent of endpoint separation.
+Both legs share a slice with the goal direction reversed.
+
+These numerical tables are not admissible heuristics. Finite-domain error,
+first-order discretization, and interpolation remain separate from certification
+against continuous and implemented graph costs. No production search uses them.
+See [reproduction instructions](../development.md#gaussian-distance-tables) and
+the [dated results](../archive/history/2026-11-30-gaussian-tables.md).
+
+### Cartesian lookup prototype (offline)
+
+The subsequent `experiments.gaussian_cartesian` prototype fixes relative strength
+at 2.05 and retains a rectangular Cartesian half-field. Let $e$ point from the
+Gaussian centre to the actual goal and let $e_\perp$ be perpendicular to it.
+For node position $p$, the lookup coordinates are
+
+$$
+x=\frac{(p-M)\cdot e}{R},\qquad
+y=\frac{|(p-M)\cdot e_\perp|}{R}.
+$$
+
+Translation, rotation, and normalization are linear operations; reflection uses
+an absolute value. Runtime coordinate conversion needs no square root, cosine,
+or inverse trigonometric function. The existing geometric bound still needs its
+own distance calculation. Reversing $e$ reuses the slice for the return leg.
+
+Direct decimation retains both the centre and goal as grid nodes. Each lookup
+bilinearly interpolates four float32 values using float64 arithmetic. Bounds
+below apply to the stored values, including their quantization.
+
+The prototype also constructs an ideal continuous subsolution. Write $F$ for
+the raw piecewise bilinear interpolant and choose an offset $\delta\ge F(g)$.
+For each cell $C$ whose maximum corner value exceeds $\delta$, compute an upper
+bound $m_C$ on $\|\nabla F\|$ and a lower bound $n_C$ on the cost density. A
+bilinear cell's gradient norm is bounded by its four corner gradient norms;
+the radial density minimum occurs at the farthest corner. Choose
+
+$$
+\alpha=\min\left(1,\min_{C\text{ active},\,m_C>0}\frac{n_C}{m_C}\right),
+\qquad H_0=\max(0,\alpha(F-\delta)).
+$$
+
+Inactive cells have $H_0=0$. For a full reflected rectangle $D$, extend the
+bound globally using
+
+$$
+H(z)=
+\begin{cases}
+\min(H_0(z),\operatorname{dist}(z,\partial D)),&z\in D,\\
+0,&z\notin D.
+\end{cases}
+$$
+
+Distance to the outer boundary has gradient norm at most one, below the cost
+density. The symmetry axis is not an outer boundary. This produces a continuous
+function with $H(g)=0$ and $\|\nabla H\|\le n$ almost everywhere. Integration
+along any path proves $H\le U$ in exact arithmetic. This argument does not
+require the original numerical samples to underestimate $U$.
+
+The implementation uses explicit gradient/density bounds with a relative 1e-10
+margin. It is not an interval-certified floating-point proof. Graph/projected
+length differences, midpoint quadrature, and runtime coordinate error remain
+unresolved before production use.
+
+For actual normalized goal radius $v$ and stored radius $v_j$, the prototype
+studies the triangle-inequality correction
+
+$$
+\Delta=|v-v_j|\left(1+2.05e^{-\min(v,v_j)^2/2}\right),
+\qquad h(z)=\max(0,H_j(z)-\Delta).
+$$
+
+The connecting segment is radial with cost at most $\Delta$. Selection runs once
+per request; corrected bounds can be combined with existing bounds by maximum.
+No production search currently attaches these experimental tables. See
+[reproduction](../development.md#cartesian-gaussian-lookup-prototype) and
+[measurements and deployment decisions](../archive/history/2026-11-30-gaussian-cartesian.md).
+
+### Native approximate Gaussian guidance
+
+The default native policy `gaussian_approximate` uses raw Cartesian estimates for
+queue ordering in both ordinary and signal-movement A*. It does not claim a
+lower bound or minimum-cost result, and omits the continuous correction above.
+Baseline geometric/ALT guidance remains an explicit control and automatic
+fallback. For eligible requests:
+
+$$h(v)=\max\{h_{\mathrm{base}}(v), R\,T(x(v),|y(v)|)\}.$$
+
+The table uses strength 2.05, unit distance density, and goal radius $10/3$.
+The frame uses the actual overlay goal and the midpoint/radius of shape fields.
+Preparation requires relative goal-radius agreement within $10^{-6}$ and actual
+centre strength at least 2.05. Disabled/weaker fields and other radii use baseline;
+outside the stored rectangle, only that node falls back. Table rows cover only
+nonnegative y. Bilinear interpolation reads four float32 values using float64
+arithmetic; frame preparation and shared loading occur outside node evaluation.
+The actual goal always has estimate zero. All-destination queries use baseline.
+
+Actual path costs, budgets, access/turn constraints, deadlines and cancellation
+retain their definitions. Improved states can reopen; search stops on goal pop.
+An overestimate can therefore return a higher-cost legal path. No approximate
+estimate prunes against actual-cost budgets or proves infeasibility. Window
+expansion remains heuristic and can change when different frontier nodes are
+visited. Sequential outbound/return construction retains its existing objective.
+
+See [configuration](../development.md#native-gaussian-guidance),
+[format](../numeric-routing-format.md#embedded-gaussian-guidance-table), and
+[remaining validation](../gaussian-routing-plan.md).
+
 ### Side preference
 
 Let $v=T-H$. The signed distance from the home-to-turnaround line is
@@ -263,8 +409,8 @@ Low chooses the shorter climb. High accepts 40 extra metres for the milder slope
 One-way mode returns one candidate containing the lowest-cost outward path.
 Round-trip mode returns two-leg candidates. For each side assignment, the planner:
 
-1. Finds the lowest-cost outbound path with one preferred side.
-2. Finds the lowest-cost return path with the opposite preferred side and a
+1. Searches for a low-cost outbound path with one preferred side.
+2. Searches for a low-cost return path with the opposite preferred side and a
    reuse penalty for the selected outbound segments.
 3. Reports the two paths as a candidate loop; its cost is their summed cost.
 
@@ -276,13 +422,21 @@ return cost, so this procedure does not guarantee the globally cheapest loop.
 At zero width there is one candidate. Its legs are searched independently when
 hills are active; with hills Off, legal retracing can supply the return path.
 
-Each completed leg is optimized using A*. All penalties are nonnegative, so
+Each completed leg is searched using A*. Default Gaussian guidance accepts
+approximate optimization; baseline guidance remains available for minimum-cost
+comparisons on the loaded graph. All penalties are nonnegative, so
 cost is at least graph distance. If the current node's accumulated cost is
 already at least the best known cost of a neighbor, native traversal skips that
 edge's cost evaluation: adding a nonnegative edge cost cannot improve the
 neighbor. Traversal computes only the scalar objective; selected paths use the
 same component functions to produce full diagnostics, including unknown
 environment lengths when their preference weights are zero.
+
+Production search combines a safe scaled geometric bound with default
+[approximate Gaussian guidance](#native-approximate-gaussian-guidance) when
+eligible. Optional native ALT bounds can also strengthen the baseline.
+Improved node and signal-movement states can reopen. Window expansion
+remains heuristic and does not establish optimality outside the loaded area.
 
 Spatial integrals use midpoint sampling. The
 spacing limit is $h=\min(10\,\mathrm{m},R/4,B/4)$. Each straight piece of projected

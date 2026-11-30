@@ -3,6 +3,10 @@
 from collections.abc import Sequence
 from runmap.paths.environment_join import EnvironmentInterval
 
+# Available only in diagnostic builds with the search-tracing Cargo feature.
+def search_trace_begin() -> None: ...
+def search_trace_finish() -> list[int]: ...
+
 
 class Cancellation:
     def __init__(self) -> None: ...
@@ -47,6 +51,11 @@ class RoutingInputChunk:
 
 
 class NumericGraph:
+    @property
+    def landmark_row_count(self) -> int: ...
+    def landmark_node_ids(self) -> bytes: ...
+    def set_landmarks(self, values: bytes | None = None, *, count: int = 0,
+                      errors: Sequence[float] = (), timeout_seconds: float | None = None) -> None: ...
     def reselect(self, bounds: tuple[float, float, float, float] | None, *,
                  timeout_seconds: float | None = None) -> NumericGraph: ...
     def __init__(
@@ -92,6 +101,7 @@ class NumericGraph:
         start_segment: tuple[int, float, float | None] | None = None,
         destination_segment: tuple[int, float, float | None] | None = None,
         start_point: tuple[float, float] | None = None, destination_point: tuple[float, float] | None = None,
+        heuristic_policy: str = "gaussian_approximate",
         profile: int = 0, hill_weight: float = 0.0, environment_weights: dict[str, float] | None = None,
         shape: tuple[tuple[float, float], tuple[float, float], float, float, float, float, float, float, bool] | None = None,
         used_segments: Sequence[int] = (), used_spans: Sequence[tuple[int, float, float]] = (),

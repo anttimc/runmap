@@ -19,6 +19,7 @@ exists, and [roadmap](roadmap.md) for outstanding work. Use the
 | [API reference](reference/api.md) | Endpoint roles, result contracts, search limits, and request/cache lifetimes |
 | [Numeric routing format](numeric-routing-format.md) | Routing file versions, matching rules, binary layout, and memory ownership |
 | [Routing scalability](routing-scalability.md) | How requests reuse data, proposed search improvements, and open route-reshaping decisions |
+| [Gaussian routing plan](gaussian-routing-plan.md) | Approximate Cartesian implementation scope and outstanding route-quality/deployment validation |
 | [100 ms routing architecture](100ms-routing-architecture.md) | Routing latency target, dated observations, and outstanding performance acceptance |
 | [Distance shells](distance-shells.md) | Delivered distance visualization, approximation semantics, methods, and limits |
 | [Terrain mathematics](reference/terrain-mathematics.md) | Terrain calculations |

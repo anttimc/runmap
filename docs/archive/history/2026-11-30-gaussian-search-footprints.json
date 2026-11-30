@@ -1,0 +1,377 @@
+{
+  "runtime": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "python": "3.14.6",
+    "machine": "arm64",
+    "sqlite": "3.53.4",
+    "revision": "dd305140982b6b4375606f0e48559ab6f028e53d",
+    "working_tree": " M .gitignore\n M docs/100ms-routing-architecture.md\n M docs/README.md\n M docs/architecture.md\n M docs/archive/README.md\n M docs/development.md\n M docs/numeric-routing-format.md\n M docs/reference/api.md\n M docs/reference/routing-mathematics.md\n M docs/roadmap.md\n M docs/routing-scalability.md\n M rust/Cargo.toml\n M rust/src/bindings.rs\n M rust/src/chunk_search.rs\n M rust/src/lib.rs\n M rust/src/native_graph.rs\n M src/runmap/_routing_native.pyi\n M src/runmap/api/app.py\n M src/runmap/api/sqlite_data.py\n M src/runmap/api/sqlite_runs.py\n M src/runmap/routing/numeric_planner.py\n M src/runmap/routing/numeric_search.py\n M tests/test_numeric_runs.py\n M tests/test_numeric_search.py\n M tests/test_signals.py\n?? docs/archive/history/2026-11-27-landmark-routing.json\n?? docs/archive/history/2026-11-27-landmark-routing.md\n?? docs/archive/history/2026-11-30-gaussian-cartesian-native.json\n?? docs/archive/history/2026-11-30-gaussian-cartesian.json\n?? docs/archive/history/2026-11-30-gaussian-cartesian.md\n?? docs/archive/history/2026-11-30-gaussian-rust.json\n?? docs/archive/history/2026-11-30-gaussian-rust.md\n?? docs/archive/history/2026-11-30-gaussian-tables.json\n?? docs/archive/history/2026-11-30-gaussian-tables.md\n?? docs/gaussian-routing-plan.md\n?? rust/data/\n?? rust/examples/gaussian_lookup.rs\n?? rust/src/gaussian_table.rs\n?? rust/src/landmarks.rs\n?? rust/src/routing_heuristic.rs\n?? rust/src/search_trace.rs\n?? src/runmap/experiments/benchmark_gaussian.py\n?? src/runmap/experiments/benchmark_landmarks.py\n?? src/runmap/experiments/gaussian_cartesian.py\n?? src/runmap/experiments/gaussian_cartesian_lookup.py\n?? src/runmap/experiments/gaussian_cartesian_plots.py\n?? src/runmap/experiments/gaussian_eikonal.py\n?? src/runmap/experiments/gaussian_search_footprint.py\n?? src/runmap/experiments/gaussian_search_footprint_plots.py\n?? src/runmap/experiments/gaussian_table_plots.py\n?? src/runmap/experiments/gaussian_tables.py\n?? src/runmap/experiments/prepare_gaussian_table.py\n?? src/runmap/routing/heuristic.py\n?? src/runmap/routing/landmark_preparation.py\n?? src/runmap/routing/landmarks.py\n?? tests/test_gaussian_cartesian.py\n?? tests/test_gaussian_eikonal.py\n?? tests/test_landmarks.py\n",
+    "native_sha256": "7f0a72ce92d88fdc070ecc439d1a6a96543b64db2352ef32f2dd48f67eb6dd3d"
+  },
+  "definition": "Unique physical segments considered for relaxation from expanded states, including candidates skipped before cost evaluation. Full segment geometry is drawn even for partial endpoint edges. Both loop candidates and both legs are combined; directions and repeat visits are collapsed. Diagnostic capture changes timing; no timing conclusions from this run.",
+  "cases": [
+    {
+      "scenario": {
+        "name": "helsinki_shaped",
+        "home": [
+          24.941,
+          60.171
+        ],
+        "turnaround": [
+          24.997,
+          60.255
+        ],
+        "preferences": {
+          "hills": "off",
+          "signals": "off",
+          "busy_roads": "off",
+          "greenery": "off",
+          "environment_greenery": "off",
+          "environment_water": "off",
+          "environment_traffic": "off",
+          "environment_wetland": "off"
+        },
+        "settings": {
+          "avoidance_ratio": 0.18,
+          "centre_enabled": true,
+          "radius_ratio": 0.15,
+          "transition_ratio": 0.05,
+          "side_strength": 2.0,
+          "reuse_strength": 4.0
+        }
+      },
+      "policies": [
+        {
+          "policy": "baseline",
+          "attempts": [
+            {
+              "bounds": [
+                380075.4171946014,
+                6669494.204828021,
+                394841.5124092675,
+                6684260.300042688
+              ],
+              "loaded_segments": 278860,
+              "expanded_states": 286096,
+              "examined_segments": 185282,
+              "frontier_nodes": 24,
+              "reason": "unloaded_connections"
+            },
+            {
+              "bounds": [
+                372692.36958726833,
+                6662111.157220688,
+                402224.56001660053,
+                6691643.347650021
+              ],
+              "loaded_segments": 500699,
+              "expanded_states": 286463,
+              "examined_segments": 185814,
+              "frontier_nodes": 0,
+              "reason": "settled"
+            }
+          ],
+          "expanded_states": 572559,
+          "unique_examined_segments": 185814,
+          "costs": [
+            [
+              16835.284019952927,
+              17663.664323127196
+            ],
+            [
+              17615.753884437152,
+              16977.24376563899
+            ]
+          ]
+        },
+        {
+          "policy": "gaussian_approximate",
+          "attempts": [
+            {
+              "bounds": [
+                380075.4171946014,
+                6669494.204828021,
+                394841.5124092675,
+                6684260.300042688
+              ],
+              "loaded_segments": 278860,
+              "expanded_states": 200165,
+              "examined_segments": 139879,
+              "frontier_nodes": 0,
+              "reason": "settled"
+            }
+          ],
+          "expanded_states": 200165,
+          "unique_examined_segments": 139879,
+          "costs": [
+            [
+              16835.284019952927,
+              17663.664323127196
+            ],
+            [
+              17615.753884437152,
+              16977.24376563899
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "helsinki_hills",
+        "home": [
+          24.941,
+          60.171
+        ],
+        "turnaround": [
+          24.997,
+          60.255
+        ],
+        "preferences": {
+          "hills": "high",
+          "signals": "off",
+          "busy_roads": "off",
+          "greenery": "off",
+          "environment_greenery": "off",
+          "environment_water": "off",
+          "environment_traffic": "off",
+          "environment_wetland": "off"
+        },
+        "settings": {
+          "avoidance_ratio": 0.18,
+          "centre_enabled": true,
+          "radius_ratio": 0.15,
+          "transition_ratio": 0.05,
+          "side_strength": 2.0,
+          "reuse_strength": 4.0
+        }
+      },
+      "policies": [
+        {
+          "policy": "baseline",
+          "attempts": [
+            {
+              "bounds": [
+                380075.4171946014,
+                6669494.204828021,
+                394841.5124092675,
+                6684260.300042688
+              ],
+              "loaded_segments": 278860,
+              "expanded_states": 367660,
+              "examined_segments": 211485,
+              "frontier_nodes": 203,
+              "reason": "unloaded_connections"
+            },
+            {
+              "bounds": [
+                372692.36958726833,
+                6662111.157220688,
+                402224.56001660053,
+                6691643.347650021
+              ],
+              "loaded_segments": 500699,
+              "expanded_states": 396505,
+              "examined_segments": 245125,
+              "frontier_nodes": 0,
+              "reason": "settled"
+            }
+          ],
+          "expanded_states": 764165,
+          "unique_examined_segments": 245125,
+          "costs": [
+            [
+              20878.6239279505,
+              28911.89796667365
+            ],
+            [
+              29779.238428596058,
+              21785.375177966784
+            ]
+          ]
+        },
+        {
+          "policy": "gaussian_approximate",
+          "attempts": [
+            {
+              "bounds": [
+                380075.4171946014,
+                6669494.204828021,
+                394841.5124092675,
+                6684260.300042688
+              ],
+              "loaded_segments": 278860,
+              "expanded_states": 329666,
+              "examined_segments": 206118,
+              "frontier_nodes": 203,
+              "reason": "unloaded_connections"
+            },
+            {
+              "bounds": [
+                372692.36958726833,
+                6662111.157220688,
+                402224.56001660053,
+                6691643.347650021
+              ],
+              "loaded_segments": 500699,
+              "expanded_states": 350408,
+              "examined_segments": 231477,
+              "frontier_nodes": 0,
+              "reason": "settled"
+            }
+          ],
+          "expanded_states": 680074,
+          "unique_examined_segments": 231477,
+          "costs": [
+            [
+              20878.6239279505,
+              28911.89796667365
+            ],
+            [
+              29779.238428596058,
+              21785.375177966784
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "scenario": {
+        "name": "helsinki_mixed",
+        "home": [
+          24.941,
+          60.171
+        ],
+        "turnaround": [
+          24.997,
+          60.255
+        ],
+        "preferences": {
+          "hills": "low",
+          "signals": "low",
+          "busy_roads": "off",
+          "greenery": "off",
+          "environment_greenery": "low",
+          "environment_water": "low",
+          "environment_traffic": "low",
+          "environment_wetland": "off"
+        },
+        "settings": {
+          "avoidance_ratio": 0.18,
+          "centre_enabled": true,
+          "radius_ratio": 0.15,
+          "transition_ratio": 0.05,
+          "side_strength": 2.0,
+          "reuse_strength": 4.0
+        }
+      },
+      "policies": [
+        {
+          "policy": "baseline",
+          "attempts": [
+            {
+              "bounds": [
+                380075.4171946014,
+                6669494.204828021,
+                394841.5124092675,
+                6684260.300042688
+              ],
+              "loaded_segments": 278860,
+              "expanded_states": 944951,
+              "examined_segments": 226310,
+              "frontier_nodes": 215,
+              "reason": "unloaded_connections"
+            },
+            {
+              "bounds": [
+                372692.36958726833,
+                6662111.157220688,
+                402224.56001660053,
+                6691643.347650021
+              ],
+              "loaded_segments": 500699,
+              "expanded_states": 997663,
+              "examined_segments": 250681,
+              "frontier_nodes": 0,
+              "reason": "settled"
+            }
+          ],
+          "expanded_states": 1942614,
+          "unique_examined_segments": 250681,
+          "costs": [
+            [
+              24182.807971278904,
+              28592.161131593002
+            ],
+            [
+              28639.99336153941,
+              25258.715021370226
+            ]
+          ]
+        },
+        {
+          "policy": "gaussian_approximate",
+          "attempts": [
+            {
+              "bounds": [
+                380075.4171946014,
+                6669494.204828021,
+                394841.5124092675,
+                6684260.300042688
+              ],
+              "loaded_segments": 278860,
+              "expanded_states": 867909,
+              "examined_segments": 219031,
+              "frontier_nodes": 185,
+              "reason": "unloaded_connections"
+            },
+            {
+              "bounds": [
+                372692.36958726833,
+                6662111.157220688,
+                402224.56001660053,
+                6691643.347650021
+              ],
+              "loaded_segments": 500699,
+              "expanded_states": 896010,
+              "examined_segments": 233816,
+              "frontier_nodes": 0,
+              "reason": "settled"
+            }
+          ],
+          "expanded_states": 1763919,
+          "unique_examined_segments": 233816,
+          "costs": [
+            [
+              24182.807971278904,
+              28592.161131593002
+            ],
+            [
+              28639.99336153941,
+              25258.715021370226
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "artifact_sha256": {
+    "artifacts/gaussian-search-footprints/helsinki_hills-initial.png": "10fe8990303a744beedf02acacb6b0bbfc52a508935fc1ac687abda289142bdb",
+    "artifacts/gaussian-search-footprints/helsinki_hills.pdf": "0d8f5aa164c64b41d04f211c163b8d105227395812d17b3c2033c073d81f38f7",
+    "artifacts/gaussian-search-footprints/helsinki_hills.png": "2ff8285990dc25a5104b8c13889f844fe44436568bf3d5404bfc715a29d023c1",
+    "artifacts/gaussian-search-footprints/helsinki_mixed-initial.png": "e15299f47e1ae0ee9011094837b42958a7917a6d56951763cef13f74dccd96cf",
+    "artifacts/gaussian-search-footprints/helsinki_mixed.pdf": "f2281507b978f762f32b410e7817d93ca2878eaf221b6e4e306c4d530d1d9db5",
+    "artifacts/gaussian-search-footprints/helsinki_mixed.png": "52fe87e14cd1cd63546203ba26f0a907a4c8aae05752d212608ca525bad07be3",
+    "artifacts/gaussian-search-footprints/helsinki_shaped-initial.png": "0252c38aa8112ed42c737fa900e302b42be319387e26195c52084fd6d99f5e4a",
+    "artifacts/gaussian-search-footprints/helsinki_shaped.pdf": "14a11e5ac00c3acc1f6002167cebfdd985f3d905b7c7c7cf781939ff5016fb4d",
+    "artifacts/gaussian-search-footprints/helsinki_shaped.png": "ac3a928c52f7c7ee132a18df80f7df7ab499eff34df31aac60260f9aed28798c",
+    "artifacts/gaussian-search-footprints/traces.json": "409dedcd0097d59e36aaf9052fc36aa2155be7351f0cf4b1db497ec8792b0af5"
+  },
+  "source_sha256": {
+    "rust/src/search_trace.rs": "77b09644fe3eb81640d3528b612c121254eed600054c96aba795d0aeaa3490a2",
+    "rust/src/chunk_search.rs": "69829ba9f02454eb4cb16ce7295f8cd6225f93c41e9cdd5b462cf199e491c70e",
+    "rust/src/bindings.rs": "3437bcf6c796513b7f178b420a50aa56c2809a9b6497c0336e0fd2cd7e30601f",
+    "src/runmap/experiments/gaussian_search_footprint.py": "8e6f054e2e693c60c549b8f8370bd70020f57afd0ab5ee38215a35da2eb9251a",
+    "src/runmap/experiments/gaussian_search_footprint_plots.py": "3464120cc9001843c613097ad3dfe34c0b033e81c40c8bf9293cc1346236743f"
+  }
+}

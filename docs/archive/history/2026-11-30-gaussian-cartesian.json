@@ -1,0 +1,635 @@
+{
+  "format": "gaussian-cartesian-prototype-v1",
+  "status": "continuous_subsolution_experiment_not_graph_admissible",
+  "strength": 2.05,
+  "requested_reference_spacing": 0.025,
+  "requested_extent": 20,
+  "expanded_extent": 24,
+  "evaluation_domain": "127 by 127 points on [-6,6]^2, equal weight; off-grid queries included",
+  "coordinate_frame": "centre at origin; divide by Gaussian scale; goal on +x; abs(y)",
+  "machine": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+  "python": "3.14.6",
+  "numpy": "2.5.4",
+  "boundary_extension": "minimum with distance to outer rectangle; zero outside",
+  "roundoff_policy": "Analytic cell bound with 1e-10 relative margin; not interval-certified",
+  "limitations": [
+    "Continuous subsolution argument assumes exact arithmetic",
+    "Runtime coordinate and arithmetic error not formally certified",
+    "No graph length or midpoint quadrature proof",
+    "Only strength 2.05 and exploratory goal radii",
+    "Reference resolution differences are not error certificates"
+  ],
+  "source_sha256": {
+    "src/runmap/experiments/gaussian_cartesian.py": "3bb53d691d63adbdc143f423981fea4e45f71e19230acb90591e747f193faa49",
+    "src/runmap/experiments/gaussian_eikonal.py": "7ce02eb084b4c274f54761eae499849c404a2e665a79531e18261b1503557e4b",
+    "src/runmap/experiments/gaussian_cartesian_lookup.py": "f6fe65d1548b9b0fbbc434878b580a91b2a6901a9f3af748e5fbfbf23185a504",
+    "src/runmap/experiments/gaussian_cartesian_plots.py": "6b2ec3d151577d878813b85eda228cc91b95507d6b4f9745522d0b0a61887764",
+    "rust/examples/gaussian_lookup.rs": "db2222a9d039b95490754e99073249ba8eab81f89aefd9e6e9bb1f586b53b9fe"
+  },
+  "native_benchmark_sha256": "15e314b01b71fb77fc5de97e90928cf91bac7f720b4fe9b02a4ff8ead31ebeff",
+  "tables": [
+    {
+      "goal_radius": 1,
+      "stride": 2,
+      "spacing": 0.05,
+      "shape": [
+        401,
+        801
+      ],
+      "value_bytes": 1284804,
+      "reference_max_abs": 0.0009401271792517374,
+      "reference_p95_abs": 0.0001601646161311976,
+      "coarse_fine_p95_abs": 0.03660189514085044,
+      "domain_expansion_max_abs": 6.217248937900877e-15,
+      "float32_max_abs": 9.5367188279738e-07,
+      "raw_mean_gain": 1.8767393632352432,
+      "adjusted_mean_gain": 0.7415243580046519,
+      "adjusted_improved_fraction": 0.7764275528551057,
+      "multiplier": 0.881958164902124,
+      "offset": 0.4486775704821797,
+      "bound_above_reference_max": 0.0,
+      "table_file": "goal-1-stride-2.bin",
+      "table_sha256": "35dcec25d80a9daa8a6a59ad0e248f73ed3b25519af535cffb6506c0cd229ef9",
+      "corrections": [
+        {
+          "offset": 0.0,
+          "multiplier": 0.694387899870494,
+          "max_active_gradient_ratio": 1.4401172603763743,
+          "mean_gain": 0.2496416348570296,
+          "improved_fraction": 0.3830987661975324
+        },
+        {
+          "offset": 0.11216939262054493,
+          "multiplier": 0.694387899870494,
+          "max_active_gradient_ratio": 1.4401172603763743,
+          "mean_gain": 0.22110686125624737,
+          "improved_fraction": 0.3499906999814
+        },
+        {
+          "offset": 0.22433878524108986,
+          "multiplier": 0.8313012067316273,
+          "max_active_gradient_ratio": 1.2029334155926883,
+          "mean_gain": 0.6420937583485349,
+          "improved_fraction": 0.7471634943269887
+        },
+        {
+          "offset": 0.4486775704821797,
+          "multiplier": 0.881958164902124,
+          "max_active_gradient_ratio": 1.1338406284962232,
+          "mean_gain": 0.7415243580046519,
+          "improved_fraction": 0.7764275528551057
+        },
+        {
+          "offset": 0.8973551409643594,
+          "multiplier": 0.922782818192371,
+          "max_active_gradient_ratio": 1.0836786081029217,
+          "mean_gain": 0.6391931537476451,
+          "improved_fraction": 0.6283092566185132
+        },
+        {
+          "offset": 1.7947102819287188,
+          "multiplier": 0.9504180567263826,
+          "max_active_gradient_ratio": 1.0521685619530392,
+          "mean_gain": 0.3067877566953702,
+          "improved_fraction": 0.3864467728935458
+        }
+      ]
+    },
+    {
+      "goal_radius": 1,
+      "stride": 4,
+      "spacing": 0.1,
+      "shape": [
+        201,
+        401
+      ],
+      "value_bytes": 322404,
+      "reference_max_abs": 0.014230896583831698,
+      "reference_p95_abs": 0.0008030643243927659,
+      "coarse_fine_p95_abs": 0.03660189514085044,
+      "domain_expansion_max_abs": 6.217248937900877e-15,
+      "float32_max_abs": 9.536265856979753e-07,
+      "raw_mean_gain": 1.8769145179466478,
+      "adjusted_mean_gain": 0.48303174370279417,
+      "adjusted_improved_fraction": 0.6119412238824478,
+      "multiplier": 0.824081076169767,
+      "offset": 0.4486775704821797,
+      "bound_above_reference_max": 0.0,
+      "table_file": "goal-1-stride-4.bin",
+      "table_sha256": "f434a8982ae7a16da48e18a9dc3471461aba8c21a552ee0d6370d4557e4c77fd",
+      "corrections": [
+        {
+          "offset": 0.0,
+          "multiplier": 0.6783525233204036,
+          "max_active_gradient_ratio": 1.4741597703583302,
+          "mean_gain": 0.2140584773383737,
+          "improved_fraction": 0.3439146878293757
+        },
+        {
+          "offset": 0.22433878524108986,
+          "multiplier": 0.6783525233204036,
+          "max_active_gradient_ratio": 1.4741597703583302,
+          "mean_gain": 0.16628191387444963,
+          "improved_fraction": 0.28346456692913385
+        },
+        {
+          "offset": 0.4486775704821797,
+          "multiplier": 0.824081076169767,
+          "max_active_gradient_ratio": 1.2134728352796107,
+          "mean_gain": 0.48303174370279417,
+          "improved_fraction": 0.6119412238824478
+        },
+        {
+          "offset": 0.8973551409643594,
+          "multiplier": 0.8607640903646341,
+          "max_active_gradient_ratio": 1.1617585017706573,
+          "mean_gain": 0.4078957226711912,
+          "improved_fraction": 0.4992249984499969
+        },
+        {
+          "offset": 1.7947102819287188,
+          "multiplier": 0.9088035187338093,
+          "max_active_gradient_ratio": 1.1003478522984267,
+          "mean_gain": 0.219337132445783,
+          "improved_fraction": 0.2966705933411867
+        },
+        {
+          "offset": 3.5894205638574377,
+          "multiplier": 0.9088035187338093,
+          "max_active_gradient_ratio": 1.1003478522984267,
+          "mean_gain": 0.0030434046316730203,
+          "improved_fraction": 0.019096038192076385
+        }
+      ]
+    },
+    {
+      "goal_radius": 1,
+      "stride": 8,
+      "spacing": 0.2,
+      "shape": [
+        101,
+        201
+      ],
+      "value_bytes": 81204,
+      "reference_max_abs": 0.045360274904481634,
+      "reference_p95_abs": 0.0032895479188501174,
+      "coarse_fine_p95_abs": 0.03660189514085044,
+      "domain_expansion_max_abs": 6.217248937900877e-15,
+      "float32_max_abs": 9.535640081992369e-07,
+      "raw_mean_gain": 1.8776147373470142,
+      "adjusted_mean_gain": 0.19721147471109396,
+      "adjusted_improved_fraction": 0.28873457746915493,
+      "multiplier": 0.7749880681964615,
+      "offset": 0.8973551409643594,
+      "bound_above_reference_max": 0.0,
+      "table_file": "goal-1-stride-8.bin",
+      "table_sha256": "1464ddcd051d0239ea46c0586d832fd1ddba7f89513c93ea41eb971d7d82e069",
+      "corrections": [
+        {
+          "offset": 0.0,
+          "multiplier": 0.6445739269109001,
+          "max_active_gradient_ratio": 1.551412426488406,
+          "mean_gain": 0.15258085034574997,
+          "improved_fraction": 0.2697005394010788
+        },
+        {
+          "offset": 0.4486775704821797,
+          "multiplier": 0.6445739269109001,
+          "max_active_gradient_ratio": 1.551412426488406,
+          "mean_gain": 0.08962623400346931,
+          "improved_fraction": 0.16926033852067704
+        },
+        {
+          "offset": 0.8973551409643594,
+          "multiplier": 0.7749880681964615,
+          "max_active_gradient_ratio": 1.2903424465968647,
+          "mean_gain": 0.19721147471109396,
+          "improved_fraction": 0.28873457746915493
+        },
+        {
+          "offset": 1.7947102819287188,
+          "multiplier": 0.8319332914396725,
+          "max_active_gradient_ratio": 1.2020194531096184,
+          "mean_gain": 0.10937592094005966,
+          "improved_fraction": 0.18773637547275093
+        },
+        {
+          "offset": 3.5894205638574377,
+          "multiplier": 0.8653744468180496,
+          "max_active_gradient_ratio": 1.1555691338899174,
+          "mean_gain": 0.0006527295343271817,
+          "improved_fraction": 0.009052018104036209
+        },
+        {
+          "offset": 7.178841127714875,
+          "multiplier": 0.8729260376435513,
+          "max_active_gradient_ratio": 1.1455724275329016,
+          "mean_gain": 0.0,
+          "improved_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "goal_radius": 3.3333333333333335,
+      "stride": 2,
+      "spacing": 0.049019607843137254,
+      "shape": [
+        409,
+        817
+      ],
+      "value_bytes": 1336612,
+      "reference_max_abs": 0.002451291707902925,
+      "reference_p95_abs": 0.000167646983526204,
+      "coarse_fine_p95_abs": 0.043428369851465476,
+      "domain_expansion_max_abs": 1.0658141036401503e-14,
+      "float32_max_abs": 9.536724157044318e-07,
+      "raw_mean_gain": 0.5676305932004039,
+      "adjusted_mean_gain": 0.19947577793624569,
+      "adjusted_improved_fraction": 0.25351850703701406,
+      "multiplier": 0.9416850696416849,
+      "offset": 0.3952647593278114,
+      "bound_above_reference_max": 0.0,
+      "table_file": "goal-3.33333-stride-2.bin",
+      "table_sha256": "d1cef0e9b242ad8d988bcc380f41c007cd99bcf6413e71655bb3dcb75bc1a1f2",
+      "corrections": [
+        {
+          "offset": 0.0,
+          "multiplier": 0.7065794760474925,
+          "max_active_gradient_ratio": 1.4152689596842825,
+          "mean_gain": 0.02694365596594801,
+          "improved_fraction": 0.04898009796019592
+        },
+        {
+          "offset": 0.049408094915976426,
+          "multiplier": 0.7065794760474925,
+          "max_active_gradient_ratio": 1.4152689596842825,
+          "mean_gain": 0.02527674680112242,
+          "improved_fraction": 0.0466240932481865
+        },
+        {
+          "offset": 0.09881618983195285,
+          "multiplier": 0.8469445242489714,
+          "max_active_gradient_ratio": 1.180714877266313,
+          "mean_gain": 0.10978725193294038,
+          "improved_fraction": 0.1612003224006448
+        },
+        {
+          "offset": 0.1976323796639057,
+          "multiplier": 0.9021514358832579,
+          "max_active_gradient_ratio": 1.1084613516365385,
+          "mean_gain": 0.17225189434362825,
+          "improved_fraction": 0.2290284580569161
+        },
+        {
+          "offset": 0.3952647593278114,
+          "multiplier": 0.9416850696416849,
+          "max_active_gradient_ratio": 1.0619261494509031,
+          "mean_gain": 0.19947577793624569,
+          "improved_fraction": 0.25351850703701406
+        },
+        {
+          "offset": 0.7905295186556228,
+          "multiplier": 0.9416850696416849,
+          "max_active_gradient_ratio": 1.0619261494509031,
+          "mean_gain": 0.12182871165310617,
+          "improved_fraction": 0.17031434062868125
+        }
+      ]
+    },
+    {
+      "goal_radius": 3.3333333333333335,
+      "stride": 4,
+      "spacing": 0.09803921568627451,
+      "shape": [
+        205,
+        409
+      ],
+      "value_bytes": 335380,
+      "reference_max_abs": 0.008378140151016567,
+      "reference_p95_abs": 0.0008522744379378721,
+      "coarse_fine_p95_abs": 0.043428369851465476,
+      "domain_expansion_max_abs": 1.0658141036401503e-14,
+      "float32_max_abs": 9.536717229252645e-07,
+      "raw_mean_gain": 0.567840600489653,
+      "adjusted_mean_gain": 0.11804260417300493,
+      "adjusted_improved_fraction": 0.17043834087668175,
+      "multiplier": 0.8653237549424396,
+      "offset": 0.1976323796639057,
+      "bound_above_reference_max": 0.0,
+      "table_file": "goal-3.33333-stride-4.bin",
+      "table_sha256": "d802e184f421c0aba3f315386b4581f8c8d1a13395668fa978d00c7ea54206dd",
+      "corrections": [
+        {
+          "offset": 0.0,
+          "multiplier": 0.7060326670700414,
+          "max_active_gradient_ratio": 1.4163650587867145,
+          "mean_gain": 0.026756040525231995,
+          "improved_fraction": 0.04873209746419493
+        },
+        {
+          "offset": 0.09881618983195285,
+          "multiplier": 0.7060326670700414,
+          "max_active_gradient_ratio": 1.4163650587867145,
+          "mean_gain": 0.023525100637416002,
+          "improved_fraction": 0.04377208754417509
+        },
+        {
+          "offset": 0.1976323796639057,
+          "multiplier": 0.8653237549424396,
+          "max_active_gradient_ratio": 1.1556368287456975,
+          "mean_gain": 0.11804260417300493,
+          "improved_fraction": 0.17043834087668175
+        },
+        {
+          "offset": 0.3952647593278114,
+          "multiplier": 0.8718499712937706,
+          "max_active_gradient_ratio": 1.146986331279065,
+          "mean_gain": 0.09850590974500227,
+          "improved_fraction": 0.14539029078058155
+        },
+        {
+          "offset": 0.7905295186556228,
+          "multiplier": 0.8718499712937706,
+          "max_active_gradient_ratio": 1.146986331279065,
+          "mean_gain": 0.05861315968821958,
+          "improved_fraction": 0.08921817843635688
+        },
+        {
+          "offset": 1.5810590373112456,
+          "multiplier": 0.8718499712937706,
+          "max_active_gradient_ratio": 1.146986331279065,
+          "mean_gain": 0.019214498362182746,
+          "improved_fraction": 0.03379006758013516
+        }
+      ]
+    },
+    {
+      "goal_radius": 3.3333333333333335,
+      "stride": 8,
+      "spacing": 0.19607843137254902,
+      "shape": [
+        103,
+        205
+      ],
+      "value_bytes": 84460,
+      "reference_max_abs": 0.05065308011617198,
+      "reference_p95_abs": 0.003401386129354211,
+      "coarse_fine_p95_abs": 0.043428369851465476,
+      "domain_expansion_max_abs": 1.0658141036401503e-14,
+      "float32_max_abs": 9.535717033770652e-07,
+      "raw_mean_gain": 0.5686136122492608,
+      "adjusted_mean_gain": 0.04176982470838849,
+      "adjusted_improved_fraction": 0.06658813317626636,
+      "multiplier": 0.789574980560488,
+      "offset": 0.3952647593278114,
+      "bound_above_reference_max": 0.0,
+      "table_file": "goal-3.33333-stride-8.bin",
+      "table_sha256": "e0757e147a9676660b8afcbb1cec434d168c524e82db84fb8644f59f5e5f9de5",
+      "corrections": [
+        {
+          "offset": 0.0,
+          "multiplier": 0.7051823022936512,
+          "max_active_gradient_ratio": 1.4180730241633053,
+          "mean_gain": 0.026415547405070003,
+          "improved_fraction": 0.048236096472192944
+        },
+        {
+          "offset": 0.1976323796639057,
+          "multiplier": 0.7051823022936512,
+          "max_active_gradient_ratio": 1.4180730241633053,
+          "mean_gain": 0.020316970555353638,
+          "improved_fraction": 0.039494078988157974
+        },
+        {
+          "offset": 0.3952647593278114,
+          "multiplier": 0.789574980560488,
+          "max_active_gradient_ratio": 1.2665041631513445,
+          "mean_gain": 0.04176982470838849,
+          "improved_fraction": 0.06658813317626636
+        },
+        {
+          "offset": 0.7905295186556228,
+          "multiplier": 0.789574980560488,
+          "max_active_gradient_ratio": 1.2665041631513445,
+          "mean_gain": 0.02490402058703022,
+          "improved_fraction": 0.043276086552173104
+        },
+        {
+          "offset": 1.5810590373112456,
+          "multiplier": 0.789574980560488,
+          "max_active_gradient_ratio": 1.2665041631513445,
+          "mean_gain": 0.007057830577885834,
+          "improved_fraction": 0.016802033604067207
+        },
+        {
+          "offset": 3.1621180746224913,
+          "multiplier": 0.789574980560488,
+          "max_active_gradient_ratio": 1.2665041631513445,
+          "mean_gain": 0.0,
+          "improved_fraction": 0.0
+        }
+      ]
+    },
+    {
+      "goal_radius": 6,
+      "stride": 2,
+      "spacing": 0.05,
+      "shape": [
+        401,
+        801
+      ],
+      "value_bytes": 1284804,
+      "reference_max_abs": 0.0014193277216776323,
+      "reference_p95_abs": 0.0001580332837194387,
+      "coarse_fine_p95_abs": 0.03811701817339426,
+      "domain_expansion_max_abs": 5.329070518200751e-15,
+      "float32_max_abs": 1.9036280392015215e-06,
+      "raw_mean_gain": 0.3763699557787572,
+      "adjusted_mean_gain": 0.09854122643056377,
+      "adjusted_improved_fraction": 0.1435302870605741,
+      "multiplier": 0.944455577432402,
+      "offset": 0.4000000124885834,
+      "bound_above_reference_max": 0.0,
+      "table_file": "goal-6-stride-2.bin",
+      "table_sha256": "5dc6d6172b9270855b1e3a674b761cacd65db1533ef6e39fb59415328f288332",
+      "corrections": [
+        {
+          "offset": 0.0,
+          "multiplier": 0.7071067868932618,
+          "max_active_gradient_ratio": 1.4142135509596667,
+          "mean_gain": 0.002736207703382484,
+          "improved_fraction": 0.009176018352036705
+        },
+        {
+          "offset": 0.050000001561072926,
+          "multiplier": 0.7071067868932618,
+          "max_active_gradient_ratio": 1.4142135509596667,
+          "mean_gain": 0.0024216557673863246,
+          "improved_fraction": 0.008556017112034225
+        },
+        {
+          "offset": 0.10000000312214585,
+          "multiplier": 0.8475340513426028,
+          "max_active_gradient_ratio": 1.179893596506089,
+          "mean_gain": 0.03847385949604405,
+          "improved_fraction": 0.05852811705623411
+        },
+        {
+          "offset": 0.2000000062442917,
+          "multiplier": 0.9027879255538228,
+          "max_active_gradient_ratio": 1.1076798566911954,
+          "mean_gain": 0.07209803498044208,
+          "improved_fraction": 0.10614421228842458
+        },
+        {
+          "offset": 0.4000000124885834,
+          "multiplier": 0.944455577432402,
+          "max_active_gradient_ratio": 1.0588110482851942,
+          "mean_gain": 0.09854122643056377,
+          "improved_fraction": 0.1435302870605741
+        },
+        {
+          "offset": 0.8000000249771668,
+          "multiplier": 0.9530240997695928,
+          "max_active_gradient_ratio": 1.0492914085192224,
+          "mean_gain": 0.06310349840491672,
+          "improved_fraction": 0.09548019096038192
+        }
+      ]
+    },
+    {
+      "goal_radius": 6,
+      "stride": 4,
+      "spacing": 0.1,
+      "shape": [
+        201,
+        401
+      ],
+      "value_bytes": 322404,
+      "reference_max_abs": 0.009302980144614281,
+      "reference_p95_abs": 0.0007374829927725201,
+      "coarse_fine_p95_abs": 0.03811701817339426,
+      "domain_expansion_max_abs": 5.329070518200751e-15,
+      "float32_max_abs": 1.9028115545438595e-06,
+      "raw_mean_gain": 0.37653886103650525,
+      "adjusted_mean_gain": 0.0493704786647541,
+      "adjusted_improved_fraction": 0.07309814619629239,
+      "multiplier": 0.8943655467842331,
+      "offset": 0.4000000124885834,
+      "bound_above_reference_max": 0.0,
+      "table_file": "goal-6-stride-4.bin",
+      "table_sha256": "5fe2a31b52a5dc97def10cd9084984397e8cfc309855b60eeb531a9dcd7e51a3",
+      "corrections": [
+        {
+          "offset": 0.0,
+          "multiplier": 0.7071067825746303,
+          "max_active_gradient_ratio": 1.4142135595969294,
+          "mean_gain": 0.002723580541017936,
+          "improved_fraction": 0.009176018352036705
+        },
+        {
+          "offset": 0.10000000312214585,
+          "multiplier": 0.7071067825746303,
+          "max_active_gradient_ratio": 1.4142135595969294,
+          "mean_gain": 0.0021193907010580745,
+          "improved_fraction": 0.007750015500031
+        },
+        {
+          "offset": 0.2000000062442917,
+          "multiplier": 0.8664839696646444,
+          "max_active_gradient_ratio": 1.1540894407856506,
+          "mean_gain": 0.043955026576041105,
+          "improved_fraction": 0.06528613057226114
+        },
+        {
+          "offset": 0.4000000124885834,
+          "multiplier": 0.8943655467842331,
+          "max_active_gradient_ratio": 1.1181110493305388,
+          "mean_gain": 0.0493704786647541,
+          "improved_fraction": 0.07309814619629239
+        },
+        {
+          "offset": 0.8000000249771668,
+          "multiplier": 0.8943655467842331,
+          "max_active_gradient_ratio": 1.1181110493305388,
+          "mean_gain": 0.02877030922149348,
+          "improved_fraction": 0.04501209002418005
+        },
+        {
+          "offset": 1.6000000499543336,
+          "multiplier": 0.8943655467842331,
+          "max_active_gradient_ratio": 1.1181110493305388,
+          "mean_gain": 0.008129581581801111,
+          "improved_fraction": 0.016864033728067458
+        }
+      ]
+    },
+    {
+      "goal_radius": 6,
+      "stride": 8,
+      "spacing": 0.2,
+      "shape": [
+        101,
+        201
+      ],
+      "value_bytes": 81204,
+      "reference_max_abs": 0.04633303853791482,
+      "reference_p95_abs": 0.0031206368333608126,
+      "coarse_fine_p95_abs": 0.03811701817339426,
+      "domain_expansion_max_abs": 5.329070518200751e-15,
+      "float32_max_abs": 1.8575362190631495e-06,
+      "raw_mean_gain": 0.377195959121679,
+      "adjusted_mean_gain": 0.015058796559684003,
+      "adjusted_improved_fraction": 0.0279000558001116,
+      "multiplier": 0.8133885763209903,
+      "offset": 0.4000000124885834,
+      "bound_above_reference_max": 0.0,
+      "table_file": "goal-6-stride-8.bin",
+      "table_sha256": "0e395f1b49e83ace11c25f223a085f407489dcd82a5016a2d7eaf66724c427ad",
+      "corrections": [
+        {
+          "offset": 0.0,
+          "multiplier": 0.7071067658770978,
+          "max_active_gradient_ratio": 1.4142135929919952,
+          "mean_gain": 0.0026665397140870984,
+          "improved_fraction": 0.009176018352036705
+        },
+        {
+          "offset": 0.2000000062442917,
+          "multiplier": 0.7071067658770978,
+          "max_active_gradient_ratio": 1.4142135929919952,
+          "mean_gain": 0.0015696349573109832,
+          "improved_fraction": 0.006448012896025792
+        },
+        {
+          "offset": 0.4000000124885834,
+          "multiplier": 0.8133885763209903,
+          "max_active_gradient_ratio": 1.229424692098659,
+          "mean_gain": 0.015058796559684003,
+          "improved_fraction": 0.0279000558001116
+        },
+        {
+          "offset": 0.8000000249771668,
+          "multiplier": 0.8133885763209903,
+          "max_active_gradient_ratio": 1.229424692098659,
+          "mean_gain": 0.007791771917944985,
+          "improved_fraction": 0.01729803459606919
+        },
+        {
+          "offset": 1.6000000499543336,
+          "multiplier": 0.8133885763209903,
+          "max_active_gradient_ratio": 1.229424692098659,
+          "mean_gain": 0.0011275083633304026,
+          "improved_fraction": 0.004588009176018352
+        },
+        {
+          "offset": 3.2000000999086673,
+          "multiplier": 0.8133885763209903,
+          "max_active_gradient_ratio": 1.229424692098659,
+          "mean_gain": 0.0,
+          "improved_fraction": 0.0
+        }
+      ]
+    }
+  ]
+}
