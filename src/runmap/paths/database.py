@@ -27,6 +27,7 @@ from runmap.paths.dead_ends import Classification
 from runmap.routing.geometry import indexed_segment_points
 from runmap.routing.hill_types import HillModel
 from runmap.routing.serialization import prepared_json
+from runmap.routing.search_region import DISK_BOX_SQL, disk_parameters
 from runmap.routing.types import Bounds, EdgeProfile, GraphDocument, GraphSource, Measurement, Segment, TerrainMetadata
 
 
@@ -285,19 +286,24 @@ def query_network(connection: sqlite3.Connection, bounds: Bounds,
     return NetworkWindow(bounds, topology.graph, measurements, topology.frontier_nodes)
 
 
-def count_network_segments(connection: sqlite3.Connection, bounds: Bounds, *, limit: int) -> int:
+def count_network_segments(connection: sqlite3.Connection, bounds: Bounds, *, limit: int,
+                           circular: bool = False) -> int:
     """Bound area admission checks without reading full segment records."""
     _validate_bounds(bounds)
     if limit < 1:
         raise ValueError("Segment count limit must be positive")
     west, south, east, north = bounds
+    parameters: dict[str, float | int] = dict(west=west, south=south, east=east, north=north, limit=limit)
+    predicate = ""
+    if circular:
+        parameters.update(disk_parameters(bounds))
+        predicate = " AND (" + DISK_BOX_SQL + ")"
     return connection.execute("""
         SELECT count(*) FROM (
             SELECT number FROM segment_bounds
             WHERE west <= :east AND east >= :west
-              AND south <= :north AND north >= :south LIMIT :limit
-        )
-    """, dict(west=west, south=south, east=east, north=north, limit=limit)).fetchone()[0]
+              AND south <= :north AND north >= :south
+    """ + predicate + " LIMIT :limit)", parameters).fetchone()[0]
 
 
 def _query_measurements(connection: sqlite3.Connection, prefix: str,

@@ -3,8 +3,9 @@
 Runmap needs to stay responsive as routes get longer and prepared coverage grows.
 The main approach is to reuse prepared data between requests, then reduce the
 work needed to search it. Shared graph chunks and optional packed preference
-inputs are implemented. Further loading improvements, landmarks, and route pins
-remain proposals. Outstanding tasks live in the [roadmap](roadmap.md).
+inputs and an opt-in distance-only landmark experiment are implemented. Further
+loading improvements, production landmark integration, and route pins remain
+proposals. Outstanding tasks live in the [roadmap](roadmap.md).
 
 The design direction was reviewed on 2026-11-12. The [glossary](glossary.md)
 explains the network, storage, and search terms used below.
@@ -30,7 +31,7 @@ These changes can be tested without creating a separate routing service.
 
 | Part | Proposed responsibility |
 | --- | --- |
-| Offline preparation | Publish matching versions of connections, preference observations, path geometry, and proposed landmark tables |
+| Offline preparation | Publish matching versions of connections, preference observations, path geometry, and experimental landmark tables |
 | Shared graph store | Keep read-only chunks and connection indexes, coordinate loads, and limit cached bytes |
 | Per-request Rust search | Keep temporary endpoint/pin connections, costs, best-known paths, queue, deadline, and cancellation state; read shared graph data |
 | API orchestration | Validate requests, limit active work, build selected-route results, and report timings and limits |
@@ -53,8 +54,8 @@ Data loading should eventually follow the search's needs. Start with the existin
 retries over larger windows, reusing chunks between attempts. Then test whether
 search can expand its area and safely keep earlier work. This requires valid
 cost bounds at the boundary. Rust must be able to obtain missing chunks without
-calling Python for every edge. Proposed landmark data needs the same loading and
-memory limits.
+calling Python for every edge. Production use of landmark data needs the same
+loading and memory limits.
 
 Outdated run requests now use page revisions and cooperative cancellation during
 preparation and traversal. Admission bounds executing/waiting runs, and superseded
@@ -171,7 +172,32 @@ large areas exceeding retention still incur loading/coordination costs. The
 report preserves the control/new samples and separates these cases from general
 deployment and visible-update acceptance.
 
+The [November 30 retention experiment](archive/history/2026-11-30-routing-retention.md)
+compares center-penalty edits on the rebuilt dataset with uncompressed packed
+inputs and Gaussian guidance. Raising retention from 128 MiB to 1 GiB eliminates
+repeated payload reads in all three mixed-preference cases; median preparation
+falls from 1.12–2.57 seconds to 0.12–0.26 seconds. Search and one area expansion
+remain. These measurements use square windows and do not establish circular
+loading performance or deployment memory limits. The API now defaults to 1 GiB
+retention; the historical measurements retain their original budgets.
+
 ## Proposed sequence
+
+The [December 1 circular loading trial](archive/history/2026-12-01-circular-loading.md)
+compares disk radii `d` and `1.1d` against square windows
+with 1 GiB retention. Radius `1.1d` reduces repeated mixed-preference sweep medians
+by about 45–46%, with all completed routes matching larger-window controls. The
+strongest penalty still triggers retries in Helsinki and Espoo; radius `d` also
+hits the segment limit in two Leppävaara settings. Validate stronger-penalty sizing
+and expansion steps on broader workloads. Numeric routing now defaults to the
+`1.1d` disk with 1 GiB retention; reference routing retains square windows.
+
+The [directed expansion follow-up](archive/history/2026-12-01-directed-expansion.md)
+replaces disk doubling with 1.5× radius growth and a bounded shift toward frontier
+pressure. Both previously failing wide loops and nine settings cases complete
+with matching control costs. Repeated expanded-graph preparation is 88–176 ms in
+four local profiles with retained data; all payload reads during their first
+expansion belong to added chunks. Changed chunk sets still require graph assembly.
 
 1. Measure representative longer runs with real preferences. Separate loading,
    search, retries, response serialization, and browser latency. Include moved
@@ -181,8 +207,9 @@ deployment and visible-update acceptance.
    Same-set reuse, independent reads, active-graph admission, and superseded-edit
    cancellation are implemented. Validate deployment memory/concurrency limits;
    a larger whole-graph cache alone will not resolve the remaining assembly costs.
-3. Test landmark lower bounds in Rust. Compare the same requests with the current
-   heuristic and Python reference, including full latency and memory.
+3. Evaluate the opt-in distance-only landmark experiment. Compare nested subsets
+   against the current heuristic and Python reference, including full latency and
+   memory, before choosing deployment defaults or adding cost components.
 4. Test expansion guided by cost bounds or loading chunks as needed. Keep true
    source boundaries distinct from unloaded connections, preserve deadlines, and
    report when limits prevent completion.
@@ -212,39 +239,66 @@ provide isolated lookup evidence, not deployment acceptance.
 
 ## Landmark experiment
 
-The proposed ALT experiment would prepare distances to and from selected nodes,
+The opt-in ALT experiment prepares distances to and from selected nodes,
 called landmarks. Triangle inequalities then give a lower bound on the distance
 still to travel. The approach is described in Goldberg and Harrelson's
 [2004 report](https://www.microsoft.com/en-us/research/wp-content/uploads/2004/07/tr-2004-24.pdf)
 and [conference version](https://www.microsoft.com/en-us/research/wp-content/uploads/2005/01/soda05.pdf).
-The experiment is not implemented in Runmap. The starting scope agreed on
-2026-11-26 is distance-only ALT with float32 tables, followed by experiments
-with independent hill and environment cost components.
+The experiment is implemented separately from production routing, which retains
+its geometric heuristic. The starting scope agreed on 2026-11-26 is distance-only
+ALT with float32 tables, followed by experiments with independent hill and
+environment cost components. See the [experiment commands](development.md#landmark-routing-experiment).
 
-For Runmap, prepare a distance-only graph that includes every connection a
+Preparation selects at most 32 landmarks using deterministic network-distance
+farthest-point sampling on an undirected relaxation of the largest weakly
+connected component. Start from its smallest global node ID, choose the farthest
+node, then repeatedly maximize distance to the nearest selected landmark.
+Break ties by global node ID. Directed tables cover all nodes; components without
+useful landmark reachability fall back to geometry. This initial placement does
+not allocate landmarks to smaller components or optimize regional query coverage.
+Compare nested prefixes of 8, 16, and 32 with the geometric control (count 0);
+the same preparation supplies every prefix. Smaller fixtures cap the count at
+the main component's node count.
+
+Preparation builds a distance-only graph that includes every connection a
 supported request could use. Its arc costs must never exceed the corresponding
 request costs. This is the relaxed graph: requests may add restrictions or
 nonnegative penalties without invalidating its lower bounds. Check the condition
-for every cost term and temporary endpoint connection.
+for every cost term and temporary endpoint connection. The experiment ignores
+access and node restrictions, retains arc directions, and uses the minimum
+parallel cost. It also relaxes permitted directional length discrepancies to the
+minimum physical-segment length. Temporary endpoint bounds extend those base
+distances over directed split arcs while retaining the relaxed full arcs.
 
 For node v, target t, and landmark L, take valid finite terms from
 `max(0, d(L,t) - d(L,v), d(v,L) - d(t,L))`, then take the maximum across landmarks.
-Combine it with the existing safe geometric bound. Handle disconnected paths,
-directed access, partial endpoint arcs, and rounding explicitly; never subtract
-infinities. Establish admissibility for endpoint overlays and signal search
-states, and either prove consistency or support reopening improved search states.
+Combine it with the existing safe geometric bound. Only finite terms participate;
+never subtract infinities. Both ordinary and signal-movement searches use the
+node bound and support reopening improved states. Conservative rounding and
+skipped unreachable terms need not preserve heuristic consistency.
 A distance-only bound may give little help when preference or shape penalties
 dominate the total cost.
 
 Store tables by stable global node ID, with identities for the dataset, topology,
 and cost model. Prepare them over the full network, not a request rectangle, and
-limit the rows loaded at runtime. Measure table size, preparation and read time,
-bound-evaluation time, expanded search states, and full request latency.
+limit the rows loaded at runtime. The experimental reader verifies file checksums
+at startup, maps the tables read-only, and attaches only the loaded graph's rows.
+Its separate working-memory allowance accounts for row selection, serialization,
+and native copying; it is not a process RSS limit or production admission policy.
+The benchmark records attachment time, table and attached bytes, expanded search
+states, startup, and full request latency. Bound-evaluation time is currently
+included in search time rather than instrumented separately.
+
+Search can visit fewer frontier nodes with ALT, changing the existing heuristic
+window retries. The benchmark therefore records full-request cost/route equality
+and retry metadata separately from untimed leg comparisons on the identical graph
+and request costs. Equal-cost path ties may also change a later leg's reuse cost.
+These comparisons do not prove optimality outside the loaded graph.
 
 ### Storage precision
 
-Start with float32 table values; keep preprocessing calculations and runtime
-bound arithmetic in float64. Encoding must preserve conservative bounds despite
+The experiment uses float32 table values, with preprocessing calculations and
+runtime bound arithmetic in float64. Encoding must preserve conservative bounds despite
 rounding: recover an interval containing each original distance and subtract the
 upper endpoint of the subtrahend from the lower endpoint of the minuend. Simply
 rounding both distances downward is insufficient. Account for preprocessing

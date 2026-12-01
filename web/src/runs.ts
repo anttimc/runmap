@@ -24,7 +24,13 @@ import type {
 } from "./api-types";
 import type { SharedState } from "./state";
 import { element } from "./dom";
-import { candidateName, candidateDetails, environmentDetails, runCoordinates } from "./run-results";
+import {
+  candidateName,
+  candidateDetails,
+  environmentDetails,
+  runCoordinates,
+  runLimitMessage,
+} from "./run-results";
 import { startTurnaroundRegion } from "./turnaround";
 
 const hillPresets: { level: PreferenceLevel; label: string; description: string }[] = [
@@ -528,7 +534,7 @@ export function startRunPlanner(map: Map, options: Options): RunControls {
           : next.status === "deadline"
             ? "Search deadline reached. Any completed runs are shown."
             : next.status === "area_limited"
-              ? "The search reached its area limit. Try closer endpoints."
+              ? runLimitMessage(next.search?.area_limited_reason, next.mode)
               : next.status === "no_eligible_snap"
                 ? `${!next.home ? "Start" : roundTrip() ? "Turnaround" : "Destination"} could not snap to an eligible path.`
                 : roundTrip()

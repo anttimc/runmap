@@ -23,6 +23,7 @@ from runmap.api.sqlite_data import SQLitePathData
 from runmap.api.sqlite_paths import database_inspection, database_path_config, database_snap, database_viewport
 from runmap.paths.database import export_network_database
 from runmap.paths.database_pool import DatabaseBusyError, DatabasePool
+from runmap.paths.numeric_database import export_numeric_database
 from runmap.paths.graph import write_graph_outputs
 from test_path_api import fixture, get
 from test_path_tiles import xyz
@@ -161,6 +162,25 @@ class SQLiteDeliveryTests(unittest.TestCase):
 
 
 class SQLiteEndpointTests(unittest.IsolatedAsyncioTestCase):
+    async def test_numeric_startup_defaults_and_cache_override(self) -> None:
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            graph = write_graph_outputs(fixture(), root)["graph"]
+            database = root / "network.sqlite"
+            export_network_database(graph, database)
+            export_numeric_database(database, root / "numeric-routing-v2.sqlite")
+            for override, expected in ((None, 1024**3), ("0", 0)):
+                environment = {"RUNMAP_ELEVATION_PATH": "fixture", "RUNMAP_PATH_GRAPH": str(graph)}
+                if override is not None:
+                    environment["RUNMAP_NUMERIC_CACHE_BYTES"] = override
+                with patch.dict(os.environ, environment, clear=True), patch(
+                        "runmap.api.app.TerrainRenderer.from_raster", return_value="terrain"):
+                    async with lifespan(app):
+                        self.assertEqual(app.state.path_status, "ready")
+                        self.assertEqual(app.state.paths.numeric.cache_bytes, expected)
+                        self.assertTrue(app.state.run_limits.circular)
+                        self.assertEqual(app.state.run_limits.initial_distance_factor, 2.2)
+
     async def test_default_startup_requires_database_without_loading_json(self) -> None:
         with TemporaryDirectory() as directory:
             graph = write_graph_outputs(fixture(), Path(directory))["graph"]

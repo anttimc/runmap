@@ -235,6 +235,15 @@ both Orientation choices show the single candidate.
 Loop planning uses approximate optimization to keep searches responsive; it does
 not guarantee the minimum possible preference cost.
 The Distance from start budget does not constrain either planner type.
+Numeric planning loads a circular area around the endpoint midpoint, initially
+with radius 1.1 times endpoint separation. When needed, it grows the radius by
+1.5× and shifts toward the reached search boundary while retaining the previous
+area. Prepared
+routing data is retained between edits with a default 1 GiB budget per API
+process. See [loaded-area limits](reference/api.md#bounded-search-areas).
+If planning reaches a limit, the status identifies region size, path count,
+memory, or expansion attempts. Reduce loop width or move the endpoints closer;
+one-way routes suggest closer endpoints.
 
 Changing route type retains endpoints and loop settings, cancels pending browser
 requests, and clears the previous result. Switching Off hides controls and editing

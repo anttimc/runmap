@@ -132,6 +132,7 @@ class CandidateResponse(BaseModel):
 
 class RunSearchAttempt(BaseModel):
     bounds_epsg3067: Bounds
+    circular: bool = False
     nodes: int = 0
     segments: int = 0
     reason: str = "settled"

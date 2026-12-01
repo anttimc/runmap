@@ -226,6 +226,50 @@ contains build/run commands and visual-report generation. Restore the normal
 extension after profiling. This measures fixed-area routing primitives; use
 `benchmark_run_latency` for complete request handling.
 
+### Landmark routing experiment
+
+The opt-in experiment leaves normal API routing on its geometric heuristic.
+Rebuild the native extension first. Prepare distance-only tables over the entire
+numeric artifact, then compare nested subsets on saved edit scenarios:
+
+```sh
+uv run --no-sync python -m runmap.experiments.benchmark_landmarks prepare \
+  artifacts/routing-loading-2026-11-25/indexed/numeric-routing-v3.sqlite \
+  artifacts/landmarks/capital-area --maximum 32
+uv run --no-sync python -m runmap.experiments.benchmark_landmarks compare \
+  artifacts/routing-loading-2026-11-25/indexed/network.sqlite \
+  artifacts/landmarks/capital-area \
+  docs/archive/history/2026-11-25-routing-scenarios.json \
+  --counts 0 8 16 32 --repeats 3 \
+  --environment data/paths/prepared/helsinki-capital-area/environment-join.sqlite \
+  --environment-raster-bundle data/environment/prepared/helsinki-capital-area-v3 \
+  --report artifacts/landmarks/regional.json
+```
+
+Use matching numeric/network/packed generations and optional sources. Environment
+join and raster arguments are required together when the packed artifact includes
+that source, even for an environment-Off control. `prepare` refuses an existing
+output directory, accepts a maximum of 1–32, and may prepare fewer landmarks for
+small disconnected fixtures. Comparison counts must start with geometric control
+0 and cannot exceed the prepared count. Use `--counts 0 32 16 8` for a reversed
+subset order, or smaller counts for fixtures. Local scenarios are also available
+in `2026-11-25-routing-local-scenarios.json` beside the regional workload.
+
+This landmark benchmark defaults to 128 MiB retention; the API defaults to 1 GiB.
+`--landmark-working-mib` separately
+limits attachment temporaries (default 512 MiB); it does not cap mapped file pages,
+process RSS, or combined production admission. `--cache-mib` and `--timeout`
+configure the experiment's routing retention and planner deadline. Each subset
+opens a fresh application store in the same process. Startup includes full file
+checksum verification, while timed requests include local row reads and native
+attachment on every window attempt, search, retries, result construction, and JSON.
+The benchmark records first and repeated samples and performs additional untimed
+same-graph leg comparisons. It excludes HTTP/browser work; OS cache is uncontrolled.
+The [scalability proposal](routing-scalability.md#landmark-experiment) explains
+selection, changed frontier visits, and the later cost-component experiments;
+the [format reference](numeric-routing-format.md#experimental-landmark-artifact)
+defines the separate artifact.
+
 Add `--environment data/paths/prepared/helsinki-capital-area/environment-join.sqlite`
 and `--environment-raster-bundle data/environment/prepared/helsinki-capital-area-v3`
 to both `profile_native` captures to include shape round trips with traffic high
@@ -386,7 +430,7 @@ to a new destination, and select it with `RUNMAP_NUMERIC_DATABASE` to obtain the
 smaller routing working sets. Restart the API after changing the artifact. See
 [preprocessing and identity details](numeric-routing-format.md#export-and-read).
 
-`RUNMAP_NUMERIC_CACHE_BYTES` defaults to 134217728 (128 MiB) per API process.
+`RUNMAP_NUMERIC_CACHE_BYTES` defaults to 1073741824 (1 GiB) per API process.
 The shared topology cache can keep up to half this budget. With packed inputs,
 the input store can keep up to another half. Exact-area graphs use the remaining
 accounted capacity. Graph accounting includes retained chunk buffers, allocated
@@ -545,6 +589,56 @@ endpoint IDs alongside the requested intervals, without a Python routing graph.
 The snapshot byte/TTL budget charges these independent buffers; graph-cache
 eviction does not invalidate a snapshot.
 
+#### Circular loading trial
+
+Numeric run planning defaults to a disk centered between the snapped endpoints,
+with radius `1.1 × separation`, and 1 GiB routing retention per API process. The
+1,000 m minimum dimension applies to the disk diameter. Retries grow the radius by
+1.5× and move the center toward reached frontiers (or near-boundary route points
+when no frontier was reached), bounded to a quarter of the old radius. The new
+disk contains the previous disk with additional space on every side;
+area admission uses disk area, segment admission filters segment envelopes, and
+route-boundary checks use radial distance. Whole intersecting segments can extend
+outside the disk. The reference SQLite fallback retains square windows with side
+`1.5 × separation`. Exploration keeps its existing bounds calculation.
+
+`default_run_limits(numeric=True)` supplies the numeric defaults. For programmatic
+comparisons, `RunAreaLimits(circular=True, initial_distance_factor=2.2)` reproduces
+them, factor `2` gives radius `1.0 × separation`, and `RunAreaLimits()` explicitly
+selects the previous square behavior. Geometry is not an HTTP request option.
+`RUNMAP_NUMERIC_CACHE_BYTES` overrides retention; restart the API after changing it.
+
+Run each geometry in a separate process with the same ordered scenario file:
+
+```sh
+uv run --no-sync python -m runmap.experiments.benchmark_circular_loading \
+  data/paths/prepared/helsinki-capital-area/network.sqlite \
+  --scenarios artifacts/retention-2026-11-30/helsinki-scenarios.json \
+  --variant disk1 --cache-mib 1024 --repeats 3 --timeout-s 60 \
+  --environment data/paths/prepared/helsinki-capital-area/environment-join.sqlite \
+  --environment-raster-bundle data/environment/prepared/helsinki-capital-area-v3 \
+  --report artifacts/circular-loading/helsinki-disk1.json
+```
+
+Compare `square`, `disk1`, `disk1.1`, and `control`. The control starts with a square
+of side `3.3 × separation`, allowing up to 1,000,000 segments and 10,000 km²; other
+variants preserve ordinary area/segment limits. All use the same configured
+retention, heuristic, endpoints, and preference channels. Repeat zero is the first
+settings sweep; later sweeps measure retained reuse. Reports include actual chunk
+counts and topology payload bytes per attempt, phase/read counts, integrated leg
+costs, route fingerprints, cache accounting, and fresh-worker peak RSS. Compare
+quality with the larger-window control as well as elapsed time. Trials use coarse
+instrumentation and uncontrolled OS caches, excluding HTTP/browser work.
+Per-attempt `preparation_ms` and payload-read `phase_calls` separate expansion
+loading from `expansion_ms` (native frontier coordinate lookup and disk arithmetic).
+The [directed expansion follow-up](archive/history/2026-12-01-directed-expansion.md)
+records current shifted 1.5× growth and cache reuse; the original trial below
+preserves its earlier symmetric-doubling measurements.
+The [December 1 measurements](archive/history/2026-12-01-circular-loading.md)
+record the three mixed-preference settings sweeps and larger-window controls;
+radius `1.1 × separation` reduces the pooled medians but still retries at the
+strongest tested penalty in Helsinki and Espoo.
+
 #### Routing performance baselines
 
 Use `benchmark_routing_edits` with a saved scenario array to measure changed
@@ -572,6 +666,13 @@ All repeated and concurrent responses are compared with their first-pass
 fingerprints. Peak RSS is a process high-water mark, not current resident memory.
 Use a one-entry scenario file in independent workers to measure first channel
 activation. Empty application caches do not establish cold OS storage.
+For retention comparisons, run the same ordered settings edits in independent
+workers with `--cache-mib 128`, `--cache-mib 512`, and `--cache-mib 1024`.
+Keep endpoints and enabled preference channels fixed so changes in request weights
+can reuse the same prepared inputs. Compare `numeric_prepare`, payload-read call
+counts, retained graphs/indexes, and process peak RSS as well as total latency.
+The [November 30 retention experiment](archive/history/2026-11-30-routing-retention.md)
+records this comparison on the maintained-path dataset and current square windows.
 `--os-cache-note` records an external storage-cache procedure; the harness does
 not reset caches itself. Preserve its actual command, timestamps, and exit status.
 The November 25 report distinguishes user-deferred OS-cache-cold checks from
@@ -774,13 +875,14 @@ share the pool while interval styling and MVT encoding run. This prevents slow
 tile processing from holding database leases through the five-second wait limit;
 it does not set a latency bound for large low-zoom tile output.
 
-SQLite run planning starts with a square centred at the snapped endpoints'
-midpoint. Its side is 1.5 times their straight-line EPSG:3067 distance, enclosing
-the endpoint-diameter circle with 50% margin, with a configurable 1,000 m minimum
-side length. It doubles both
-dimensions when a candidate reaches the boundary band, search visits an unloaded
-frontier, or an incomplete assignment leaves unloaded connections. The boundary
-band is `max(RUNMAP_RUN_BOUNDARY_MARGIN_M, 5% of the shorter box dimension)`.
+Numeric SQLite run planning uses the circular region and directed 1.5× expansion
+described in the [loading configuration](#circular-loading-trial). The reference
+SQLite fallback uses a midpoint square with side 1.5 times endpoint separation,
+subject to the 1,000 m minimum dimension, and doubles both dimensions on retry.
+Retries occur when a candidate reaches the boundary band, search visits an
+unloaded frontier, or an incomplete assignment leaves unloaded connections. The
+boundary band is `max(RUNMAP_RUN_BOUNDARY_MARGIN_M, 5% of the query diameter)`
+for numeric disks and 5% of the shorter box dimension for square windows.
 Every retry reruns all candidate legs under the original request deadline.
 `RunResponse.search` records attempts, counts, retry reasons, boundary involvement,
 and source coverage flags. Exhaustion returns HTTP 200 with
@@ -857,14 +959,14 @@ authorization layer; do not expose a deployment containing private coverage.
 | `RUNMAP_PATH_DATABASE_CONNECTIONS` | 2 exclusively leased read-only connections per worker |
 | `RUNMAP_PATH_DATABASE_CACHE_KIB` | 16,384 KiB page-cache target per connection; excludes decoded responses, tile caches, and OS caches |
 | `RUNMAP_NUMERIC_DATABASE` | Optional numeric artifact override; otherwise prefer sibling `numeric-routing-v3.sqlite`, then `numeric-routing-v2.sqlite` |
-| `RUNMAP_NUMERIC_CACHE_BYTES` | 134,217,728 accounted bytes of retained numeric working sets per process |
+| `RUNMAP_NUMERIC_CACHE_BYTES` | 1,073,741,824 accounted bytes (1 GiB) of retained numeric working sets per process |
 | `RUNMAP_ROUTING_HEURISTIC` | `gaussian_approximate` (default) or `baseline` queue guidance for numeric target searches |
 | `RUNMAP_RUN_DEADLINE` | 15 seconds per planner request |
 | `RUNMAP_RUN_MAX_AREA_KM2` | 2,500 km² maximum run-planning query area |
 | `RUNMAP_RUN_MAX_SEGMENTS` | 650,000 complete candidate segments per planning query |
-| `RUNMAP_RUN_MAX_RETRIES` | 5 retries; double both box dimensions each time |
-| `RUNMAP_RUN_MIN_DIMENSION_M` | 1,000 m minimum initial box width and height |
-| `RUNMAP_RUN_BOUNDARY_MARGIN_M` | 100 m minimum candidate proximity band; also at least 5% of the shorter box dimension |
+| `RUNMAP_RUN_MAX_RETRIES` | 5 retries; numeric disks grow radius by 1.5× and shift toward boundary pressure; reference squares double both dimensions |
+| `RUNMAP_RUN_MIN_DIMENSION_M` | 1,000 m minimum initial disk diameter, or reference box width/height |
+| `RUNMAP_RUN_BOUNDARY_MARGIN_M` | 100 m minimum candidate proximity band; also at least 5% of the disk diameter or shorter reference box dimension |
 | `RUNMAP_PATH_PREPARATION_DEADLINE` | 10 seconds per exploration snapshot preparation |
 | `RUNMAP_PATH_SEARCH_MAX_AREA_KM2` | 10,000 km² maximum projected exploration query area |
 | `RUNMAP_PATH_SEARCH_MAX_SEGMENTS` | 650,000 complete candidate segments per exploration query |

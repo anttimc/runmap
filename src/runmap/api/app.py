@@ -18,7 +18,7 @@ from fastapi.staticfiles import StaticFiles
 
 from runmap.api.paths import render_paths, load_path_data, path_config, viewport_paths, snap_path_start
 from runmap.api.sqlite_data import SQLitePathData
-from runmap.api.sqlite_runs import RunAreaLimits, generate_database_run, validate_run_limits
+from runmap.api.sqlite_runs import RunAreaLimits, default_run_limits, generate_database_run, validate_run_limits
 from runmap.api.sqlite_paths import (database_path_config, database_viewport, database_snap)
 from runmap.api.sqlite_exploration import ExplorationAreaError, ExplorationLimits
 from runmap.paths.database_pool import DatabaseBusyError
@@ -89,14 +89,18 @@ async def lifespan(application):
             pool_size=int(os.environ.get("RUNMAP_PATH_DATABASE_CONNECTIONS", "2")),
             cache_kib=int(os.environ.get("RUNMAP_PATH_DATABASE_CACHE_KIB", "16384")),
             numeric_path=Path(os.environ["RUNMAP_NUMERIC_DATABASE"]) if os.environ.get("RUNMAP_NUMERIC_DATABASE") else None,
-            numeric_cache_bytes=int(os.environ.get("RUNMAP_NUMERIC_CACHE_BYTES", 128 * 1024**2)),
+            numeric_cache_bytes=int(os.environ.get("RUNMAP_NUMERIC_CACHE_BYTES", 1024**3)),
             numeric_working_bytes=int(os.environ.get("RUNMAP_ROUTING_WORKING_BYTES", 8 * 1024**3)),
             heuristic_policy=os.environ.get("RUNMAP_ROUTING_HEURISTIC", "gaussian_approximate"),
             environment_path=environment_path,
             environment_raster_bundle=Path(os.environ.get("RUNMAP_ENVIRONMENT_JOIN_RASTER_DIRECTORY",
                 str(PROJECT_ROOT / "data/environment/prepared/helsinki-capital-area-v3"))))
             if path_backend == "sqlite" else load_path_data(graph_path))
+        circular = isinstance(application.state.paths, SQLitePathData) and application.state.paths.numeric is not None
+        defaults = default_run_limits(numeric=circular)
         application.state.run_limits = RunAreaLimits(
+            circular=defaults.circular,
+            initial_distance_factor=defaults.initial_distance_factor,
             max_area_km2=float(os.environ.get("RUNMAP_RUN_MAX_AREA_KM2", 2500)),
             max_segments=int(os.environ.get("RUNMAP_RUN_MAX_SEGMENTS", 650000)),
             max_retries=int(os.environ.get("RUNMAP_RUN_MAX_RETRIES", 5)),
@@ -212,7 +216,7 @@ def run_route(request: Request, options: RunRequest, timeout_s: float | None = N
     try:
         timeout = timeout_s if timeout_s is not None else float(os.environ.get("RUNMAP_RUN_DEADLINE", "15"))
         if isinstance(data, SQLitePathData):
-            return generate_database_run(data, options, timeout, getattr(request.app.state, "run_limits", RunAreaLimits()))
+            return generate_database_run(data, options, timeout, getattr(request.app.state, "run_limits", None))
         from runmap.routing_reference.api import generate_run
 
         return generate_run(data, options, timeout)

@@ -28,8 +28,8 @@ from runmap.routing.working_memory import WorkingMemory, WorkingSetLimitError
 from runmap.routing.artifact_readers import ArtifactReaders
 from runmap.routing.loading_coordinator import LoadCoordinator
 
-GraphKey = tuple[Bounds, bool, bool, bool]
-PreparationKey = tuple[tuple[int, ...], Bounds | None, bool, bool, bool]
+GraphKey = tuple[Bounds, bool, bool, bool, bool]
+PreparationKey = tuple[tuple[int, ...], Bounds | None, bool, bool, bool, bool]
 EstimateKey = tuple[tuple[int, ...], bool, bool, bool]
 
 
@@ -38,7 +38,7 @@ def graph_bytes(graph: LoadedNumericGraph) -> int:
 
 
 class NumericRoutingData:
-    def __init__(self, path: Path, metadata: NetworkMetadata, cache_bytes: int = 128 * 1024**2, *,
+    def __init__(self, path: Path, metadata: NetworkMetadata, cache_bytes: int = 1024**3, *,
                  environment_path: Path | None = None, raster_bundle: Path | None = None,
                  signal_path: Path | None = None, working_bytes: int = 8 * 1024**3) -> None:
         if cache_bytes < 0:
@@ -118,9 +118,9 @@ class NumericRoutingData:
                                             self.signal_connection, self.input_connection)
 
     def prepare(self, bounds: Bounds, snaps: tuple[Snap, Snap], deadline: float, *,
-                requirements: InputRequirements = InputRequirements()
+                requirements: InputRequirements = InputRequirements(), circular: bool = False
                 ) -> tuple[LoadedNumericGraph, NumericEndpoint, NumericEndpoint]:
-        graph, endpoints = self._prepare(bounds, snaps, deadline, requirements=requirements)
+        graph, endpoints = self._prepare(bounds, snaps, deadline, requirements=requirements, circular=circular)
         return graph, endpoints[0], endpoints[1]
 
     def prepare_start(self, bounds: Bounds, snap: Snap, deadline: float
@@ -129,14 +129,15 @@ class NumericRoutingData:
         return graph, endpoints[0]
 
     def _prepare(self, bounds: Bounds, snaps: tuple[Snap, ...], deadline: float, *,
-                 requirements: InputRequirements = InputRequirements()
+                 requirements: InputRequirements = InputRequirements(), circular: bool = False
                  ) -> tuple[LoadedNumericGraph, tuple[NumericEndpoint, ...]]:
         with self._operation(deadline):
-            return self._prepare_active(bounds, snaps, requirements, deadline)
+            return self._prepare_active(bounds, snaps, requirements, deadline, circular=circular)
 
     def _prepare_active(self, bounds: Bounds, snaps: tuple[Snap, ...], requirements: InputRequirements,
-                        deadline: float) -> tuple[LoadedNumericGraph, tuple[NumericEndpoint, ...]]:
-        key = bounds, requirements.environment, requirements.signals, requirements.hills if self.input_store else False
+                        deadline: float, *, circular: bool = False) -> tuple[LoadedNumericGraph, tuple[NumericEndpoint, ...]]:
+        key = (bounds, requirements.environment, requirements.signals,
+               requirements.hills if self.input_store else False, circular)
         with self.lock:
             self._resize_estimates()
             self.chunk_store.resize(max(0, self.cache_bytes // 2 - self.estimate_bytes))
@@ -144,7 +145,7 @@ class NumericRoutingData:
                 self.input_store.resize(self.cache_bytes // 2)
             self._evict_graphs(0)
             endpoints = tuple(self._endpoint(snap) for snap in snaps)
-            numbers = numeric_chunk_ids(self.connection, bounds)
+            numbers = numeric_chunk_ids(self.connection, bounds, circular=circular)
             cached = self.graphs.get(key)
             if cached is not None:
                 self.graphs.move_to_end(key)
@@ -164,16 +165,16 @@ class NumericRoutingData:
 
                 graph = self.preparations.compute(preparation_key,
                     lambda: self._cached_preparation(key, numbers),
-                    lambda: self._load_graph(bounds, requirements, deadline), retain, deadline)
+                    lambda: self._load_graph(bounds, requirements, deadline, circular=circular), retain, deadline)
             elif cached[0].bounds == bounds:
                 graph = cached[0]
             else:
                 graph = replace(cached[0], bounds=bounds,
-                    native=cached[0].native.reselect(bounds, timeout_seconds=max(0, deadline-monotonic())))
+                    native=cached[0].native.reselect(bounds, circular=circular, timeout_seconds=max(0, deadline-monotonic())))
             hill_detail = self._partial_hills(endpoints, requirements, deadline)
             if graph.bounds != bounds:
                 graph = replace(graph, bounds=bounds,
-                    native=graph.native.reselect(bounds, timeout_seconds=max(0, deadline-monotonic())))
+                    native=graph.native.reselect(bounds, circular=circular, timeout_seconds=max(0, deadline-monotonic())))
             size = graph_bytes(graph)
             if size > estimate:
                 raise WorkingSetLimitError("Prepared routing data exceeds its admitted working-set estimate")
@@ -277,18 +278,19 @@ class NumericRoutingData:
             size += segment_count * ((2048 if requirements.environment else 0) + (512 if requirements.signals else 0))
         return size
 
-    def _load_graph(self, bounds: Bounds, requirements: InputRequirements, deadline: float) -> LoadedNumericGraph:
+    def _load_graph(self, bounds: Bounds, requirements: InputRequirements, deadline: float, *,
+                    circular: bool = False) -> LoadedNumericGraph:
         legacy = self.input_store is None
         if legacy and (requirements.environment or requirements.signals):
             with self.input_lock:
                 return load_numeric_graph(self.connection, bounds, deadline=deadline,
                     environment_connection=self.inputs.environment if requirements.environment else None,
                     signal_connection=self.inputs.signals if requirements.signals else None,
-                    chunk_store=self.chunk_store)
+                    chunk_store=self.chunk_store, circular=circular)
         graph = load_numeric_graph(self.connection, bounds, deadline=deadline,
-            chunk_store=self.chunk_store)
+            chunk_store=self.chunk_store, circular=circular)
         if self.input_store is not None:
-            chunks = self.input_store.load(bounds, requirements, deadline)
+            chunks = self.input_store.load(bounds, requirements, deadline, circular=circular)
             if chunks:
                 graph.native.set_input_chunks(chunks, timeout_seconds=max(0.0, deadline-monotonic()), full_chunks=True)
                 graph = replace(graph, input_bytes=graph.native.input_bytes)

@@ -19,6 +19,24 @@ The measurements below describe particular datasets and code versions. Read each
 with its cache state and measurement boundaries; earlier results do not measure
 later architectural changes.
 
+The [December 1 circular loading trial](archive/history/2026-12-01-circular-loading.md)
+compares larger initial disks with square windows at 1 GiB retention. Radius
+`1.1 × endpoint separation` reduces repeated mixed-preference sweep medians from
+2.46/1.63/0.91 seconds to 1.34/0.88/0.49 seconds for Leppävaara/Helsinki/Espoo.
+These pooled settings medians hide a retry at the strongest penalty in Helsinki
+and Espoo, where the circular variant is slower. All 136 completed requests match
+their larger-window controls; eight radius-1.0 requests hit the segment limit.
+Numeric routing now defaults to radius `1.1d` and 1 GiB retention. The trial does
+not establish browser/deployment acceptance.
+
+The [November 30 retention comparison](archive/history/2026-11-30-routing-retention.md)
+measures repeated center-penalty edits with the rebuilt dataset, uncompressed
+inputs, and Gaussian guidance. A 1 GiB cache reduces preparation to 0.12–0.26
+seconds across the three mixed-preference cases, with complete-request medians
+of 0.85–2.41 seconds. All 108 responses match their same-settings controls across
+cache budgets. Larger cases still spend most time searching; circular windows,
+deployment memory/concurrency, and browser acceptance are not measured here.
+
 The [November 25 baseline](archive/history/2026-11-25-routing-baseline.md)
 records three starts, fresh-worker/channel probes, compressed/raw/legacy controls,
 paired requests, fixed local routes across 2.5× prepared coverage, and 165 real
@@ -44,6 +62,14 @@ coalesced loading, active-graph admission, and superseded-run cancellation.
 Small moved-endpoint preparation falls from about 8 ms to below 1 ms. Large areas
 that cannot retain their indexes remain costly, with some coordination overhead;
 these measurements do not establish a general speedup or the visible-update target.
+
+The [November 27 landmark experiment](archive/history/2026-11-27-landmark-routing.md)
+compares distance-only ALT with 8, 16, and 32 landmarks against geometry on 288
+complete planner/JSON requests, plus 328 same-graph leg checks. All costs and
+routes match in the saved workloads. Some shaped cases avoid a window retry and
+roughly halve latency, while local and heavily weighted cases gain little or
+regress as landmark count rises. This is an opt-in experiment with separate
+attachment memory, not a production default or general latency acceptance.
 
 The [2026-11-12 edit measurements](archive/history/2026-11-12-shared-store-measurements.md)
 exercise changed preferences and endpoints after shared chunk reuse. A 38.54 km
@@ -91,7 +117,7 @@ there is no exact-response cache. HTTP transport/compression is excluded. These
 observations establish a cached-case improvement, not a general 100 ms guarantee. A farther
 turnaround at `(24.84, 60.24)` completed using 71,326 selected segments with the
 raised 200,000-segment API cap (five retries). Three repeated requests measured
-229 ms median and the first request 814 ms. The default 128 MiB working-set cache
+229 ms median and the first request 814 ms. The then-default 128 MiB working-set cache
 could not retain both expanded graphs in that measurement. Shared chunk reuse is
 now implemented; these historical timings do not measure that change.
 
@@ -105,9 +131,10 @@ uv run python -m runmap.experiments.benchmark_run_latency \
 ```
 
 
-For the proposed next steps on loading, landmark bounds, and larger coverage,
-see [routing scalability](routing-scalability.md), which distinguishes delivered
-chunk reuse from the remaining proposals.
+For further loading work, the opt-in distance-only landmark experiment, and larger
+coverage, see [routing scalability](routing-scalability.md), which distinguishes
+delivered behavior from remaining proposals. Landmark preparation and subset
+comparisons are separate from production API routing and deployment acceptance.
 
 ## Longer-run validation
 

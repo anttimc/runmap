@@ -84,7 +84,7 @@ class SharedInputStore:
         return result
 
     def load(self, bounds: Bounds, requirements: InputRequirements,
-             deadline: float | None) -> list[_routing_native.RoutingInputChunk]:
+             deadline: float | None, *, circular: bool = False) -> list[_routing_native.RoutingInputChunk]:
         requested = tuple(channel for channel, enabled in (
             (1, requirements.hills), (2, requirements.environment), (3, requirements.signals))
             if enabled and channel in self.channels)
@@ -92,7 +92,7 @@ class SharedInputStore:
         if not requested:
             return result
         with self.numeric_lock:
-            numbers = numeric_chunk_ids(self.numeric, bounds)
+            numbers = numeric_chunk_ids(self.numeric, bounds, circular=circular)
         keys = tuple((number, channel) for number in numbers for channel in requested)
 
         def cached(key: tuple[int, int]) -> _routing_native.RoutingInputChunk | None:

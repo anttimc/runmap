@@ -58,7 +58,7 @@ class SharedGraphStore:
             self.resident_bytes -= removed.resident_bytes
 
     def load(self, bounds: Bounds, deadline: float | None, *,
-             verify_checksums: bool = False) -> list[_routing_native.NumericChunk]:
+             verify_checksums: bool = False, circular: bool = False) -> list[_routing_native.NumericChunk]:
         chunks: list[_routing_native.NumericChunk] = []
 
         def cached(number: int) -> _routing_native.NumericChunk | None:
@@ -100,7 +100,7 @@ class SharedGraphStore:
             return self.loads.compute((number, verify_checksums), lambda: cached(number), produce, retain, deadline)
 
         with self.connection_lock:
-            numbers = numeric_chunk_ids(self.connection, bounds)
+            numbers = numeric_chunk_ids(self.connection, bounds, circular=circular)
         if not self.concurrent_reads:
             return [prepare(number) for number in numbers]
         for _, chunk in prepare_chunks(numbers, cached, lambda number: number, prepare):
@@ -108,9 +108,9 @@ class SharedGraphStore:
         return chunks
 
     def graph(self, bounds: Bounds, chunks: list[_routing_native.NumericChunk], distance_scale: float,
-              deadline: float | None) -> _routing_native.NumericGraph:
+              deadline: float | None, *, circular: bool = False) -> _routing_native.NumericGraph:
         with self.connection_lock:
-            numbers = numeric_chunk_ids(self.connection, bounds)
+            numbers = numeric_chunk_ids(self.connection, bounds, circular=circular)
 
         def cached() -> MergedConnections | None:
             with self.loads.lock:
@@ -144,7 +144,7 @@ class SharedGraphStore:
                 self.on_change()
 
         value = self.merges.compute(numbers, cached, produce, retain, deadline)
-        return value.native.reselect(bounds,
+        return value.native.reselect(bounds, circular=circular,
             timeout_seconds=None if deadline is None else max(0.0, deadline-monotonic()))
 
     def clear(self) -> None:

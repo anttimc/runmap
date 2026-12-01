@@ -158,10 +158,30 @@ limits, and request lifetimes. Mathematical definitions live in the
 
 ## Routing backend boundaries
 
+Circular numeric run loading keeps region selection in the request/loading
+boundary: Python selects chunk envelopes before payload reads and Rust selects
+segment envelopes before frontier detection. Shared immutable connections remain
+independent of region shape; cached prepared selections include shape in their
+identity. Numeric runs default to radius 1.1 times endpoint separation, with 1 GiB
+retention per process. Reference routing and exploration retain square windows. See
+[selection contracts](numeric-routing-format.md#export-and-read).
+The request planner uses native frontier positions to guide a 1.5× radius increase
+and bounded center shift; near-boundary route geometry supplies direction when
+frontier evidence is absent. The native graph owns coordinate lookup, while the
+API owns region growth and limit decisions. Frontend result presentation maps the
+structured limit reason to a concise cause and mode-appropriate next action.
+
 Python and Rust run in the same server process. Python chooses the search area,
 loads prepared files, and builds the response. Rust searches the graph and
 calculates the costs of following its paths. PyO3 connects the two languages.
 Planning and distance exploration use the same Rust graph service.
+
+The separate landmark experiment uses `routing/landmark_preparation.py` for
+offline relaxed-graph preparation, `routing/landmarks.py` for identity-checked
+bounded row selection, and `rust/src/landmarks.rs` for conservative ALT bounds.
+`experiments/benchmark_landmarks.py` attaches tables to temporary graph selections
+and compares nested subsets without changing the API's default geometric search
+or production cache/admission contracts. See [experiment boundaries](routing-scalability.md#landmark-experiment).
 
 ### Reusing graph data
 

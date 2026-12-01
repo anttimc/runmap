@@ -148,13 +148,24 @@ distance scale, plus one metre. A reached unloaded frontier causes a retry with
 both box dimensions doubled. Attempts share one preparation deadline and area,
 segment-count, and retry limits.
 
-**Planning** starts with a square at the endpoint midpoint. Its side is 1.5 times
-straight-line endpoint separation, subject to the configured minimum dimension.
-Reached unloaded frontiers, candidate geometry near the query boundary, or
-incomplete assignments with unloaded connections can trigger box doubling.
-The proximity band is the larger of the configured minimum and 5% of the shorter
-box dimension. All candidate searches rerun against the same expanded working set;
-legs from discarded attempts are not combined.
+**Numeric planning** starts with a disk centered at the snapped endpoint midpoint.
+Its radius is 1.1 times straight-line endpoint separation; the configured minimum
+dimension (1,000 m by default) applies to its diameter. Reached unloaded frontiers,
+candidate geometry near the disk boundary, or incomplete assignments with unloaded
+connections trigger a 1.5× radius expansion. The center moves toward reached
+frontier nodes, or near-boundary route points if no frontier was reached, by at
+most a quarter of the previous radius. Opposing directions cancel; every expanded
+disk contains its predecessor. The proximity band is the larger of the
+configured minimum and 5% of the diameter. All candidate searches rerun against the
+same expanded working set; legs from discarded attempts are not combined.
+
+Each attempt includes `circular` (`true` for default numeric planning);
+`bounds_epsg3067` is the disk's square envelope. Chunk and segment envelopes are
+filtered against that disk, boundary proximity is radial, and admission uses its
+area. The reference SQLite fallback retains square windows with side 1.5 times
+endpoint separation and box doubling. Programmatic `RunAreaLimits` can override
+selection; geometry is not an HTTP request option. See
+[loading configuration](../development.md#circular-loading-trial).
 
 Expansion is heuristic: a better route outside the loaded area can remain
 undetected. Run metadata reports attempted bounds, counts, retry reasons, frontier
@@ -162,6 +173,13 @@ and boundary involvement, and source-coverage limits. Admission uses bounded
 source-segment counts before graph decoding; counts include source candidates
 excluded by the active policy. Exact limits/defaults are in
 [configuration](../development.md#configuration).
+
+The planner UI distinguishes excessive region area (`maximum_area`), too many
+source paths (`maximum_segments`), active working-memory admission
+(`working_memory`), and exhausted expansion attempts (`unloaded_connections`,
+`near_boundary`, or `no_route`). Round trips suggest reducing loop width or moving
+endpoints closer; one-way routes suggest closer endpoints. Missing/unknown reason
+fields retain a generic planning-limit message for response compatibility.
 
 ## Work and result lifetimes
 

@@ -8,7 +8,7 @@ from fastapi import HTTPException
 
 from runmap.api import runs
 from runmap.api.numeric_runs import (RouteSegments, complete_route_inputs, load_route_segments,
-                                    render_numeric_result, route_near_boundary)
+                                    render_numeric_result, route_boundary_points, route_near_boundary)
 from runmap.api.runs import (
     CostConfigurationResponse,
     RunRequest,
@@ -27,10 +27,12 @@ from runmap.routing.deadlines import check_deadline
 from runmap.routing.working_memory import WorkingSetLimitError
 from runmap.routing.geometry import projected_points
 from runmap.routing.numeric_planner import NumericRunResult, numeric_plan_run
+from runmap.routing.numeric_search import LoadedNumericGraph
 from runmap.routing.prepared_inputs import search_input_requirements
 from runmap.routing.profiles import exploration_profile
 from runmap.routing.run_types import RunSettings
 from runmap.routing.settings import effective_run_settings, resolve_shape_strengths
+from runmap.routing.search_region import expand_disk
 from runmap.routing.types import Bounds
 
 
@@ -41,17 +43,26 @@ class RunAreaLimits:
     max_retries: int = 5
     minimum_dimension_m: float = 1000
     boundary_margin_m: float = 100
+    circular: bool = False
+    initial_distance_factor: float = 1.5
+
+
+def default_run_limits(*, numeric: bool) -> RunAreaLimits:
+    """Use circular native loading while preserving the reference fallback."""
+    return RunAreaLimits(circular=numeric, initial_distance_factor=2.2 if numeric else 1.5)
 
 
 def validate_run_limits(limits: RunAreaLimits) -> None:
     if (not all(math.isfinite(value) and value > 0 for value in (
-            limits.max_area_km2, limits.minimum_dimension_m, limits.boundary_margin_m))
+            limits.max_area_km2, limits.minimum_dimension_m, limits.boundary_margin_m, limits.initial_distance_factor))
             or limits.max_segments <= 0 or limits.max_retries < 0):
         raise ValueError("Invalid run planning area limits")
 
 
 def generate_database_run(data: SQLitePathData, options: RunRequest, timeout_s: float = 15,
-                            limits: RunAreaLimits = RunAreaLimits()) -> RunResponse:
+                            limits: RunAreaLimits | None = None) -> RunResponse:
+    if limits is None:
+        limits = default_run_limits(numeric=data.numeric is not None)
     validate_run_limits(limits)
     if not math.isfinite(timeout_s) or timeout_s <= 0:
         raise ValueError("Run deadline must be positive and finite")
@@ -83,10 +94,12 @@ def _generate_run(data: SQLitePathData, options: RunRequest, started: float,
             response.elapsed_s = monotonic() - started
             return response
         points = projected_points([[snap.longitude, snap.latitude] for snap in (response.home, response.turnaround)])
-        bounds = initial_run_bounds(points, limits.minimum_dimension_m)
+        bounds = initial_run_bounds(points, limits.minimum_dimension_m, limits.initial_distance_factor)
         if data.numeric is not None:
             planner = _plan_numeric_windows
         else:
+            if limits.circular:
+                raise ValueError("Circular run windows require numeric routing")
             from runmap.routing_reference.sqlite_runs import _plan_windows
 
             planner = _plan_windows
@@ -114,17 +127,19 @@ def _snap(data: SQLitePathData, options: RunRequest, home: bool, deadline: float
     return Snap(**result["snap"]) if result["snap"] is not None else None
 
 
-def initial_run_bounds(points: list[tuple[float, float]], minimum_dimension_m: float) -> Bounds:
-    """Bound the endpoint-diameter circle with 50% margin and a metric floor."""
+def initial_run_bounds(points: list[tuple[float, float]], minimum_dimension_m: float,
+                       distance_factor: float = 1.5) -> Bounds:
+    """Center a metric window on the snapped endpoints."""
     xs, ys = zip(*points)
     x, y = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
-    half_side = max(math.hypot(max(xs) - min(xs), max(ys) - min(ys)) * 1.5,
+    half_side = max(math.hypot(max(xs) - min(xs), max(ys) - min(ys)) * distance_factor,
                     minimum_dimension_m) / 2
     return x - half_side, y - half_side, x + half_side, y + half_side
 
 
-def _area_exceeded(bounds: Bounds, maximum_km2: float) -> bool:
-    return (bounds[2] - bounds[0]) * (bounds[3] - bounds[1]) > maximum_km2 * 1e6
+def _area_exceeded(bounds: Bounds, maximum_km2: float, *, circular: bool = False) -> bool:
+    area = (bounds[2] - bounds[0]) * (bounds[3] - bounds[1])
+    return area * (math.pi / 4 if circular else 1) > maximum_km2 * 1e6
 
 
 def _area_limited(response: RunResponse, reason: str, attempt: RunSearchAttempt, started: float) -> RunResponse:
@@ -148,6 +163,19 @@ def _complete_numeric_inputs(data: SQLitePathData, result: NumericRunResult, seg
         return complete_route_inputs(result, segments, inputs, deadline)
 
 
+def _expanded_numeric_bounds(graph: LoadedNumericGraph, result: NumericRunResult, segments: RouteSegments,
+                              snaps: tuple[Snap, Snap], bounds: Bounds, margin: float, *,
+                              circular: bool) -> Bounds:
+    if circular:
+        points = graph.native.node_points([int(n) for n in result.frontier_node_ids])
+        if not points:
+            points = sorted(set(route_boundary_points(segments, result, snaps, bounds, margin, circular=True)))
+        return expand_disk(bounds, points)
+    west, south, east, north = bounds
+    dx, dy = (east-west)/2, (north-south)/2
+    return west-dx, south-dy, east+dx, north+dy
+
+
 def _plan_numeric_windows(data: SQLitePathData, options: RunRequest, response: RunResponse, settings: RunSettings,
                           preferences: PreferenceSettings, bounds: Bounds, started: float, deadline: float,
                           limits: RunAreaLimits) -> RunResponse:
@@ -158,18 +186,18 @@ def _plan_numeric_windows(data: SQLitePathData, options: RunRequest, response: R
     points = projected_points([[s.longitude, s.latitude] for s in snaps])
     for retry in range(limits.max_retries + 1):
         check_deadline(deadline)
-        attempt = RunSearchAttempt(bounds_epsg3067=bounds)
+        attempt = RunSearchAttempt(bounds_epsg3067=bounds, circular=limits.circular)
         response.search.attempts.append(attempt)
         response.search.retries = retry
-        if _area_exceeded(bounds, limits.max_area_km2):
+        if _area_exceeded(bounds, limits.max_area_km2, circular=limits.circular):
             return _area_limited(response, "maximum_area", attempt, started)
         west, south, east, north = bounds
         with data.pool.connection(deadline=deadline) as connection:
-            count = count_network_segments(connection, bounds, limit=limits.max_segments+1)
+            count = count_network_segments(connection, bounds, limit=limits.max_segments+1, circular=limits.circular)
         attempt.segments = count
         if count > limits.max_segments:
             return _area_limited(response, "maximum_segments", attempt, started)
-        graph, home, turnaround = data.numeric.prepare(bounds, snaps, deadline, requirements=requirements)
+        graph, home, turnaround = data.numeric.prepare(bounds, snaps, deadline, requirements=requirements, circular=limits.circular)
         attempt.nodes = graph.native.node_count
         result = numeric_plan_run(graph, home, turnaround, points[0], points[1], settings,
             profile=exploration_profile(options.surface, options.avoid_stairs), preferences=preferences,
@@ -187,7 +215,7 @@ def _plan_numeric_windows(data: SQLitePathData, options: RunRequest, response: R
             return render_numeric_result(response, result, segments, started, hills=preferences.hills != "off")
         check_deadline(deadline)
         margin = max(limits.boundary_margin_m, min(east-west, north-south)*.05)
-        attempt.near_boundary = route_near_boundary(segments, result, snaps, bounds, margin)
+        attempt.near_boundary = route_near_boundary(segments, result, snaps, bounds, margin, circular=limits.circular)
         reason = "unloaded_connections" if attempt.reached_frontier else ("near_boundary" if attempt.near_boundary else None)
         if reason is None and len(result.candidates) < len(result.outcomes) and graph.native.has_frontier:
             reason = "no_route"
@@ -200,7 +228,7 @@ def _plan_numeric_windows(data: SQLitePathData, options: RunRequest, response: R
         attempt.reason = reason
         if retry == limits.max_retries:
             return _area_limited(response, reason, attempt, started)
-        dx, dy = (east-west)/2, (north-south)/2
-        bounds = west-dx, south-dy, east+dx, north+dy
+        bounds = _expanded_numeric_bounds(graph, result, segments, snaps, bounds, margin,
+                                          circular=limits.circular)
         del graph, result, segments
     raise AssertionError("Run planning retry loop did not run")

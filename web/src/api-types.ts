@@ -167,6 +167,7 @@ export interface Candidate {
   equivalent_to: number | null;
 }
 export interface RunResponse {
+  search?: { area_limited_reason?: string | null };
   mode: RunMode;
   cost_model: {
     shape_settings: { avoidance_ratio: number };

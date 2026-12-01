@@ -6,7 +6,21 @@ import {
   candidateName,
   environmentDetails,
   runCoordinates,
+  runLimitMessage,
 } from "../src/run-results.ts";
+
+test("planning limits explain the resource and give mode-appropriate advice", () => {
+  assert.match(runLimitMessage("maximum_area", "round_trip"), /region is too large/);
+  assert.match(runLimitMessage("maximum_segments", "round_trip"), /Too many paths/);
+  assert.match(runLimitMessage("working_memory", "round_trip"), /memory limit/);
+  for (const reason of ["unloaded_connections", "near_boundary", "no_route"])
+    assert.match(runLimitMessage(reason, "round_trip"), /expansion limit/);
+  assert.match(runLimitMessage(undefined, "round_trip"), /planning limit/);
+  assert.match(runLimitMessage("future_reason", "round_trip"), /planning limit/);
+  assert.match(runLimitMessage("maximum_area", "round_trip"), /Reduce loop width/);
+  assert.doesNotMatch(runLimitMessage("maximum_area", "one_way"), /loop width/);
+  assert.match(runLimitMessage("maximum_area", "one_way"), /Move endpoints closer/);
+});
 
 const outbound = {
   coordinates: [

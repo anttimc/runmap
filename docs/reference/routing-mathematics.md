@@ -5,6 +5,28 @@ is better under those settings; it is not a prediction of running time. The
 [glossary](../glossary.md) explains arcs, traversals, weights, and shape fields
 before the formulas below define their calculations.
 
+Numeric run planning defaults to a disk centered at the midpoint of the snapped
+endpoints, with radius 1.1 times their separation (minimum diameter 1,000 m). For an envelope $[w,e] \times [s,n]$, center $(c_x,c_y)$ and
+radius $r$, retain the envelope when
+$\max(w-c_x,0,c_x-e)^2 + \max(s-c_y,0,c_y-n)^2 \le r^2$.
+The same conservative test selects chunks before payload reads and segments
+before frontier incidence is computed. A selected segment remains whole, so the
+disk is a loading/selection region rather than a strict clip of its geometry.
+Near-boundary detection uses route points with radial distance at least
+$r-\text{margin}$. On expansion, collect the reached frontier node positions
+(or traversed near-boundary route points when no frontier was reached). For their
+nonzero unit directions $u_i=(p_i-c)/\lVert p_i-c\rVert$, use
+$c'=c+(r/4)\operatorname{mean}(u_i)$ and $r'=1.5r$.
+With no directions, keep the center. Opposing directions cancel; a single-sided
+frontier shifts the center by at most $r/4$. Since
+$\lVert c'-c\rVert+r\le1.25r<r'$, the new disk contains the previous disk and
+leaves growth on every side, preserving both endpoints and previously selected
+segments. Far endpoints of whole crossing segments do not dominate direction
+through their distance. These rules remain heuristic;
+avoiding the frontier does not prove that no cheaper route exists outside the
+disk. Reference routing retains square loading; see the
+[loading configuration](../development.md#circular-loading-trial).
+
 The current cost-model identifier is `distance-preferences-v1`. The hill model
 is `minetti-excess-uphill-preference-v4`, with weight table
 `minetti-excess-equivalent-metres-v4`. These identify separate contracts: a
@@ -433,10 +455,21 @@ same component functions to produce full diagnostics, including unknown
 environment lengths when their preference weights are zero.
 
 Production search combines a safe scaled geometric bound with default
-[approximate Gaussian guidance](#native-approximate-gaussian-guidance) when
-eligible. Optional native ALT bounds can also strengthen the baseline.
-Improved node and signal-movement states can reopen. Window expansion
-remains heuristic and does not establish optimality outside the loaded area.
+[approximate Gaussian guidance](#native-approximate-gaussian-guidance) when eligible. The separate
+[distance-only ALT experiment](../routing-scalability.md#landmark-experiment)
+also prepares distances to/from up to 32 landmarks on a directed relaxed graph.
+For node $v$, target $t$, and landmark $L$, its bound is the maximum of zero and
+the valid finite terms $d(L,t)-d(L,v)$ and $d(v,L)-d(t,L)$, maximized across the
+selected landmark prefix and combined with the geometric bound by maximum.
+The relaxed graph ignores access restrictions and nonnegative preferences;
+its costs cannot exceed the corresponding request traversal costs.
+Float32 storage uses conservative interval subtraction, including preprocessing
+error allowances; endpoint splits extend intervals along directed connections.
+Rounding and unreachable-term omission can break consistency, so improved
+states may reopen. Signal movement labels share the node's distance lower bound.
+The bound does not establish optimality outside the selected working area:
+frontier retries remain heuristic and can change when fewer frontier nodes are visited.
+Independent weighted cost-component tables remain a proposed follow-up.
 
 Spatial integrals use midpoint sampling. The
 spacing limit is $h=\min(10\,\mathrm{m},R/4,B/4)$. Each straight piece of projected

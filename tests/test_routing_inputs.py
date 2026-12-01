@@ -197,6 +197,24 @@ class RoutingInputTests(unittest.TestCase):
         self.assertEqual(actual[0], expected[0])
         self.assertEqual(actual[2], expected[2])
 
+    def test_partial_disk_inputs_cannot_be_reselected_as_a_square(self) -> None:
+        self._export()
+        topology = [payload for (payload,) in self.numeric.execute("SELECT payload FROM numeric_chunks ORDER BY number")]
+        with closing(sqlite3.connect(self.output)) as connection:
+            chunks = [_routing_native.RoutingInputChunk(read_input_payload(connection, number, 2))
+                      for (number,) in connection.execute("SELECT number FROM chunks WHERE channel=2 ORDER BY number")]
+        bounds = (374950., 6674850., 375250., 6675150.)
+        graph = _routing_native.NumericGraph(topology, bounds=bounds).reselect(bounds, circular=True)
+        graph.set_input_chunks(chunks)
+        self.assertEqual(graph.reselect(bounds, circular=True).segment_count, graph.segment_count)
+        with self.assertRaisesRegex(ValueError, "circular input coverage"):
+            graph.reselect(bounds)
+        with self.assertRaises(ValueError):
+            graph.reselect((374950., 6674850., 375251., 6675151.), circular=True)
+        complete = _routing_native.NumericGraph(topology, bounds=bounds).reselect(bounds, circular=True)
+        complete.set_input_chunks(chunks, full_chunks=True)
+        self.assertGreater(complete.reselect(bounds).segment_count, 0)
+
     def test_legacy_inline_hills_match_separated_intervals(self) -> None:
         export_routing_inputs(self.numeric_path, self.output)
         with closing(sqlite3.connect(self.numeric_path)) as connection:

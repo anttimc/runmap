@@ -122,32 +122,34 @@ def load_numeric_graph(connection: sqlite3.Connection, bounds: Bounds, *,
                        environment_connection: sqlite3.Connection | None = None,
                        signal_connection: sqlite3.Connection | None = None,
                        chunk_store: SharedGraphStore | None = None,
-                       hill_segments: tuple[int, ...] = ()) -> LoadedNumericGraph:
+                       hill_segments: tuple[int, ...] = (), circular: bool = False) -> LoadedNumericGraph:
     if chunk_store is not None:
         with chunk_store.connection_lock:
             metadata = network_metadata(connection)
-            chunk_ids = numeric_chunk_ids(connection, bounds)
+            chunk_ids = numeric_chunk_ids(connection, bounds, circular=circular)
     else:
         metadata = network_metadata(connection)
-        chunk_ids = numeric_chunk_ids(connection, bounds)
+        chunk_ids = numeric_chunk_ids(connection, bounds, circular=circular)
     started = perf_counter()
     if chunk_store is not None and chunk_store.connection is not connection:
         raise ValueError("Shared graph store belongs to a different artifact connection")
     payloads: list[bytes] = []
     chunks: list[_routing_native.NumericChunk] = []
     if chunk_store is None:
-        for stored in iter_numeric_payloads(connection, bounds, verify_checksums=verify_checksums):
+        for stored in iter_numeric_payloads(connection, bounds, verify_checksums=verify_checksums, circular=circular):
             check_deadline(deadline)
             payloads.append(stored.payload)
     else:
-        chunks = chunk_store.load(bounds, deadline, verify_checksums=verify_checksums)
+        chunks = chunk_store.load(bounds, deadline, verify_checksums=verify_checksums, circular=circular)
     payload_ms = (perf_counter()-started)*1000
     started = perf_counter()
     if chunk_store is None:
         native = _routing_native.NumericGraph(payloads, bounds=bounds, distance_scale=metadata.distance_scale,
                                               timeout_seconds=_remaining(deadline))
     else:
-        native = chunk_store.graph(bounds, chunks, metadata.distance_scale, deadline)
+        native = chunk_store.graph(bounds, chunks, metadata.distance_scale, deadline, circular=circular)
+    if circular and chunk_store is None:
+        native = native.reselect(bounds, circular=True, timeout_seconds=_remaining(deadline))
     environment_bytes = 0
     if environment_connection is not None:
         environment_bytes = _attach_environment(native, environment_connection, deadline)

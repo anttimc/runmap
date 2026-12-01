@@ -1,5 +1,18 @@
 /** Present route geometry, names, and details for one-way and round-trip results. */
-import type { Candidate, Location } from "./api-types";
+import type { Candidate, Location, RunMode } from "./api-types";
+
+export function runLimitMessage(reason: string | null | undefined, mode: RunMode): string {
+  const causes: Record<string, string> = {
+    maximum_area: "Search region is too large.",
+    maximum_segments: "Too many paths in the search region.",
+    working_memory: "Route search reached its memory limit.",
+    unloaded_connections: "Search reached its expansion limit.",
+    near_boundary: "Search reached its expansion limit.",
+    no_route: "Search reached its expansion limit.",
+  };
+  const cause = causes[reason ?? ""] ?? "Search reached a planning limit.";
+  return `${cause} ${mode === "round_trip" ? "Reduce loop width or move endpoints closer." : "Move endpoints closer."}`;
+}
 
 export function runCoordinates(candidate: Candidate): Location[] {
   return candidate.legs.flatMap((leg, index) =>

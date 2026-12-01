@@ -126,11 +126,12 @@ for contracts. Follow the [scalability proposal](routing-scalability.md):
   admission, and cancellation behavior under intended deployment/browser load. See
   the [coordination measurements](archive/history/2026-11-26-routing-coordination.md)
   and [proposed boundaries](routing-scalability.md#proposed-architectural-boundaries).
-- Prototype directed distance-only landmark lower bounds with float32 tables;
-  validate conservative rounding, overlays, access restrictions, signal states,
-  and dataset identities. Compare full latency and memory against the current
-  geometric heuristic, then experiment with independently weighted hill and
-  environment component bounds. Consider uint16 distance encoding later. See
+- Validate landmark placement on held-out regional routes and Python-reference
+  parity, then deployment latency/memory before production integration. The opt-in
+  float32 prototype and local 0/8/16/32 comparisons are recorded in the
+  [landmark experiment report](archive/history/2026-11-27-landmark-routing.md).
+  Evaluate local table reuse and active landmark subsets, then independently
+  weighted hill/environment component bounds; consider uint16 encoding later. See
   the [landmark experiment](routing-scalability.md#landmark-experiment).
 - Evaluate bound-driven expansion or incremental loading after measuring chunk
   reuse and search improvements. Keep current heuristic expansion limits explicit.
@@ -147,6 +148,14 @@ Other remaining work:
 - Tune window size, expansion rules, and deployment limits using the deferred
   performance checks. Expansion is heuristic and can miss a better route outside
   the loaded area; lower-bound-based expansion is a later option.
+  The [circular loading trial](archive/history/2026-12-01-circular-loading.md)
+  and larger-area comparisons are complete; radius `1.1d` with 1 GiB retention is
+  the numeric default. Validate on held-out
+  routes and stronger penalties. Smaller 1.5× expansion and bounded shifts toward
+  reached frontiers are implemented; validate their behavior near multiple
+  frontier clusters and source-coverage edges. Evaluate reuse of the last
+  successful area so settings edits avoid repeated retries. Confirm browser
+  latency and concurrent-worker memory under the new defaults.
 - Reduce cold zoomed-out tile preparation; evaluate compact display chunks using
   complete browser tile-set timings. Preserve inspection, coverage, policy flags,
   and distance boundaries; see [existing measurements](archive/history/52-distance-tiles.md).

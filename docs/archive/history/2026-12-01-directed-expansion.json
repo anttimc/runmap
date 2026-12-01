@@ -1,0 +1,3679 @@
+{
+  "validation": {
+    "runtime": {
+      "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+      "python": "3.14.6",
+      "machine": "arm64",
+      "sqlite": "3.53.4",
+      "revision": "878605372e4f9670790dd47a994ecf9eeb87279e",
+      "working_tree": " M docs/100ms-routing-architecture.md\n M docs/architecture.md\n M docs/archive/README.md\n M docs/development.md\n M docs/guide.md\n M docs/numeric-routing-format.md\n M docs/reference/api.md\n M docs/reference/routing-mathematics.md\n M docs/roadmap.md\n M docs/routing-scalability.md\n M rust/src/chunk_graph.rs\n M rust/src/native_graph.rs\n M src/runmap/_routing_native.pyi\n M src/runmap/api/app.py\n M src/runmap/api/numeric_data.py\n M src/runmap/api/numeric_runs.py\n M src/runmap/api/runs.py\n M src/runmap/api/sqlite_data.py\n M src/runmap/api/sqlite_runs.py\n M src/runmap/paths/database.py\n M src/runmap/paths/numeric_database.py\n M src/runmap/routing/input_store.py\n M src/runmap/routing/numeric_search.py\n M src/runmap/routing/numeric_store.py\n M tests/test_routing_inputs.py\n M tests/test_sqlite_api.py\n M web/src/api-types.ts\n M web/src/run-results.ts\n M web/src/runs.ts\n M web/tests/run-results.test.mjs\n?? docs/archive/history/2026-11-27-landmark-routing.json\n?? docs/archive/history/2026-11-27-landmark-routing.md\n?? docs/archive/history/2026-11-30-routing-retention.json\n?? docs/archive/history/2026-11-30-routing-retention.md\n?? docs/archive/history/2026-12-01-circular-loading.json\n?? docs/archive/history/2026-12-01-circular-loading.md\n?? src/runmap/experiments/benchmark_circular_loading.py\n?? src/runmap/experiments/benchmark_landmarks.py\n?? src/runmap/routing/landmark_preparation.py\n?? src/runmap/routing/landmarks.py\n?? src/runmap/routing/search_region.py\n?? tests/test_circular_loading.py\n?? tests/test_landmarks.py\n",
+      "native_sha256": "86c8a0c41f9947a857563d9cccbc904f102cfcad98f6539886f80343e7144f77"
+    },
+    "samples": [
+      {
+        "name": "leppavaara_wide",
+        "status": "complete",
+        "elapsed_s": 7.018656582920812,
+        "costs": [
+          [
+            44989.72587352828,
+            50224.63246376413
+          ],
+          [
+            50456.87403249433,
+            45488.8701355655
+          ]
+        ],
+        "control_costs": [
+          [
+            44989.72587352828,
+            50224.63246376413
+          ],
+          [
+            50456.87403249433,
+            45488.8701355655
+          ]
+        ],
+        "matches_control": true,
+        "search": {
+          "attempts": [
+            {
+              "bounds_epsg3067": [
+                369483.83400775894,
+                6664283.268331719,
+                399299.9237135038,
+                6694099.358037463
+              ],
+              "circular": true,
+              "nodes": 375767,
+              "segments": 519804,
+              "reason": "unloaded_connections",
+              "reached_frontier": true,
+              "near_boundary": false,
+              "source_coverage_limited": false
+            },
+            {
+              "bounds_epsg3067": [
+                362051.04694576934,
+                6657119.654619708,
+                406775.1815043867,
+                6701843.789178326
+              ],
+              "circular": true,
+              "nodes": 464858,
+              "segments": 635143,
+              "reason": "settled",
+              "reached_frontier": false,
+              "near_boundary": false,
+              "source_coverage_limited": false
+            }
+          ],
+          "retries": 1,
+          "area_limited_reason": null,
+          "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+        }
+      },
+      {
+        "name": "leppavaara_shorter_wide",
+        "status": "complete",
+        "elapsed_s": 5.090548165957443,
+        "costs": [
+          [
+            40322.14091745219,
+            47065.55256446168
+          ],
+          [
+            47767.645962878756,
+            40434.02799434583
+          ]
+        ],
+        "control_costs": [
+          [
+            40322.14091745219,
+            47065.55256446168
+          ],
+          [
+            47767.645962878756,
+            40434.02799434583
+          ]
+        ],
+        "matches_control": true,
+        "search": {
+          "attempts": [
+            {
+              "bounds_epsg3067": [
+                370244.60152582376,
+                6665757.9620315125,
+                397158.78440763446,
+                6692672.144913322
+              ],
+              "circular": true,
+              "nodes": 345374,
+              "segments": 478933,
+              "reason": "unloaded_connections",
+              "reached_frontier": true,
+              "near_boundary": false,
+              "source_coverage_limited": false
+            },
+            {
+              "bounds_epsg3067": [
+                364086.5546794066,
+                6659113.553152355,
+                404457.8290021226,
+                6699484.827475072
+              ],
+              "circular": true,
+              "nodes": 446377,
+              "segments": 611613,
+              "reason": "settled",
+              "reached_frontier": false,
+              "near_boundary": false,
+              "source_coverage_limited": false
+            }
+          ],
+          "retries": 1,
+          "area_limited_reason": null,
+          "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+        }
+      },
+      {
+        "name": "leppavaara_mixed_0.18",
+        "status": "complete",
+        "elapsed_s": 1.3509149580495432,
+        "costs": [
+          [
+            35470.21334216128,
+            35037.687971559615
+          ],
+          [
+            35032.964500047565,
+            35641.33002705756
+          ]
+        ],
+        "control_costs": [
+          [
+            35470.21334216128,
+            35037.687971559615
+          ],
+          [
+            35032.964500047565,
+            35641.33002705756
+          ]
+        ],
+        "matches_control": true,
+        "search": {
+          "attempts": [
+            {
+              "bounds_epsg3067": [
+                369483.83400775894,
+                6664283.268331719,
+                399299.9237135038,
+                6694099.358037463
+              ],
+              "circular": true,
+              "nodes": 375767,
+              "segments": 519804,
+              "reason": "settled",
+              "reached_frontier": false,
+              "near_boundary": false,
+              "source_coverage_limited": false
+            }
+          ],
+          "retries": 0,
+          "area_limited_reason": null,
+          "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+        }
+      },
+      {
+        "name": "leppavaara_mixed_0.24",
+        "status": "complete",
+        "elapsed_s": 1.3433002498932183,
+        "costs": [
+          [
+            37210.476662044435,
+            37015.56408561061
+          ],
+          [
+            36971.43685475205,
+            37465.51058788646
+          ]
+        ],
+        "control_costs": [
+          [
+            37210.476662044435,
+            37015.56408561061
+          ],
+          [
+            36971.43685475205,
+            37465.51058788646
+          ]
+        ],
+        "matches_control": true,
+        "search": {
+          "attempts": [
+            {
+              "bounds_epsg3067": [
+                369483.83400775894,
+                6664283.268331719,
+                399299.9237135038,
+                6694099.358037463
+              ],
+              "circular": true,
+              "nodes": 375767,
+              "segments": 519804,
+              "reason": "settled",
+              "reached_frontier": false,
+              "near_boundary": false,
+              "source_coverage_limited": false
+            }
+          ],
+          "retries": 0,
+          "area_limited_reason": null,
+          "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+        }
+      },
+      {
+        "name": "leppavaara_mixed_0.30",
+        "status": "complete",
+        "elapsed_s": 1.4661168339662254,
+        "costs": [
+          [
+            40307.870467488036,
+            41080.895217941725
+          ],
+          [
+            41722.88580100984,
+            40527.15247890084
+          ]
+        ],
+        "control_costs": [
+          [
+            40307.870467488036,
+            41080.895217941725
+          ],
+          [
+            41722.88580100984,
+            40527.15247890084
+          ]
+        ],
+        "matches_control": true,
+        "search": {
+          "attempts": [
+            {
+              "bounds_epsg3067": [
+                369483.83400775894,
+                6664283.268331719,
+                399299.9237135038,
+                6694099.358037463
+              ],
+              "circular": true,
+              "nodes": 375767,
+              "segments": 519804,
+              "reason": "settled",
+              "reached_frontier": false,
+              "near_boundary": false,
+              "source_coverage_limited": false
+            }
+          ],
+          "retries": 0,
+          "area_limited_reason": null,
+          "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+        }
+      },
+      {
+        "name": "helsinki_mixed_0.18",
+        "status": "complete",
+        "elapsed_s": 1.6994371660985053,
+        "costs": [
+          [
+            24182.807971278904,
+            28592.161131593002
+          ],
+          [
+            28639.99336153941,
+            25258.715021370226
+          ]
+        ],
+        "control_costs": [
+          [
+            24182.807971278904,
+            28592.161131593002
+          ],
+          [
+            28639.99336153941,
+            25258.715021370226
+          ]
+        ],
+        "matches_control": true,
+        "search": {
+          "attempts": [
+            {
+              "bounds_epsg3067": [
+                376629.9949778459,
+                6666048.782611266,
+                398286.93462602294,
+                6687705.722259443
+              ],
+              "circular": true,
+              "nodes": 272230,
+              "segments": 381402,
+              "reason": "settled",
+              "reached_frontier": false,
+              "near_boundary": false,
+              "source_coverage_limited": false
+            }
+          ],
+          "retries": 0,
+          "area_limited_reason": null,
+          "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+        }
+      },
+      {
+        "name": "helsinki_mixed_0.24",
+        "status": "complete",
+        "elapsed_s": 0.9366412919480354,
+        "costs": [
+          [
+            25589.946186505553,
+            29816.453041899116
+          ],
+          [
+            29918.634785211794,
+            26313.903463792307
+          ]
+        ],
+        "control_costs": [
+          [
+            25589.946186505553,
+            29816.453041899116
+          ],
+          [
+            29918.634785211794,
+            26313.903463792307
+          ]
+        ],
+        "matches_control": true,
+        "search": {
+          "attempts": [
+            {
+              "bounds_epsg3067": [
+                376629.9949778459,
+                6666048.782611266,
+                398286.93462602294,
+                6687705.722259443
+              ],
+              "circular": true,
+              "nodes": 272230,
+              "segments": 381402,
+              "reason": "settled",
+              "reached_frontier": false,
+              "near_boundary": false,
+              "source_coverage_limited": false
+            }
+          ],
+          "retries": 0,
+          "area_limited_reason": null,
+          "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+        }
+      },
+      {
+        "name": "helsinki_mixed_0.30",
+        "status": "complete",
+        "elapsed_s": 2.9351425420027226,
+        "costs": [
+          [
+            28150.112849809986,
+            32552.774449868604
+          ],
+          [
+            32628.48245711433,
+            28356.624569050393
+          ]
+        ],
+        "control_costs": [
+          [
+            28150.112849809986,
+            32552.774449868604
+          ],
+          [
+            32628.48245711433,
+            28356.624569050393
+          ]
+        ],
+        "matches_control": true,
+        "search": {
+          "attempts": [
+            {
+              "bounds_epsg3067": [
+                376629.9949778459,
+                6666048.782611266,
+                398286.93462602294,
+                6687705.722259443
+              ],
+              "circular": true,
+              "nodes": 272230,
+              "segments": 381402,
+              "reason": "unloaded_connections",
+              "reached_frontier": true,
+              "near_boundary": false,
+              "source_coverage_limited": false
+            },
+            {
+              "bounds_epsg3067": [
+                372892.21734900377,
+                6662705.815210857,
+                405377.6268212693,
+                6695191.224683124
+              ],
+              "circular": true,
+              "nodes": 360057,
+              "segments": 498572,
+              "reason": "settled",
+              "reached_frontier": false,
+              "near_boundary": false,
+              "source_coverage_limited": false
+            }
+          ],
+          "retries": 1,
+          "area_limited_reason": null,
+          "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+        }
+      },
+      {
+        "name": "espoo_mixed_0.18",
+        "status": "complete",
+        "elapsed_s": 0.7830195829737931,
+        "costs": [
+          [
+            23301.751607851435,
+            21601.493541872005
+          ],
+          [
+            21858.342998820957,
+            22241.252559833232
+          ]
+        ],
+        "control_costs": [
+          [
+            23301.751607851435,
+            21601.493541872005
+          ],
+          [
+            21858.342998820957,
+            22241.252559833232
+          ]
+        ],
+        "matches_control": true,
+        "search": {
+          "attempts": [
+            {
+              "bounds_epsg3067": [
+                365026.5165623742,
+                6665963.124988654,
+                383257.0465629337,
+                6684193.654989214
+              ],
+              "circular": true,
+              "nodes": 146931,
+              "segments": 194722,
+              "reason": "settled",
+              "reached_frontier": false,
+              "near_boundary": false,
+              "source_coverage_limited": false
+            }
+          ],
+          "retries": 0,
+          "area_limited_reason": null,
+          "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+        }
+      },
+      {
+        "name": "espoo_mixed_0.24",
+        "status": "complete",
+        "elapsed_s": 0.47185324993915856,
+        "costs": [
+          [
+            24953.30110926087,
+            23620.979119402196
+          ],
+          [
+            23553.09341823992,
+            23779.413668534482
+          ]
+        ],
+        "control_costs": [
+          [
+            24953.30110926087,
+            23620.979119402196
+          ],
+          [
+            23553.09341823992,
+            23779.413668534482
+          ]
+        ],
+        "matches_control": true,
+        "search": {
+          "attempts": [
+            {
+              "bounds_epsg3067": [
+                365026.5165623742,
+                6665963.124988654,
+                383257.0465629337,
+                6684193.654989214
+              ],
+              "circular": true,
+              "nodes": 146931,
+              "segments": 194722,
+              "reason": "settled",
+              "reached_frontier": false,
+              "near_boundary": false,
+              "source_coverage_limited": false
+            }
+          ],
+          "retries": 0,
+          "area_limited_reason": null,
+          "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+        }
+      },
+      {
+        "name": "espoo_mixed_0.30",
+        "status": "complete",
+        "elapsed_s": 1.5483891250332817,
+        "costs": [
+          [
+            26342.14661074486,
+            25868.903442480176
+          ],
+          [
+            25747.289081646246,
+            25311.738055936312
+          ]
+        ],
+        "control_costs": [
+          [
+            26342.14661074486,
+            25868.903442480176
+          ],
+          [
+            25747.289081646246,
+            25311.738055936312
+          ]
+        ],
+        "matches_control": true,
+        "search": {
+          "attempts": [
+            {
+              "bounds_epsg3067": [
+                365026.5165623742,
+                6665963.124988654,
+                383257.0465629337,
+                6684193.654989214
+              ],
+              "circular": true,
+              "nodes": 146931,
+              "segments": 194722,
+              "reason": "unloaded_connections",
+              "reached_frontier": true,
+              "near_boundary": false,
+              "source_coverage_limited": false
+            },
+            {
+              "bounds_epsg3067": [
+                358681.5487394742,
+                6662698.7812711755,
+                386027.3437403135,
+                6690044.576272015
+              ],
+              "circular": true,
+              "nodes": 232378,
+              "segments": 310594,
+              "reason": "settled",
+              "reached_frontier": false,
+              "near_boundary": false,
+              "source_coverage_limited": false
+            }
+          ],
+          "retries": 1,
+          "area_limited_reason": null,
+          "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+        }
+      }
+    ]
+  },
+  "profiles": [
+    {
+      "measured_at": "2026-12-01T12:59:57.709630+00:00",
+      "runtime": {
+        "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+        "python": "3.14.6",
+        "machine": "arm64",
+        "sqlite": "3.53.4",
+        "revision": "878605372e4f9670790dd47a994ecf9eeb87279e",
+        "working_tree": " M docs/100ms-routing-architecture.md\n M docs/architecture.md\n M docs/archive/README.md\n M docs/development.md\n M docs/guide.md\n M docs/numeric-routing-format.md\n M docs/reference/api.md\n M docs/reference/routing-mathematics.md\n M docs/roadmap.md\n M docs/routing-scalability.md\n M rust/src/chunk_graph.rs\n M rust/src/native_graph.rs\n M src/runmap/_routing_native.pyi\n M src/runmap/api/app.py\n M src/runmap/api/numeric_data.py\n M src/runmap/api/numeric_runs.py\n M src/runmap/api/runs.py\n M src/runmap/api/sqlite_data.py\n M src/runmap/api/sqlite_runs.py\n M src/runmap/paths/database.py\n M src/runmap/paths/numeric_database.py\n M src/runmap/routing/input_store.py\n M src/runmap/routing/numeric_search.py\n M src/runmap/routing/numeric_store.py\n M tests/test_routing_inputs.py\n M tests/test_sqlite_api.py\n M web/src/api-types.ts\n M web/src/run-results.ts\n M web/src/runs.ts\n M web/tests/run-results.test.mjs\n?? docs/archive/history/2026-11-27-landmark-routing.json\n?? docs/archive/history/2026-11-27-landmark-routing.md\n?? docs/archive/history/2026-11-30-routing-retention.json\n?? docs/archive/history/2026-11-30-routing-retention.md\n?? docs/archive/history/2026-12-01-circular-loading.json\n?? docs/archive/history/2026-12-01-circular-loading.md\n?? src/runmap/experiments/benchmark_circular_loading.py\n?? src/runmap/experiments/benchmark_landmarks.py\n?? src/runmap/routing/landmark_preparation.py\n?? src/runmap/routing/landmarks.py\n?? src/runmap/routing/search_region.py\n?? tests/test_circular_loading.py\n?? tests/test_landmarks.py\n",
+        "native_sha256": "86c8a0c41f9947a857563d9cccbc904f102cfcad98f6539886f80343e7144f77"
+      },
+      "database": "data/paths/prepared/helsinki-capital-area/network.sqlite",
+      "feature_identity": "d95791efa24a5dda2f00eecdcb5c3afd80a68746afb49b2d80cc56238c41a0cc",
+      "heuristic_policy": "gaussian_approximate",
+      "variant": "disk1.1",
+      "limits": {
+        "max_area_km2": 2500,
+        "max_segments": 650000,
+        "max_retries": 5,
+        "minimum_dimension_m": 1000,
+        "boundary_margin_m": 100,
+        "circular": true,
+        "initial_distance_factor": 2.2
+      },
+      "cache_budget_bytes": 1073741824,
+      "startup_ms": 299.1497500333935,
+      "startup_phases_ms": {
+        "input_identity": 291.1689580651
+      },
+      "scenarios": [
+        {
+          "name": "leppavaara_wide",
+          "home": [
+            24.795,
+            60.216
+          ],
+          "turnaround": [
+            25.03,
+            60.25
+          ],
+          "preferences": {
+            "hills": "low",
+            "signals": "low",
+            "busy_roads": "off",
+            "greenery": "off",
+            "environment_greenery": "low",
+            "environment_water": "low",
+            "environment_traffic": "low",
+            "environment_wetland": "off"
+          },
+          "settings": {
+            "avoidance_ratio": 0.4,
+            "centre_enabled": true,
+            "radius_ratio": 0.15,
+            "transition_ratio": 0.05,
+            "side_strength": 2.0,
+            "reuse_strength": 4.0
+          }
+        }
+      ],
+      "samples": [
+        {
+          "name": "leppavaara_wide",
+          "repeat": 0,
+          "elapsed_ms": 10422.796750091948,
+          "status": "complete",
+          "costs": [
+            [
+              44989.72587352828,
+              50224.63246376413
+            ],
+            [
+              50456.87403249433,
+              45488.8701355655
+            ]
+          ],
+          "route_sha256": "9374466dfc4427d435aadc9b3a2933a98b36894ac0cd569a771aa79aacb14333",
+          "phases_ms": {
+            "snap": 57.92074999772012,
+            "segment_count": 1246.3776668300852,
+            "working_estimate": 4498.803041991778,
+            "chunk_payload_read": 173.72172605246305,
+            "chunk_prepare": 149.44710838608444,
+            "chunk_access": 215.15424991957843,
+            "input_payload_read": 1869.710924802348,
+            "input_chunk_prepare": 266.6671833721921,
+            "input_chunk_access": 1190.8301670337096,
+            "input_hill_detail_read": 2.5584158720448613,
+            "numeric_prepare": 6446.292416076176,
+            "numeric_search": 2524.727415991947,
+            "route_metadata": 97.61500009335577,
+            "render": 15.286999987438321
+          },
+          "phase_calls": {
+            "snap": 2,
+            "segment_count": 2,
+            "working_estimate": 2,
+            "chunk_payload_read": 3233,
+            "chunk_prepare": 3233,
+            "chunk_access": 2,
+            "input_payload_read": 9699,
+            "input_chunk_prepare": 9699,
+            "input_chunk_access": 2,
+            "input_hill_detail_read": 2,
+            "numeric_prepare": 2,
+            "numeric_search": 2,
+            "route_metadata": 2,
+            "render": 1
+          },
+          "loaded_attempts": [
+            {
+              "chunks": 2457,
+              "topology_payload_bytes": 146730960,
+              "native_input_bytes": 418092104,
+              "selected_segments": 478630,
+              "preparation_ms": 4200.12220798526,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_payload_read": 2457,
+                "chunk_prepare": 2457,
+                "chunk_access": 1,
+                "input_payload_read": 7371,
+                "input_chunk_prepare": 7371,
+                "input_chunk_access": 1,
+                "input_hill_detail_read": 2
+              }
+            },
+            {
+              "chunks": 3233,
+              "topology_payload_bytes": 177921552,
+              "native_input_bytes": 513061872,
+              "selected_segments": 589664,
+              "preparation_ms": 2246.1580829694867,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_payload_read": 776,
+                "chunk_prepare": 776,
+                "chunk_access": 1,
+                "input_payload_read": 2328,
+                "input_chunk_prepare": 2328,
+                "input_chunk_access": 1
+              }
+            }
+          ],
+          "expansion_ms": [
+            0.1611249754205346
+          ],
+          "search": {
+            "attempts": [
+              {
+                "bounds_epsg3067": [
+                  369483.83400775894,
+                  6664283.268331719,
+                  399299.9237135038,
+                  6694099.358037463
+                ],
+                "circular": true,
+                "nodes": 375767,
+                "segments": 519804,
+                "reason": "unloaded_connections",
+                "reached_frontier": true,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              },
+              {
+                "bounds_epsg3067": [
+                  362051.04694576934,
+                  6657119.654619708,
+                  406775.1815043867,
+                  6701843.789178326
+                ],
+                "circular": true,
+                "nodes": 464858,
+                "segments": 635143,
+                "reason": "settled",
+                "reached_frontier": false,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              }
+            ],
+            "retries": 1,
+            "area_limited_reason": null,
+            "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+          },
+          "cache_before": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 0,
+            "merged_index_bytes": 0,
+            "estimate_bytes": 0,
+            "working_bytes": 0,
+            "peak_working_bytes": 0,
+            "working_budget_bytes": 8589934592,
+            "chunks": 0,
+            "chunk_bytes": 0,
+            "input_chunks": 0,
+            "input_bytes": 0,
+            "total_bytes": 0
+          },
+          "cache_after": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 162072856,
+            "estimate_bytes": 228624,
+            "working_bytes": 0,
+            "peak_working_bytes": 5864413976,
+            "working_budget_bytes": 8589934592,
+            "chunks": 3233,
+            "chunk_bytes": 365429312,
+            "input_chunks": 9699,
+            "input_bytes": 453033104,
+            "total_bytes": 818691040
+          },
+          "response_bytes": 331696
+        },
+        {
+          "name": "leppavaara_wide",
+          "repeat": 1,
+          "elapsed_ms": 3100.2955839503556,
+          "status": "complete",
+          "costs": [
+            [
+              44989.72587352828,
+              50224.63246376413
+            ],
+            [
+              50456.87403249433,
+              45488.8701355655
+            ]
+          ],
+          "route_sha256": "9374466dfc4427d435aadc9b3a2933a98b36894ac0cd569a771aa79aacb14333",
+          "phases_ms": {
+            "snap": 33.41091691982001,
+            "segment_count": 207.38925004843622,
+            "working_estimate": 0.07454201113432646,
+            "chunk_access": 8.156040916219354,
+            "input_chunk_access": 21.587790921330452,
+            "numeric_prepare": 325.4955830052495,
+            "numeric_search": 2450.163625064306,
+            "route_metadata": 41.10520810354501,
+            "render": 10.930625023320317
+          },
+          "phase_calls": {
+            "snap": 2,
+            "segment_count": 2,
+            "working_estimate": 2,
+            "chunk_access": 2,
+            "input_chunk_access": 2,
+            "numeric_prepare": 2,
+            "numeric_search": 2,
+            "route_metadata": 2,
+            "render": 1
+          },
+          "loaded_attempts": [
+            {
+              "chunks": 2457,
+              "topology_payload_bytes": 146730960,
+              "native_input_bytes": 418092104,
+              "selected_segments": 478630,
+              "preparation_ms": 149.76304199080914,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            },
+            {
+              "chunks": 3233,
+              "topology_payload_bytes": 177921552,
+              "native_input_bytes": 513061872,
+              "selected_segments": 589664,
+              "preparation_ms": 175.7235419936478,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            }
+          ],
+          "expansion_ms": [
+            0.1432499848306179
+          ],
+          "search": {
+            "attempts": [
+              {
+                "bounds_epsg3067": [
+                  369483.83400775894,
+                  6664283.268331719,
+                  399299.9237135038,
+                  6694099.358037463
+                ],
+                "circular": true,
+                "nodes": 375767,
+                "segments": 519804,
+                "reason": "unloaded_connections",
+                "reached_frontier": true,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              },
+              {
+                "bounds_epsg3067": [
+                  362051.04694576934,
+                  6657119.654619708,
+                  406775.1815043867,
+                  6701843.789178326
+                ],
+                "circular": true,
+                "nodes": 464858,
+                "segments": 635143,
+                "reason": "settled",
+                "reached_frontier": false,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              }
+            ],
+            "retries": 1,
+            "area_limited_reason": null,
+            "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+          },
+          "cache_before": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 162072856,
+            "estimate_bytes": 228624,
+            "working_bytes": 0,
+            "peak_working_bytes": 5864413976,
+            "working_budget_bytes": 8589934592,
+            "chunks": 3233,
+            "chunk_bytes": 365429312,
+            "input_chunks": 9699,
+            "input_bytes": 453033104,
+            "total_bytes": 818691040
+          },
+          "cache_after": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 162072856,
+            "estimate_bytes": 228624,
+            "working_bytes": 0,
+            "peak_working_bytes": 5864413976,
+            "working_budget_bytes": 8589934592,
+            "chunks": 3233,
+            "chunk_bytes": 365429312,
+            "input_chunks": 9699,
+            "input_bytes": 453033104,
+            "total_bytes": 818691040
+          },
+          "response_bytes": 331694
+        },
+        {
+          "name": "leppavaara_wide",
+          "repeat": 2,
+          "elapsed_ms": 3065.705707995221,
+          "status": "complete",
+          "costs": [
+            [
+              44989.72587352828,
+              50224.63246376413
+            ],
+            [
+              50456.87403249433,
+              45488.8701355655
+            ]
+          ],
+          "route_sha256": "9374466dfc4427d435aadc9b3a2933a98b36894ac0cd569a771aa79aacb14333",
+          "phases_ms": {
+            "snap": 3.915709094144404,
+            "segment_count": 210.89766710065305,
+            "working_estimate": 0.07404189091175795,
+            "chunk_access": 8.119999896734953,
+            "input_chunk_access": 21.504123928025365,
+            "numeric_prepare": 329.28183302283287,
+            "numeric_search": 2446.7780829872936,
+            "route_metadata": 31.85625118203461,
+            "render": 11.273749987594783
+          },
+          "phase_calls": {
+            "snap": 2,
+            "segment_count": 2,
+            "working_estimate": 2,
+            "chunk_access": 2,
+            "input_chunk_access": 2,
+            "numeric_prepare": 2,
+            "numeric_search": 2,
+            "route_metadata": 2,
+            "render": 1
+          },
+          "loaded_attempts": [
+            {
+              "chunks": 2457,
+              "topology_payload_bytes": 146730960,
+              "native_input_bytes": 418092104,
+              "selected_segments": 478630,
+              "preparation_ms": 152.06654195208102,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            },
+            {
+              "chunks": 3233,
+              "topology_payload_bytes": 177921552,
+              "native_input_bytes": 513061872,
+              "selected_segments": 589664,
+              "preparation_ms": 177.20516596455127,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            }
+          ],
+          "expansion_ms": [
+            0.12616696767508984
+          ],
+          "search": {
+            "attempts": [
+              {
+                "bounds_epsg3067": [
+                  369483.83400775894,
+                  6664283.268331719,
+                  399299.9237135038,
+                  6694099.358037463
+                ],
+                "circular": true,
+                "nodes": 375767,
+                "segments": 519804,
+                "reason": "unloaded_connections",
+                "reached_frontier": true,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              },
+              {
+                "bounds_epsg3067": [
+                  362051.04694576934,
+                  6657119.654619708,
+                  406775.1815043867,
+                  6701843.789178326
+                ],
+                "circular": true,
+                "nodes": 464858,
+                "segments": 635143,
+                "reason": "settled",
+                "reached_frontier": false,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              }
+            ],
+            "retries": 1,
+            "area_limited_reason": null,
+            "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+          },
+          "cache_before": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 162072856,
+            "estimate_bytes": 228624,
+            "working_bytes": 0,
+            "peak_working_bytes": 5864413976,
+            "working_budget_bytes": 8589934592,
+            "chunks": 3233,
+            "chunk_bytes": 365429312,
+            "input_chunks": 9699,
+            "input_bytes": 453033104,
+            "total_bytes": 818691040
+          },
+          "cache_after": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 162072856,
+            "estimate_bytes": 228624,
+            "working_bytes": 0,
+            "peak_working_bytes": 5864413976,
+            "working_budget_bytes": 8589934592,
+            "chunks": 3233,
+            "chunk_bytes": 365429312,
+            "input_chunks": 9699,
+            "input_bytes": 453033104,
+            "total_bytes": 818691040
+          },
+          "response_bytes": 331695
+        },
+        {
+          "name": "leppavaara_wide",
+          "repeat": 3,
+          "elapsed_ms": 3385.5476669268683,
+          "status": "complete",
+          "costs": [
+            [
+              44989.72587352828,
+              50224.63246376413
+            ],
+            [
+              50456.87403249433,
+              45488.8701355655
+            ]
+          ],
+          "route_sha256": "9374466dfc4427d435aadc9b3a2933a98b36894ac0cd569a771aa79aacb14333",
+          "phases_ms": {
+            "snap": 3.8169579347595572,
+            "segment_count": 526.0290410369635,
+            "working_estimate": 0.07845787331461906,
+            "chunk_access": 8.067082962952554,
+            "input_chunk_access": 21.60166692920029,
+            "numeric_prepare": 325.2796669257805,
+            "numeric_search": 2459.4001669902354,
+            "route_metadata": 28.658958966843784,
+            "render": 11.002291925251484
+          },
+          "phase_calls": {
+            "snap": 2,
+            "segment_count": 2,
+            "working_estimate": 2,
+            "chunk_access": 2,
+            "input_chunk_access": 2,
+            "numeric_prepare": 2,
+            "numeric_search": 2,
+            "route_metadata": 2,
+            "render": 1
+          },
+          "loaded_attempts": [
+            {
+              "chunks": 2457,
+              "topology_payload_bytes": 146730960,
+              "native_input_bytes": 418092104,
+              "selected_segments": 478630,
+              "preparation_ms": 148.92383408732712,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            },
+            {
+              "chunks": 3233,
+              "topology_payload_bytes": 177921552,
+              "native_input_bytes": 513061872,
+              "selected_segments": 589664,
+              "preparation_ms": 176.3469169382006,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            }
+          ],
+          "expansion_ms": [
+            0.12475007679313421
+          ],
+          "search": {
+            "attempts": [
+              {
+                "bounds_epsg3067": [
+                  369483.83400775894,
+                  6664283.268331719,
+                  399299.9237135038,
+                  6694099.358037463
+                ],
+                "circular": true,
+                "nodes": 375767,
+                "segments": 519804,
+                "reason": "unloaded_connections",
+                "reached_frontier": true,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              },
+              {
+                "bounds_epsg3067": [
+                  362051.04694576934,
+                  6657119.654619708,
+                  406775.1815043867,
+                  6701843.789178326
+                ],
+                "circular": true,
+                "nodes": 464858,
+                "segments": 635143,
+                "reason": "settled",
+                "reached_frontier": false,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              }
+            ],
+            "retries": 1,
+            "area_limited_reason": null,
+            "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+          },
+          "cache_before": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 162072856,
+            "estimate_bytes": 228624,
+            "working_bytes": 0,
+            "peak_working_bytes": 5864413976,
+            "working_budget_bytes": 8589934592,
+            "chunks": 3233,
+            "chunk_bytes": 365429312,
+            "input_chunks": 9699,
+            "input_bytes": 453033104,
+            "total_bytes": 818691040
+          },
+          "cache_after": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 162072856,
+            "estimate_bytes": 228624,
+            "working_bytes": 0,
+            "peak_working_bytes": 5864413976,
+            "working_budget_bytes": 8589934592,
+            "chunks": 3233,
+            "chunk_bytes": 365429312,
+            "input_chunks": 9699,
+            "input_bytes": 453033104,
+            "total_bytes": 818691040
+          },
+          "response_bytes": 331695
+        }
+      ],
+      "final_cache": {
+        "graphs": 0,
+        "graph_bytes": 0,
+        "merged_indexes": 2,
+        "merged_index_bytes": 162072856,
+        "estimate_bytes": 228624,
+        "working_bytes": 0,
+        "peak_working_bytes": 5864413976,
+        "working_budget_bytes": 8589934592,
+        "chunks": 3233,
+        "chunk_bytes": 365429312,
+        "input_chunks": 9699,
+        "input_bytes": 453033104,
+        "total_bytes": 818691040
+      },
+      "peak_rss_bytes": 1253605376,
+      "note": "Fresh worker per area/variant; first sweep repeat=0. Serial edits with retained caches. OS caches uncontrolled. Includes JSON serialization; excludes HTTP/browser. Phase timers overlap and nest. Gaussian guidance and area retries are approximate; larger-window controls provide sampled quality evidence, not an optimality guarantee."
+    },
+    {
+      "measured_at": "2026-12-01T13:00:13.606426+00:00",
+      "runtime": {
+        "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+        "python": "3.14.6",
+        "machine": "arm64",
+        "sqlite": "3.53.4",
+        "revision": "878605372e4f9670790dd47a994ecf9eeb87279e",
+        "working_tree": " M docs/100ms-routing-architecture.md\n M docs/architecture.md\n M docs/archive/README.md\n M docs/development.md\n M docs/guide.md\n M docs/numeric-routing-format.md\n M docs/reference/api.md\n M docs/reference/routing-mathematics.md\n M docs/roadmap.md\n M docs/routing-scalability.md\n M rust/src/chunk_graph.rs\n M rust/src/native_graph.rs\n M src/runmap/_routing_native.pyi\n M src/runmap/api/app.py\n M src/runmap/api/numeric_data.py\n M src/runmap/api/numeric_runs.py\n M src/runmap/api/runs.py\n M src/runmap/api/sqlite_data.py\n M src/runmap/api/sqlite_runs.py\n M src/runmap/paths/database.py\n M src/runmap/paths/numeric_database.py\n M src/runmap/routing/input_store.py\n M src/runmap/routing/numeric_search.py\n M src/runmap/routing/numeric_store.py\n M tests/test_routing_inputs.py\n M tests/test_sqlite_api.py\n M web/src/api-types.ts\n M web/src/run-results.ts\n M web/src/runs.ts\n M web/tests/run-results.test.mjs\n?? docs/archive/history/2026-11-27-landmark-routing.json\n?? docs/archive/history/2026-11-27-landmark-routing.md\n?? docs/archive/history/2026-11-30-routing-retention.json\n?? docs/archive/history/2026-11-30-routing-retention.md\n?? docs/archive/history/2026-12-01-circular-loading.json\n?? docs/archive/history/2026-12-01-circular-loading.md\n?? src/runmap/experiments/benchmark_circular_loading.py\n?? src/runmap/experiments/benchmark_landmarks.py\n?? src/runmap/routing/landmark_preparation.py\n?? src/runmap/routing/landmarks.py\n?? src/runmap/routing/search_region.py\n?? tests/test_circular_loading.py\n?? tests/test_landmarks.py\n",
+        "native_sha256": "86c8a0c41f9947a857563d9cccbc904f102cfcad98f6539886f80343e7144f77"
+      },
+      "database": "data/paths/prepared/helsinki-capital-area/network.sqlite",
+      "feature_identity": "d95791efa24a5dda2f00eecdcb5c3afd80a68746afb49b2d80cc56238c41a0cc",
+      "heuristic_policy": "gaussian_approximate",
+      "variant": "disk1.1",
+      "limits": {
+        "max_area_km2": 2500,
+        "max_segments": 650000,
+        "max_retries": 5,
+        "minimum_dimension_m": 1000,
+        "boundary_margin_m": 100,
+        "circular": true,
+        "initial_distance_factor": 2.2
+      },
+      "cache_budget_bytes": 1073741824,
+      "startup_ms": 290.7920000143349,
+      "startup_phases_ms": {
+        "input_identity": 280.61058302409947
+      },
+      "scenarios": [
+        {
+          "name": "leppavaara_shorter_wide",
+          "home": [
+            24.795,
+            60.216
+          ],
+          "turnaround": [
+            25.005,
+            60.25
+          ],
+          "preferences": {
+            "hills": "low",
+            "signals": "low",
+            "busy_roads": "off",
+            "greenery": "off",
+            "environment_greenery": "low",
+            "environment_water": "low",
+            "environment_traffic": "low",
+            "environment_wetland": "off"
+          },
+          "settings": {
+            "avoidance_ratio": 0.4,
+            "centre_enabled": true,
+            "radius_ratio": 0.15,
+            "transition_ratio": 0.05,
+            "side_strength": 2.0,
+            "reuse_strength": 4.0
+          }
+        }
+      ],
+      "samples": [
+        {
+          "name": "leppavaara_shorter_wide",
+          "repeat": 0,
+          "elapsed_ms": 5901.749333017506,
+          "status": "complete",
+          "costs": [
+            [
+              40322.14091745219,
+              47065.55256446168
+            ],
+            [
+              47767.645962878756,
+              40434.02799434583
+            ]
+          ],
+          "route_sha256": "b9dcbdf41661e7830d70a22d740e269fd6da3f0b5cba19aecd4ac9787ba8f637",
+          "phases_ms": {
+            "snap": 33.58200006186962,
+            "segment_count": 321.62091601639986,
+            "working_estimate": 1430.017126025632,
+            "chunk_payload_read": 103.1629927456379,
+            "chunk_prepare": 144.0958637977019,
+            "chunk_access": 173.24545909650624,
+            "input_payload_read": 1498.1343591352925,
+            "input_chunk_prepare": 251.02310290094465,
+            "input_chunk_access": 987.5459170434624,
+            "input_hill_detail_read": 2.5842919712886214,
+            "numeric_prepare": 3056.177874910645,
+            "numeric_search": 2356.9956669816747,
+            "route_metadata": 91.41708293464035,
+            "render": 12.281624949537218
+          },
+          "phase_calls": {
+            "snap": 2,
+            "segment_count": 2,
+            "working_estimate": 2,
+            "chunk_payload_read": 3046,
+            "chunk_prepare": 3046,
+            "chunk_access": 2,
+            "input_payload_read": 9138,
+            "input_chunk_prepare": 9138,
+            "input_chunk_access": 2,
+            "input_hill_detail_read": 2,
+            "numeric_prepare": 2,
+            "numeric_search": 2,
+            "route_metadata": 2,
+            "render": 1
+          },
+          "loaded_attempts": [
+            {
+              "chunks": 2246,
+              "topology_payload_bytes": 136095616,
+              "native_input_bytes": 359471680,
+              "selected_segments": 439957,
+              "preparation_ms": 1751.0432499693707,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_payload_read": 2246,
+                "chunk_prepare": 2246,
+                "chunk_access": 1,
+                "input_payload_read": 6738,
+                "input_chunk_prepare": 6738,
+                "input_chunk_access": 1,
+                "input_hill_detail_read": 2
+              }
+            },
+            {
+              "chunks": 3046,
+              "topology_payload_bytes": 171638000,
+              "native_input_bytes": 492550376,
+              "selected_segments": 566519,
+              "preparation_ms": 1305.12145801913,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_payload_read": 800,
+                "chunk_prepare": 800,
+                "chunk_access": 1,
+                "input_payload_read": 2400,
+                "input_chunk_prepare": 2400,
+                "input_chunk_access": 1
+              }
+            }
+          ],
+          "expansion_ms": [
+            0.1674999948590994
+          ],
+          "search": {
+            "attempts": [
+              {
+                "bounds_epsg3067": [
+                  370244.60152582376,
+                  6665757.9620315125,
+                  397158.78440763446,
+                  6692672.144913322
+                ],
+                "circular": true,
+                "nodes": 345374,
+                "segments": 478933,
+                "reason": "unloaded_connections",
+                "reached_frontier": true,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              },
+              {
+                "bounds_epsg3067": [
+                  364086.5546794066,
+                  6659113.553152355,
+                  404457.8290021226,
+                  6699484.827475072
+                ],
+                "circular": true,
+                "nodes": 446377,
+                "segments": 611613,
+                "reason": "settled",
+                "reached_frontier": false,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              }
+            ],
+            "retries": 1,
+            "area_limited_reason": null,
+            "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+          },
+          "cache_before": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 0,
+            "merged_index_bytes": 0,
+            "estimate_bytes": 0,
+            "working_bytes": 0,
+            "peak_working_bytes": 0,
+            "working_budget_bytes": 8589934592,
+            "chunks": 0,
+            "chunk_bytes": 0,
+            "input_chunks": 0,
+            "input_bytes": 0,
+            "total_bytes": 0
+          },
+          "cache_after": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 141288370,
+            "estimate_bytes": 212704,
+            "working_bytes": 0,
+            "peak_working_bytes": 5618085616,
+            "working_budget_bytes": 8589934592,
+            "chunks": 3046,
+            "chunk_bytes": 337479162,
+            "input_chunks": 9138,
+            "input_bytes": 432532160,
+            "total_bytes": 770224026
+          },
+          "response_bytes": 323366
+        },
+        {
+          "name": "leppavaara_shorter_wide",
+          "repeat": 1,
+          "elapsed_ms": 3294.4745409768075,
+          "status": "complete",
+          "costs": [
+            [
+              40322.14091745219,
+              47065.55256446168
+            ],
+            [
+              47767.645962878756,
+              40434.02799434583
+            ]
+          ],
+          "route_sha256": "b9dcbdf41661e7830d70a22d740e269fd6da3f0b5cba19aecd4ac9787ba8f637",
+          "phases_ms": {
+            "snap": 21.773875108920038,
+            "segment_count": 595.0080410111696,
+            "working_estimate": 0.079666031524539,
+            "chunk_access": 7.663125055842102,
+            "input_chunk_access": 29.02983292005956,
+            "numeric_prepare": 302.28058306965977,
+            "numeric_search": 2302.696291124448,
+            "route_metadata": 31.796416034922004,
+            "render": 11.194208054803312
+          },
+          "phase_calls": {
+            "snap": 2,
+            "segment_count": 2,
+            "working_estimate": 2,
+            "chunk_access": 2,
+            "input_chunk_access": 2,
+            "numeric_prepare": 2,
+            "numeric_search": 2,
+            "route_metadata": 2,
+            "render": 1
+          },
+          "loaded_attempts": [
+            {
+              "chunks": 2246,
+              "topology_payload_bytes": 136095616,
+              "native_input_bytes": 359471680,
+              "selected_segments": 439957,
+              "preparation_ms": 121.96533300448209,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            },
+            {
+              "chunks": 3046,
+              "topology_payload_bytes": 171638000,
+              "native_input_bytes": 492550376,
+              "selected_segments": 566519,
+              "preparation_ms": 180.30645803082734,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            }
+          ],
+          "expansion_ms": [
+            0.1599160023033619
+          ],
+          "search": {
+            "attempts": [
+              {
+                "bounds_epsg3067": [
+                  370244.60152582376,
+                  6665757.9620315125,
+                  397158.78440763446,
+                  6692672.144913322
+                ],
+                "circular": true,
+                "nodes": 345374,
+                "segments": 478933,
+                "reason": "unloaded_connections",
+                "reached_frontier": true,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              },
+              {
+                "bounds_epsg3067": [
+                  364086.5546794066,
+                  6659113.553152355,
+                  404457.8290021226,
+                  6699484.827475072
+                ],
+                "circular": true,
+                "nodes": 446377,
+                "segments": 611613,
+                "reason": "settled",
+                "reached_frontier": false,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              }
+            ],
+            "retries": 1,
+            "area_limited_reason": null,
+            "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+          },
+          "cache_before": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 141288370,
+            "estimate_bytes": 212704,
+            "working_bytes": 0,
+            "peak_working_bytes": 5618085616,
+            "working_budget_bytes": 8589934592,
+            "chunks": 3046,
+            "chunk_bytes": 337479162,
+            "input_chunks": 9138,
+            "input_bytes": 432532160,
+            "total_bytes": 770224026
+          },
+          "cache_after": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 141288370,
+            "estimate_bytes": 212704,
+            "working_bytes": 0,
+            "peak_working_bytes": 5618085616,
+            "working_budget_bytes": 8589934592,
+            "chunks": 3046,
+            "chunk_bytes": 337479162,
+            "input_chunks": 9138,
+            "input_bytes": 432532160,
+            "total_bytes": 770224026
+          },
+          "response_bytes": 323367
+        },
+        {
+          "name": "leppavaara_shorter_wide",
+          "repeat": 2,
+          "elapsed_ms": 2948.7332080025226,
+          "status": "complete",
+          "costs": [
+            [
+              40322.14091745219,
+              47065.55256446168
+            ],
+            [
+              47767.645962878756,
+              40434.02799434583
+            ]
+          ],
+          "route_sha256": "b9dcbdf41661e7830d70a22d740e269fd6da3f0b5cba19aecd4ac9787ba8f637",
+          "phases_ms": {
+            "snap": 4.040500032715499,
+            "segment_count": 233.00520807970315,
+            "working_estimate": 0.07308402564376593,
+            "chunk_access": 7.621543016284704,
+            "input_chunk_access": 20.430834032595158,
+            "numeric_prepare": 289.3689170014113,
+            "numeric_search": 2304.353833082132,
+            "route_metadata": 77.23120786249638,
+            "render": 10.701625025831163
+          },
+          "phase_calls": {
+            "snap": 2,
+            "segment_count": 2,
+            "working_estimate": 2,
+            "chunk_access": 2,
+            "input_chunk_access": 2,
+            "numeric_prepare": 2,
+            "numeric_search": 2,
+            "route_metadata": 2,
+            "render": 1
+          },
+          "loaded_attempts": [
+            {
+              "chunks": 2246,
+              "topology_payload_bytes": 136095616,
+              "native_input_bytes": 359471680,
+              "selected_segments": 439957,
+              "preparation_ms": 116.44912499468774,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            },
+            {
+              "chunks": 3046,
+              "topology_payload_bytes": 171638000,
+              "native_input_bytes": 492550376,
+              "selected_segments": 566519,
+              "preparation_ms": 172.91066702455282,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            }
+          ],
+          "expansion_ms": [
+            0.16525003593415022
+          ],
+          "search": {
+            "attempts": [
+              {
+                "bounds_epsg3067": [
+                  370244.60152582376,
+                  6665757.9620315125,
+                  397158.78440763446,
+                  6692672.144913322
+                ],
+                "circular": true,
+                "nodes": 345374,
+                "segments": 478933,
+                "reason": "unloaded_connections",
+                "reached_frontier": true,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              },
+              {
+                "bounds_epsg3067": [
+                  364086.5546794066,
+                  6659113.553152355,
+                  404457.8290021226,
+                  6699484.827475072
+                ],
+                "circular": true,
+                "nodes": 446377,
+                "segments": 611613,
+                "reason": "settled",
+                "reached_frontier": false,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              }
+            ],
+            "retries": 1,
+            "area_limited_reason": null,
+            "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+          },
+          "cache_before": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 141288370,
+            "estimate_bytes": 212704,
+            "working_bytes": 0,
+            "peak_working_bytes": 5618085616,
+            "working_budget_bytes": 8589934592,
+            "chunks": 3046,
+            "chunk_bytes": 337479162,
+            "input_chunks": 9138,
+            "input_bytes": 432532160,
+            "total_bytes": 770224026
+          },
+          "cache_after": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 141288370,
+            "estimate_bytes": 212704,
+            "working_bytes": 0,
+            "peak_working_bytes": 5618085616,
+            "working_budget_bytes": 8589934592,
+            "chunks": 3046,
+            "chunk_bytes": 337479162,
+            "input_chunks": 9138,
+            "input_bytes": 432532160,
+            "total_bytes": 770224026
+          },
+          "response_bytes": 323367
+        },
+        {
+          "name": "leppavaara_shorter_wide",
+          "repeat": 3,
+          "elapsed_ms": 2875.917416997254,
+          "status": "complete",
+          "costs": [
+            [
+              40322.14091745219,
+              47065.55256446168
+            ],
+            [
+              47767.645962878756,
+              40434.02799434583
+            ]
+          ],
+          "route_sha256": "b9dcbdf41661e7830d70a22d740e269fd6da3f0b5cba19aecd4ac9787ba8f637",
+          "phases_ms": {
+            "snap": 4.145207931287587,
+            "segment_count": 219.54841702245176,
+            "working_estimate": 0.07033301517367363,
+            "chunk_access": 7.714665960520506,
+            "input_chunk_access": 20.36383398808539,
+            "numeric_prepare": 288.62483403645456,
+            "numeric_search": 2285.705666989088,
+            "route_metadata": 38.03904203232378,
+            "render": 10.674500023014843
+          },
+          "phase_calls": {
+            "snap": 2,
+            "segment_count": 2,
+            "working_estimate": 2,
+            "chunk_access": 2,
+            "input_chunk_access": 2,
+            "numeric_prepare": 2,
+            "numeric_search": 2,
+            "route_metadata": 2,
+            "render": 1
+          },
+          "loaded_attempts": [
+            {
+              "chunks": 2246,
+              "topology_payload_bytes": 136095616,
+              "native_input_bytes": 359471680,
+              "selected_segments": 439957,
+              "preparation_ms": 118.8554170075804,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            },
+            {
+              "chunks": 3046,
+              "topology_payload_bytes": 171638000,
+              "native_input_bytes": 492550376,
+              "selected_segments": 566519,
+              "preparation_ms": 169.7608750546351,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            }
+          ],
+          "expansion_ms": [
+            0.1657500397413969
+          ],
+          "search": {
+            "attempts": [
+              {
+                "bounds_epsg3067": [
+                  370244.60152582376,
+                  6665757.9620315125,
+                  397158.78440763446,
+                  6692672.144913322
+                ],
+                "circular": true,
+                "nodes": 345374,
+                "segments": 478933,
+                "reason": "unloaded_connections",
+                "reached_frontier": true,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              },
+              {
+                "bounds_epsg3067": [
+                  364086.5546794066,
+                  6659113.553152355,
+                  404457.8290021226,
+                  6699484.827475072
+                ],
+                "circular": true,
+                "nodes": 446377,
+                "segments": 611613,
+                "reason": "settled",
+                "reached_frontier": false,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              }
+            ],
+            "retries": 1,
+            "area_limited_reason": null,
+            "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+          },
+          "cache_before": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 141288370,
+            "estimate_bytes": 212704,
+            "working_bytes": 0,
+            "peak_working_bytes": 5618085616,
+            "working_budget_bytes": 8589934592,
+            "chunks": 3046,
+            "chunk_bytes": 337479162,
+            "input_chunks": 9138,
+            "input_bytes": 432532160,
+            "total_bytes": 770224026
+          },
+          "cache_after": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 141288370,
+            "estimate_bytes": 212704,
+            "working_bytes": 0,
+            "peak_working_bytes": 5618085616,
+            "working_budget_bytes": 8589934592,
+            "chunks": 3046,
+            "chunk_bytes": 337479162,
+            "input_chunks": 9138,
+            "input_bytes": 432532160,
+            "total_bytes": 770224026
+          },
+          "response_bytes": 323367
+        }
+      ],
+      "final_cache": {
+        "graphs": 0,
+        "graph_bytes": 0,
+        "merged_indexes": 2,
+        "merged_index_bytes": 141288370,
+        "estimate_bytes": 212704,
+        "working_bytes": 0,
+        "peak_working_bytes": 5618085616,
+        "working_budget_bytes": 8589934592,
+        "chunks": 3046,
+        "chunk_bytes": 337479162,
+        "input_chunks": 9138,
+        "input_bytes": 432532160,
+        "total_bytes": 770224026
+      },
+      "peak_rss_bytes": 1236074496,
+      "note": "Fresh worker per area/variant; first sweep repeat=0. Serial edits with retained caches. OS caches uncontrolled. Includes JSON serialization; excludes HTTP/browser. Phase timers overlap and nest. Gaussian guidance and area retries are approximate; larger-window controls provide sampled quality evidence, not an optimality guarantee."
+    },
+    {
+      "measured_at": "2026-12-01T13:00:25.289398+00:00",
+      "runtime": {
+        "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+        "python": "3.14.6",
+        "machine": "arm64",
+        "sqlite": "3.53.4",
+        "revision": "878605372e4f9670790dd47a994ecf9eeb87279e",
+        "working_tree": " M docs/100ms-routing-architecture.md\n M docs/architecture.md\n M docs/archive/README.md\n M docs/development.md\n M docs/guide.md\n M docs/numeric-routing-format.md\n M docs/reference/api.md\n M docs/reference/routing-mathematics.md\n M docs/roadmap.md\n M docs/routing-scalability.md\n M rust/src/chunk_graph.rs\n M rust/src/native_graph.rs\n M src/runmap/_routing_native.pyi\n M src/runmap/api/app.py\n M src/runmap/api/numeric_data.py\n M src/runmap/api/numeric_runs.py\n M src/runmap/api/runs.py\n M src/runmap/api/sqlite_data.py\n M src/runmap/api/sqlite_runs.py\n M src/runmap/paths/database.py\n M src/runmap/paths/numeric_database.py\n M src/runmap/routing/input_store.py\n M src/runmap/routing/numeric_search.py\n M src/runmap/routing/numeric_store.py\n M tests/test_routing_inputs.py\n M tests/test_sqlite_api.py\n M web/src/api-types.ts\n M web/src/run-results.ts\n M web/src/runs.ts\n M web/tests/run-results.test.mjs\n?? docs/archive/history/2026-11-27-landmark-routing.json\n?? docs/archive/history/2026-11-27-landmark-routing.md\n?? docs/archive/history/2026-11-30-routing-retention.json\n?? docs/archive/history/2026-11-30-routing-retention.md\n?? docs/archive/history/2026-12-01-circular-loading.json\n?? docs/archive/history/2026-12-01-circular-loading.md\n?? src/runmap/experiments/benchmark_circular_loading.py\n?? src/runmap/experiments/benchmark_landmarks.py\n?? src/runmap/routing/landmark_preparation.py\n?? src/runmap/routing/landmarks.py\n?? src/runmap/routing/search_region.py\n?? tests/test_circular_loading.py\n?? tests/test_landmarks.py\n",
+        "native_sha256": "86c8a0c41f9947a857563d9cccbc904f102cfcad98f6539886f80343e7144f77"
+      },
+      "database": "data/paths/prepared/helsinki-capital-area/network.sqlite",
+      "feature_identity": "d95791efa24a5dda2f00eecdcb5c3afd80a68746afb49b2d80cc56238c41a0cc",
+      "heuristic_policy": "gaussian_approximate",
+      "variant": "disk1.1",
+      "limits": {
+        "max_area_km2": 2500,
+        "max_segments": 650000,
+        "max_retries": 5,
+        "minimum_dimension_m": 1000,
+        "boundary_margin_m": 100,
+        "circular": true,
+        "initial_distance_factor": 2.2
+      },
+      "cache_budget_bytes": 1073741824,
+      "startup_ms": 292.9585410747677,
+      "startup_phases_ms": {
+        "input_identity": 286.92524996586144
+      },
+      "scenarios": [
+        {
+          "name": "helsinki_mixed_0.30",
+          "home": [
+            24.941,
+            60.171
+          ],
+          "turnaround": [
+            24.997,
+            60.255
+          ],
+          "preferences": {
+            "hills": "low",
+            "signals": "low",
+            "busy_roads": "off",
+            "greenery": "off",
+            "environment_greenery": "low",
+            "environment_water": "low",
+            "environment_traffic": "low",
+            "environment_wetland": "off"
+          },
+          "settings": {
+            "avoidance_ratio": 0.3,
+            "centre_enabled": true,
+            "radius_ratio": 0.15,
+            "transition_ratio": 0.05,
+            "side_strength": 2.0,
+            "reuse_strength": 4.0
+          }
+        }
+      ],
+      "samples": [
+        {
+          "name": "helsinki_mixed_0.30",
+          "repeat": 0,
+          "elapsed_ms": 4985.224707983434,
+          "status": "complete",
+          "costs": [
+            [
+              28150.112849809986,
+              32552.774449868604
+            ],
+            [
+              32628.48245711433,
+              28356.624569050393
+            ]
+          ],
+          "route_sha256": "7d8663316c34ea2d0b99882e610bb40c4989f2d9f4b3637485e9cd3697de0c0c",
+          "phases_ms": {
+            "snap": 51.270333933644,
+            "segment_count": 532.4348740978166,
+            "working_estimate": 1264.127834001556,
+            "chunk_payload_read": 118.48169821314514,
+            "chunk_prepare": 135.31457469798625,
+            "chunk_access": 221.8341660918668,
+            "input_payload_read": 1337.6795931253582,
+            "input_chunk_prepare": 219.73324206192046,
+            "input_chunk_access": 872.4756251322106,
+            "input_hill_detail_read": 2.664332976564765,
+            "numeric_prepare": 2782.7133340761065,
+            "numeric_search": 1525.7230000570416,
+            "route_metadata": 65.69537497125566,
+            "render": 8.184875012375414
+          },
+          "phase_calls": {
+            "snap": 2,
+            "segment_count": 2,
+            "working_estimate": 2,
+            "chunk_payload_read": 2383,
+            "chunk_prepare": 2383,
+            "chunk_access": 2,
+            "input_payload_read": 7149,
+            "input_chunk_prepare": 7149,
+            "input_chunk_access": 2,
+            "input_hill_detail_read": 2,
+            "numeric_prepare": 2,
+            "numeric_search": 2,
+            "route_metadata": 2,
+            "render": 1
+          },
+          "loaded_attempts": [
+            {
+              "chunks": 1762,
+              "topology_payload_bytes": 109204016,
+              "native_input_bytes": 287444968,
+              "selected_segments": 348563,
+              "preparation_ms": 1579.7985419631004,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_payload_read": 1762,
+                "chunk_prepare": 1762,
+                "chunk_access": 1,
+                "input_payload_read": 5286,
+                "input_chunk_prepare": 5286,
+                "input_chunk_access": 1,
+                "input_hill_detail_read": 2
+              }
+            },
+            {
+              "chunks": 2383,
+              "topology_payload_bytes": 140590784,
+              "native_input_bytes": 404048240,
+              "selected_segments": 458569,
+              "preparation_ms": 1202.8957500588149,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_payload_read": 621,
+                "chunk_prepare": 621,
+                "chunk_access": 1,
+                "input_payload_read": 1863,
+                "input_chunk_prepare": 1863,
+                "input_chunk_access": 1
+              }
+            }
+          ],
+          "expansion_ms": [
+            0.06470910739153624
+          ],
+          "search": {
+            "attempts": [
+              {
+                "bounds_epsg3067": [
+                  376629.9949778459,
+                  6666048.782611266,
+                  398286.93462602294,
+                  6687705.722259443
+                ],
+                "circular": true,
+                "nodes": 272230,
+                "segments": 381402,
+                "reason": "unloaded_connections",
+                "reached_frontier": true,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              },
+              {
+                "bounds_epsg3067": [
+                  372892.21734900377,
+                  6662705.815210857,
+                  405377.6268212693,
+                  6695191.224683124
+                ],
+                "circular": true,
+                "nodes": 360057,
+                "segments": 498572,
+                "reason": "settled",
+                "reached_frontier": false,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              }
+            ],
+            "retries": 1,
+            "area_limited_reason": null,
+            "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+          },
+          "cache_before": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 0,
+            "merged_index_bytes": 0,
+            "estimate_bytes": 0,
+            "working_bytes": 0,
+            "peak_working_bytes": 0,
+            "working_budget_bytes": 8589934592,
+            "chunks": 0,
+            "chunk_bytes": 0,
+            "input_chunks": 0,
+            "input_bytes": 0,
+            "total_bytes": 0
+          },
+          "cache_after": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 132592538,
+            "estimate_bytes": 166824,
+            "working_bytes": 0,
+            "peak_working_bytes": 4512442624,
+            "working_budget_bytes": 8589934592,
+            "chunks": 2383,
+            "chunk_bytes": 293352898,
+            "input_chunks": 7149,
+            "input_bytes": 344069608,
+            "total_bytes": 637589330
+          },
+          "response_bytes": 216927
+        },
+        {
+          "name": "helsinki_mixed_0.30",
+          "repeat": 1,
+          "elapsed_ms": 1953.9781250059605,
+          "status": "complete",
+          "costs": [
+            [
+              28150.112849809986,
+              32552.774449868604
+            ],
+            [
+              32628.48245711433,
+              28356.624569050393
+            ]
+          ],
+          "route_sha256": "7d8663316c34ea2d0b99882e610bb40c4989f2d9f4b3637485e9cd3697de0c0c",
+          "phases_ms": {
+            "snap": 6.177957984618843,
+            "segment_count": 180.1111251115799,
+            "working_estimate": 0.07883296348154545,
+            "chunk_access": 6.048751063644886,
+            "input_chunk_access": 16.025791061110795,
+            "numeric_prepare": 237.73379100020975,
+            "numeric_search": 1480.5198330432177,
+            "route_metadata": 21.175416884943843,
+            "render": 7.166874944232404
+          },
+          "phase_calls": {
+            "snap": 2,
+            "segment_count": 2,
+            "working_estimate": 2,
+            "chunk_access": 2,
+            "input_chunk_access": 2,
+            "numeric_prepare": 2,
+            "numeric_search": 2,
+            "route_metadata": 2,
+            "render": 1
+          },
+          "loaded_attempts": [
+            {
+              "chunks": 1762,
+              "topology_payload_bytes": 109204016,
+              "native_input_bytes": 287444968,
+              "selected_segments": 348563,
+              "preparation_ms": 92.56866702344269,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            },
+            {
+              "chunks": 2383,
+              "topology_payload_bytes": 140590784,
+              "native_input_bytes": 404048240,
+              "selected_segments": 458569,
+              "preparation_ms": 145.15616605058312,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            }
+          ],
+          "expansion_ms": [
+            0.05908403545618057
+          ],
+          "search": {
+            "attempts": [
+              {
+                "bounds_epsg3067": [
+                  376629.9949778459,
+                  6666048.782611266,
+                  398286.93462602294,
+                  6687705.722259443
+                ],
+                "circular": true,
+                "nodes": 272230,
+                "segments": 381402,
+                "reason": "unloaded_connections",
+                "reached_frontier": true,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              },
+              {
+                "bounds_epsg3067": [
+                  372892.21734900377,
+                  6662705.815210857,
+                  405377.6268212693,
+                  6695191.224683124
+                ],
+                "circular": true,
+                "nodes": 360057,
+                "segments": 498572,
+                "reason": "settled",
+                "reached_frontier": false,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              }
+            ],
+            "retries": 1,
+            "area_limited_reason": null,
+            "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+          },
+          "cache_before": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 132592538,
+            "estimate_bytes": 166824,
+            "working_bytes": 0,
+            "peak_working_bytes": 4512442624,
+            "working_budget_bytes": 8589934592,
+            "chunks": 2383,
+            "chunk_bytes": 293352898,
+            "input_chunks": 7149,
+            "input_bytes": 344069608,
+            "total_bytes": 637589330
+          },
+          "cache_after": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 132592538,
+            "estimate_bytes": 166824,
+            "working_bytes": 0,
+            "peak_working_bytes": 4512442624,
+            "working_budget_bytes": 8589934592,
+            "chunks": 2383,
+            "chunk_bytes": 293352898,
+            "input_chunks": 7149,
+            "input_bytes": 344069608,
+            "total_bytes": 637589330
+          },
+          "response_bytes": 216929
+        },
+        {
+          "name": "helsinki_mixed_0.30",
+          "repeat": 2,
+          "elapsed_ms": 1957.0248329546303,
+          "status": "complete",
+          "costs": [
+            [
+              28150.112849809986,
+              32552.774449868604
+            ],
+            [
+              32628.48245711433,
+              28356.624569050393
+            ]
+          ],
+          "route_sha256": "7d8663316c34ea2d0b99882e610bb40c4989f2d9f4b3637485e9cd3697de0c0c",
+          "phases_ms": {
+            "snap": 5.722041008993983,
+            "segment_count": 179.2412920622155,
+            "working_estimate": 0.058292062021791935,
+            "chunk_access": 6.07362505979836,
+            "input_chunk_access": 30.352334026247263,
+            "numeric_prepare": 254.6045419294387,
+            "numeric_search": 1468.758957926184,
+            "route_metadata": 21.097750053741038,
+            "render": 7.219624938443303
+          },
+          "phase_calls": {
+            "snap": 2,
+            "segment_count": 2,
+            "working_estimate": 2,
+            "chunk_access": 2,
+            "input_chunk_access": 2,
+            "numeric_prepare": 2,
+            "numeric_search": 2,
+            "route_metadata": 2,
+            "render": 1
+          },
+          "loaded_attempts": [
+            {
+              "chunks": 1762,
+              "topology_payload_bytes": 109204016,
+              "native_input_bytes": 287444968,
+              "selected_segments": 348563,
+              "preparation_ms": 93.72354194056243,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            },
+            {
+              "chunks": 2383,
+              "topology_payload_bytes": 140590784,
+              "native_input_bytes": 404048240,
+              "selected_segments": 458569,
+              "preparation_ms": 160.87216697633266,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            }
+          ],
+          "expansion_ms": [
+            0.0512079568579793
+          ],
+          "search": {
+            "attempts": [
+              {
+                "bounds_epsg3067": [
+                  376629.9949778459,
+                  6666048.782611266,
+                  398286.93462602294,
+                  6687705.722259443
+                ],
+                "circular": true,
+                "nodes": 272230,
+                "segments": 381402,
+                "reason": "unloaded_connections",
+                "reached_frontier": true,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              },
+              {
+                "bounds_epsg3067": [
+                  372892.21734900377,
+                  6662705.815210857,
+                  405377.6268212693,
+                  6695191.224683124
+                ],
+                "circular": true,
+                "nodes": 360057,
+                "segments": 498572,
+                "reason": "settled",
+                "reached_frontier": false,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              }
+            ],
+            "retries": 1,
+            "area_limited_reason": null,
+            "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+          },
+          "cache_before": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 132592538,
+            "estimate_bytes": 166824,
+            "working_bytes": 0,
+            "peak_working_bytes": 4512442624,
+            "working_budget_bytes": 8589934592,
+            "chunks": 2383,
+            "chunk_bytes": 293352898,
+            "input_chunks": 7149,
+            "input_bytes": 344069608,
+            "total_bytes": 637589330
+          },
+          "cache_after": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 132592538,
+            "estimate_bytes": 166824,
+            "working_bytes": 0,
+            "peak_working_bytes": 4512442624,
+            "working_budget_bytes": 8589934592,
+            "chunks": 2383,
+            "chunk_bytes": 293352898,
+            "input_chunks": 7149,
+            "input_bytes": 344069608,
+            "total_bytes": 637589330
+          },
+          "response_bytes": 216928
+        },
+        {
+          "name": "helsinki_mixed_0.30",
+          "repeat": 3,
+          "elapsed_ms": 1938.1158329779282,
+          "status": "complete",
+          "costs": [
+            [
+              28150.112849809986,
+              32552.774449868604
+            ],
+            [
+              32628.48245711433,
+              28356.624569050393
+            ]
+          ],
+          "route_sha256": "7d8663316c34ea2d0b99882e610bb40c4989f2d9f4b3637485e9cd3697de0c0c",
+          "phases_ms": {
+            "snap": 5.749791976995766,
+            "segment_count": 178.24879218824208,
+            "working_estimate": 0.05833397153764963,
+            "chunk_access": 5.982792004942894,
+            "input_chunk_access": 16.133666853420436,
+            "numeric_prepare": 236.08125001192093,
+            "numeric_search": 1469.6572079556063,
+            "route_metadata": 21.147915977053344,
+            "render": 7.0282090455293655
+          },
+          "phase_calls": {
+            "snap": 2,
+            "segment_count": 2,
+            "working_estimate": 2,
+            "chunk_access": 2,
+            "input_chunk_access": 2,
+            "numeric_prepare": 2,
+            "numeric_search": 2,
+            "route_metadata": 2,
+            "render": 1
+          },
+          "loaded_attempts": [
+            {
+              "chunks": 1762,
+              "topology_payload_bytes": 109204016,
+              "native_input_bytes": 287444968,
+              "selected_segments": 348563,
+              "preparation_ms": 92.60566590819508,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            },
+            {
+              "chunks": 2383,
+              "topology_payload_bytes": 140590784,
+              "native_input_bytes": 404048240,
+              "selected_segments": 458569,
+              "preparation_ms": 143.46704201307148,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            }
+          ],
+          "expansion_ms": [
+            0.055333017371594906
+          ],
+          "search": {
+            "attempts": [
+              {
+                "bounds_epsg3067": [
+                  376629.9949778459,
+                  6666048.782611266,
+                  398286.93462602294,
+                  6687705.722259443
+                ],
+                "circular": true,
+                "nodes": 272230,
+                "segments": 381402,
+                "reason": "unloaded_connections",
+                "reached_frontier": true,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              },
+              {
+                "bounds_epsg3067": [
+                  372892.21734900377,
+                  6662705.815210857,
+                  405377.6268212693,
+                  6695191.224683124
+                ],
+                "circular": true,
+                "nodes": 360057,
+                "segments": 498572,
+                "reason": "settled",
+                "reached_frontier": false,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              }
+            ],
+            "retries": 1,
+            "area_limited_reason": null,
+            "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+          },
+          "cache_before": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 132592538,
+            "estimate_bytes": 166824,
+            "working_bytes": 0,
+            "peak_working_bytes": 4512442624,
+            "working_budget_bytes": 8589934592,
+            "chunks": 2383,
+            "chunk_bytes": 293352898,
+            "input_chunks": 7149,
+            "input_bytes": 344069608,
+            "total_bytes": 637589330
+          },
+          "cache_after": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 2,
+            "merged_index_bytes": 132592538,
+            "estimate_bytes": 166824,
+            "working_bytes": 0,
+            "peak_working_bytes": 4512442624,
+            "working_budget_bytes": 8589934592,
+            "chunks": 2383,
+            "chunk_bytes": 293352898,
+            "input_chunks": 7149,
+            "input_bytes": 344069608,
+            "total_bytes": 637589330
+          },
+          "response_bytes": 216929
+        }
+      ],
+      "final_cache": {
+        "graphs": 0,
+        "graph_bytes": 0,
+        "merged_indexes": 2,
+        "merged_index_bytes": 132592538,
+        "estimate_bytes": 166824,
+        "working_bytes": 0,
+        "peak_working_bytes": 4512442624,
+        "working_budget_bytes": 8589934592,
+        "chunks": 2383,
+        "chunk_bytes": 293352898,
+        "input_chunks": 7149,
+        "input_bytes": 344069608,
+        "total_bytes": 637589330
+      },
+      "peak_rss_bytes": 893009920,
+      "note": "Fresh worker per area/variant; first sweep repeat=0. Serial edits with retained caches. OS caches uncontrolled. Includes JSON serialization; excludes HTTP/browser. Phase timers overlap and nest. Gaussian guidance and area retries are approximate; larger-window controls provide sampled quality evidence, not an optimality guarantee."
+    },
+    {
+      "measured_at": "2026-12-01T13:00:31.752985+00:00",
+      "runtime": {
+        "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+        "python": "3.14.6",
+        "machine": "arm64",
+        "sqlite": "3.53.4",
+        "revision": "878605372e4f9670790dd47a994ecf9eeb87279e",
+        "working_tree": " M docs/100ms-routing-architecture.md\n M docs/architecture.md\n M docs/archive/README.md\n M docs/development.md\n M docs/guide.md\n M docs/numeric-routing-format.md\n M docs/reference/api.md\n M docs/reference/routing-mathematics.md\n M docs/roadmap.md\n M docs/routing-scalability.md\n M rust/src/chunk_graph.rs\n M rust/src/native_graph.rs\n M src/runmap/_routing_native.pyi\n M src/runmap/api/app.py\n M src/runmap/api/numeric_data.py\n M src/runmap/api/numeric_runs.py\n M src/runmap/api/runs.py\n M src/runmap/api/sqlite_data.py\n M src/runmap/api/sqlite_runs.py\n M src/runmap/paths/database.py\n M src/runmap/paths/numeric_database.py\n M src/runmap/routing/input_store.py\n M src/runmap/routing/numeric_search.py\n M src/runmap/routing/numeric_store.py\n M tests/test_routing_inputs.py\n M tests/test_sqlite_api.py\n M web/src/api-types.ts\n M web/src/run-results.ts\n M web/src/runs.ts\n M web/tests/run-results.test.mjs\n?? docs/archive/history/2026-11-27-landmark-routing.json\n?? docs/archive/history/2026-11-27-landmark-routing.md\n?? docs/archive/history/2026-11-30-routing-retention.json\n?? docs/archive/history/2026-11-30-routing-retention.md\n?? docs/archive/history/2026-12-01-circular-loading.json\n?? docs/archive/history/2026-12-01-circular-loading.md\n?? src/runmap/experiments/benchmark_circular_loading.py\n?? src/runmap/experiments/benchmark_landmarks.py\n?? src/runmap/routing/landmark_preparation.py\n?? src/runmap/routing/landmarks.py\n?? src/runmap/routing/search_region.py\n?? tests/test_circular_loading.py\n?? tests/test_landmarks.py\n",
+        "native_sha256": "86c8a0c41f9947a857563d9cccbc904f102cfcad98f6539886f80343e7144f77"
+      },
+      "database": "data/paths/prepared/helsinki-capital-area/network.sqlite",
+      "feature_identity": "d95791efa24a5dda2f00eecdcb5c3afd80a68746afb49b2d80cc56238c41a0cc",
+      "heuristic_policy": "gaussian_approximate",
+      "variant": "disk1.1",
+      "limits": {
+        "max_area_km2": 2500,
+        "max_segments": 650000,
+        "max_retries": 5,
+        "minimum_dimension_m": 1000,
+        "boundary_margin_m": 100,
+        "circular": true,
+        "initial_distance_factor": 2.2
+      },
+      "cache_budget_bytes": 1073741824,
+      "startup_ms": 290.31658300664276,
+      "startup_phases_ms": {
+        "input_identity": 283.78112497739494
+      },
+      "scenarios": [
+        {
+          "name": "espoo_mixed_0.30",
+          "home": [
+            24.66,
+            60.206
+          ],
+          "turnaround": [
+            24.8,
+            60.18
+          ],
+          "preferences": {
+            "hills": "low",
+            "signals": "low",
+            "busy_roads": "off",
+            "greenery": "off",
+            "environment_greenery": "low",
+            "environment_water": "low",
+            "environment_traffic": "low",
+            "environment_wetland": "off"
+          },
+          "settings": {
+            "avoidance_ratio": 0.3,
+            "centre_enabled": true,
+            "radius_ratio": 0.15,
+            "transition_ratio": 0.05,
+            "side_strength": 2.0,
+            "reuse_strength": 4.0
+          }
+        }
+      ],
+      "samples": [
+        {
+          "name": "espoo_mixed_0.30",
+          "repeat": 0,
+          "elapsed_ms": 2554.945334093645,
+          "status": "complete",
+          "costs": [
+            [
+              26342.14661074486,
+              25868.903442480176
+            ],
+            [
+              25747.289081646246,
+              25311.738055936312
+            ]
+          ],
+          "route_sha256": "02c21b8f86e61df3e1a75eaf5d37fabd37f370f227cc9901a418db49b6d03b25",
+          "phases_ms": {
+            "snap": 55.22758199367672,
+            "segment_count": 125.67425007000566,
+            "working_estimate": 709.5381659455597,
+            "chunk_payload_read": 56.36102263815701,
+            "chunk_prepare": 77.49996485654265,
+            "chunk_access": 93.22320914361626,
+            "input_payload_read": 812.235229765065,
+            "input_chunk_prepare": 138.5295493528247,
+            "input_chunk_access": 536.2130830762908,
+            "input_hill_detail_read": 0.6943750195205212,
+            "numeric_prepare": 1556.1135000316426,
+            "numeric_search": 745.7937080180272,
+            "route_metadata": 50.43141695205122,
+            "render": 5.475166952237487
+          },
+          "phase_calls": {
+            "snap": 2,
+            "segment_count": 2,
+            "working_estimate": 2,
+            "chunk_payload_read": 1644,
+            "chunk_prepare": 1644,
+            "chunk_access": 2,
+            "input_payload_read": 4932,
+            "input_chunk_prepare": 4932,
+            "input_chunk_access": 2,
+            "input_hill_detail_read": 2,
+            "numeric_prepare": 2,
+            "numeric_search": 2,
+            "route_metadata": 2,
+            "render": 1
+          },
+          "loaded_attempts": [
+            {
+              "chunks": 1006,
+              "topology_payload_bytes": 63002736,
+              "native_input_bytes": 170024128,
+              "selected_segments": 186315,
+              "preparation_ms": 748.9586669253185,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_payload_read": 1006,
+                "chunk_prepare": 1006,
+                "chunk_access": 1,
+                "input_payload_read": 3018,
+                "input_chunk_prepare": 3018,
+                "input_chunk_access": 1,
+                "input_hill_detail_read": 2
+              }
+            },
+            {
+              "chunks": 1644,
+              "topology_payload_bytes": 94620976,
+              "native_input_bytes": 269334904,
+              "selected_segments": 295469,
+              "preparation_ms": 807.143707992509,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_payload_read": 638,
+                "chunk_prepare": 638,
+                "chunk_access": 1,
+                "input_payload_read": 1914,
+                "input_chunk_prepare": 1914,
+                "input_chunk_access": 1
+              }
+            }
+          ],
+          "expansion_ms": [
+            0.01808302477002144
+          ],
+          "search": {
+            "attempts": [
+              {
+                "bounds_epsg3067": [
+                  365026.5165623742,
+                  6665963.124988654,
+                  383257.0465629337,
+                  6684193.654989214
+                ],
+                "circular": true,
+                "nodes": 146931,
+                "segments": 194722,
+                "reason": "unloaded_connections",
+                "reached_frontier": true,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              },
+              {
+                "bounds_epsg3067": [
+                  358681.5487394742,
+                  6662698.7812711755,
+                  386027.3437403135,
+                  6690044.576272015
+                ],
+                "circular": true,
+                "nodes": 232378,
+                "segments": 310594,
+                "reason": "settled",
+                "reached_frontier": false,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              }
+            ],
+            "retries": 1,
+            "area_limited_reason": null,
+            "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+          },
+          "cache_before": {
+            "graphs": 0,
+            "graph_bytes": 0,
+            "merged_indexes": 0,
+            "merged_index_bytes": 0,
+            "estimate_bytes": 0,
+            "working_bytes": 0,
+            "peak_working_bytes": 0,
+            "working_budget_bytes": 8589934592,
+            "chunks": 0,
+            "chunk_bytes": 0,
+            "input_chunks": 0,
+            "input_bytes": 0,
+            "total_bytes": 0
+          },
+          "cache_after": {
+            "graphs": 1,
+            "graph_bytes": 420039460,
+            "merged_indexes": 2,
+            "merged_index_bytes": 71176153,
+            "estimate_bytes": 107024,
+            "working_bytes": 0,
+            "peak_working_bytes": 3100752000,
+            "working_budget_bytes": 8589934592,
+            "chunks": 1644,
+            "chunk_bytes": 179310577,
+            "input_chunks": 4932,
+            "input_bytes": 238774352,
+            "total_bytes": 838231413
+          },
+          "response_bytes": 167300
+        },
+        {
+          "name": "espoo_mixed_0.30",
+          "repeat": 1,
+          "elapsed_ms": 1030.9031669748947,
+          "status": "complete",
+          "costs": [
+            [
+              26342.14661074486,
+              25868.903442480176
+            ],
+            [
+              25747.289081646246,
+              25311.738055936312
+            ]
+          ],
+          "route_sha256": "02c21b8f86e61df3e1a75eaf5d37fabd37f370f227cc9901a418db49b6d03b25",
+          "phases_ms": {
+            "snap": 3.6006239242851734,
+            "segment_count": 110.50945799797773,
+            "working_estimate": 0.03875000402331352,
+            "chunk_access": 4.084500018507242,
+            "input_chunk_access": 10.270625003613532,
+            "numeric_prepare": 138.8141670031473,
+            "numeric_search": 736.5074170520529,
+            "route_metadata": 19.663834129460156,
+            "render": 5.7729160180315375
+          },
+          "phase_calls": {
+            "snap": 2,
+            "segment_count": 2,
+            "working_estimate": 2,
+            "chunk_access": 2,
+            "input_chunk_access": 2,
+            "numeric_prepare": 2,
+            "numeric_search": 2,
+            "route_metadata": 2,
+            "render": 1
+          },
+          "loaded_attempts": [
+            {
+              "chunks": 1006,
+              "topology_payload_bytes": 63002736,
+              "native_input_bytes": 170024128,
+              "selected_segments": 186315,
+              "preparation_ms": 51.12729198299348,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            },
+            {
+              "chunks": 1644,
+              "topology_payload_bytes": 94620976,
+              "native_input_bytes": 269334904,
+              "selected_segments": 295469,
+              "preparation_ms": 87.67754188738763,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            }
+          ],
+          "expansion_ms": [
+            0.01691700890660286
+          ],
+          "search": {
+            "attempts": [
+              {
+                "bounds_epsg3067": [
+                  365026.5165623742,
+                  6665963.124988654,
+                  383257.0465629337,
+                  6684193.654989214
+                ],
+                "circular": true,
+                "nodes": 146931,
+                "segments": 194722,
+                "reason": "unloaded_connections",
+                "reached_frontier": true,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              },
+              {
+                "bounds_epsg3067": [
+                  358681.5487394742,
+                  6662698.7812711755,
+                  386027.3437403135,
+                  6690044.576272015
+                ],
+                "circular": true,
+                "nodes": 232378,
+                "segments": 310594,
+                "reason": "settled",
+                "reached_frontier": false,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              }
+            ],
+            "retries": 1,
+            "area_limited_reason": null,
+            "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+          },
+          "cache_before": {
+            "graphs": 1,
+            "graph_bytes": 420039460,
+            "merged_indexes": 2,
+            "merged_index_bytes": 71176153,
+            "estimate_bytes": 107024,
+            "working_bytes": 0,
+            "peak_working_bytes": 3100752000,
+            "working_budget_bytes": 8589934592,
+            "chunks": 1644,
+            "chunk_bytes": 179310577,
+            "input_chunks": 4932,
+            "input_bytes": 238774352,
+            "total_bytes": 838231413
+          },
+          "cache_after": {
+            "graphs": 1,
+            "graph_bytes": 420039460,
+            "merged_indexes": 2,
+            "merged_index_bytes": 71176153,
+            "estimate_bytes": 107024,
+            "working_bytes": 0,
+            "peak_working_bytes": 3100752000,
+            "working_budget_bytes": 8589934592,
+            "chunks": 1644,
+            "chunk_bytes": 179310577,
+            "input_chunks": 4932,
+            "input_bytes": 238774352,
+            "total_bytes": 838231413
+          },
+          "response_bytes": 167302
+        },
+        {
+          "name": "espoo_mixed_0.30",
+          "repeat": 2,
+          "elapsed_ms": 1026.7877500737086,
+          "status": "complete",
+          "costs": [
+            [
+              26342.14661074486,
+              25868.903442480176
+            ],
+            [
+              25747.289081646246,
+              25311.738055936312
+            ]
+          ],
+          "route_sha256": "02c21b8f86e61df3e1a75eaf5d37fabd37f370f227cc9901a418db49b6d03b25",
+          "phases_ms": {
+            "snap": 3.5364580107852817,
+            "segment_count": 108.02929196506739,
+            "working_estimate": 0.03958307206630707,
+            "chunk_access": 4.015916958451271,
+            "input_chunk_access": 10.139750083908439,
+            "numeric_prepare": 137.90275098290294,
+            "numeric_search": 736.6080420324579,
+            "route_metadata": 19.39920790027827,
+            "render": 5.5096669821068645
+          },
+          "phase_calls": {
+            "snap": 2,
+            "segment_count": 2,
+            "working_estimate": 2,
+            "chunk_access": 2,
+            "input_chunk_access": 2,
+            "numeric_prepare": 2,
+            "numeric_search": 2,
+            "route_metadata": 2,
+            "render": 1
+          },
+          "loaded_attempts": [
+            {
+              "chunks": 1006,
+              "topology_payload_bytes": 63002736,
+              "native_input_bytes": 170024128,
+              "selected_segments": 186315,
+              "preparation_ms": 51.31037510000169,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            },
+            {
+              "chunks": 1644,
+              "topology_payload_bytes": 94620976,
+              "native_input_bytes": 269334904,
+              "selected_segments": 295469,
+              "preparation_ms": 86.58358291722834,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            }
+          ],
+          "expansion_ms": [
+            0.015583005733788013
+          ],
+          "search": {
+            "attempts": [
+              {
+                "bounds_epsg3067": [
+                  365026.5165623742,
+                  6665963.124988654,
+                  383257.0465629337,
+                  6684193.654989214
+                ],
+                "circular": true,
+                "nodes": 146931,
+                "segments": 194722,
+                "reason": "unloaded_connections",
+                "reached_frontier": true,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              },
+              {
+                "bounds_epsg3067": [
+                  358681.5487394742,
+                  6662698.7812711755,
+                  386027.3437403135,
+                  6690044.576272015
+                ],
+                "circular": true,
+                "nodes": 232378,
+                "segments": 310594,
+                "reason": "settled",
+                "reached_frontier": false,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              }
+            ],
+            "retries": 1,
+            "area_limited_reason": null,
+            "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+          },
+          "cache_before": {
+            "graphs": 1,
+            "graph_bytes": 420039460,
+            "merged_indexes": 2,
+            "merged_index_bytes": 71176153,
+            "estimate_bytes": 107024,
+            "working_bytes": 0,
+            "peak_working_bytes": 3100752000,
+            "working_budget_bytes": 8589934592,
+            "chunks": 1644,
+            "chunk_bytes": 179310577,
+            "input_chunks": 4932,
+            "input_bytes": 238774352,
+            "total_bytes": 838231413
+          },
+          "cache_after": {
+            "graphs": 1,
+            "graph_bytes": 420039460,
+            "merged_indexes": 2,
+            "merged_index_bytes": 71176153,
+            "estimate_bytes": 107024,
+            "working_bytes": 0,
+            "peak_working_bytes": 3100752000,
+            "working_budget_bytes": 8589934592,
+            "chunks": 1644,
+            "chunk_bytes": 179310577,
+            "input_chunks": 4932,
+            "input_bytes": 238774352,
+            "total_bytes": 838231413
+          },
+          "response_bytes": 167302
+        },
+        {
+          "name": "espoo_mixed_0.30",
+          "repeat": 3,
+          "elapsed_ms": 1038.3810000494123,
+          "status": "complete",
+          "costs": [
+            [
+              26342.14661074486,
+              25868.903442480176
+            ],
+            [
+              25747.289081646246,
+              25311.738055936312
+            ]
+          ],
+          "route_sha256": "02c21b8f86e61df3e1a75eaf5d37fabd37f370f227cc9901a418db49b6d03b25",
+          "phases_ms": {
+            "snap": 3.5426669055595994,
+            "segment_count": 108.04766707587987,
+            "working_estimate": 0.038665952160954475,
+            "chunk_access": 4.063541884534061,
+            "input_chunk_access": 18.54533306322992,
+            "numeric_prepare": 147.92429213412106,
+            "numeric_search": 738.017417024821,
+            "route_metadata": 19.652832997962832,
+            "render": 5.272874957881868
+          },
+          "phase_calls": {
+            "snap": 2,
+            "segment_count": 2,
+            "working_estimate": 2,
+            "chunk_access": 2,
+            "input_chunk_access": 2,
+            "numeric_prepare": 2,
+            "numeric_search": 2,
+            "route_metadata": 2,
+            "render": 1
+          },
+          "loaded_attempts": [
+            {
+              "chunks": 1006,
+              "topology_payload_bytes": 63002736,
+              "native_input_bytes": 170024128,
+              "selected_segments": 186315,
+              "preparation_ms": 50.750625086948276,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            },
+            {
+              "chunks": 1644,
+              "topology_payload_bytes": 94620976,
+              "native_input_bytes": 269334904,
+              "selected_segments": 295469,
+              "preparation_ms": 97.16395800933242,
+              "phase_calls": {
+                "working_estimate": 1,
+                "chunk_access": 1,
+                "input_chunk_access": 1
+              }
+            }
+          ],
+          "expansion_ms": [
+            0.014082994312047958
+          ],
+          "search": {
+            "attempts": [
+              {
+                "bounds_epsg3067": [
+                  365026.5165623742,
+                  6665963.124988654,
+                  383257.0465629337,
+                  6684193.654989214
+                ],
+                "circular": true,
+                "nodes": 146931,
+                "segments": 194722,
+                "reason": "unloaded_connections",
+                "reached_frontier": true,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              },
+              {
+                "bounds_epsg3067": [
+                  358681.5487394742,
+                  6662698.7812711755,
+                  386027.3437403135,
+                  6690044.576272015
+                ],
+                "circular": true,
+                "nodes": 232378,
+                "segments": 310594,
+                "reason": "settled",
+                "reached_frontier": false,
+                "near_boundary": false,
+                "source_coverage_limited": false
+              }
+            ],
+            "retries": 1,
+            "area_limited_reason": null,
+            "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+          },
+          "cache_before": {
+            "graphs": 1,
+            "graph_bytes": 420039460,
+            "merged_indexes": 2,
+            "merged_index_bytes": 71176153,
+            "estimate_bytes": 107024,
+            "working_bytes": 0,
+            "peak_working_bytes": 3100752000,
+            "working_budget_bytes": 8589934592,
+            "chunks": 1644,
+            "chunk_bytes": 179310577,
+            "input_chunks": 4932,
+            "input_bytes": 238774352,
+            "total_bytes": 838231413
+          },
+          "cache_after": {
+            "graphs": 1,
+            "graph_bytes": 420039460,
+            "merged_indexes": 2,
+            "merged_index_bytes": 71176153,
+            "estimate_bytes": 107024,
+            "working_bytes": 0,
+            "peak_working_bytes": 3100752000,
+            "working_budget_bytes": 8589934592,
+            "chunks": 1644,
+            "chunk_bytes": 179310577,
+            "input_chunks": 4932,
+            "input_bytes": 238774352,
+            "total_bytes": 838231413
+          },
+          "response_bytes": 167302
+        }
+      ],
+      "final_cache": {
+        "graphs": 1,
+        "graph_bytes": 420039460,
+        "merged_indexes": 2,
+        "merged_index_bytes": 71176153,
+        "estimate_bytes": 107024,
+        "working_bytes": 0,
+        "peak_working_bytes": 3100752000,
+        "working_budget_bytes": 8589934592,
+        "chunks": 1644,
+        "chunk_bytes": 179310577,
+        "input_chunks": 4932,
+        "input_bytes": 238774352,
+        "total_bytes": 838231413
+      },
+      "peak_rss_bytes": 762019840,
+      "note": "Fresh worker per area/variant; first sweep repeat=0. Serial edits with retained caches. OS caches uncontrolled. Includes JSON serialization; excludes HTTP/browser. Phase timers overlap and nest. Gaussian guidance and area retries are approximate; larger-window controls provide sampled quality evidence, not an optimality guarantee."
+    }
+  ],
+  "summaries": [
+    {
+      "name": "leppavaara_wide",
+      "old_radius_m": 14908.044852872437,
+      "new_radius_m": 22362.067279308685,
+      "shift_m": 291.18406913428294,
+      "first_expanded_preparation_ms": 2246.1580829694867,
+      "warm_expanded_preparation_ms": 176.3469169382006,
+      "center_computation_ms": 0.12616696767508984,
+      "initial_chunks": 2457,
+      "expanded_chunks": 3233,
+      "added_chunks": 776
+    },
+    {
+      "name": "leppavaara_shorter_wide",
+      "old_radius_m": 13457.091440905351,
+      "new_radius_m": 20185.637161358027,
+      "shift_m": 576.6697263937705,
+      "first_expanded_preparation_ms": 1305.12145801913,
+      "warm_expanded_preparation_ms": 172.91066702455282,
+      "center_computation_ms": 0.16525003593415022,
+      "initial_chunks": 2246,
+      "expanded_chunks": 3046,
+      "added_chunks": 800
+    },
+    {
+      "name": "helsinki",
+      "old_radius_m": 10828.469824088505,
+      "new_radius_m": 16242.704736132757,
+      "shift_m": 2664.7060113941666,
+      "first_expanded_preparation_ms": 1202.8957500588149,
+      "warm_expanded_preparation_ms": 145.15616605058312,
+      "center_computation_ms": 0.055333017371594906,
+      "initial_chunks": 1762,
+      "expanded_chunks": 2383,
+      "added_chunks": 621
+    },
+    {
+      "name": "espoo",
+      "old_radius_m": 9115.26500027976,
+      "new_radius_m": 13672.89750041964,
+      "shift_m": 2206.164869483864,
+      "first_expanded_preparation_ms": 807.143707992509,
+      "warm_expanded_preparation_ms": 87.67754188738763,
+      "center_computation_ms": 0.015583005733788013,
+      "initial_chunks": 1006,
+      "expanded_chunks": 1644,
+      "added_chunks": 638
+    }
+  ],
+  "source_sha256": {
+    "src/runmap/routing/search_region.py": "dea051dc4fc0ab229fa4eb30f2cba5446c27657c4fb91f355b6310ce18746510",
+    "src/runmap/api/sqlite_runs.py": "4eb4422d6ecabe02a9376ec60e554d50d60ea839b984529e7f1c70b27fa6e87b",
+    "src/runmap/api/numeric_runs.py": "fbb3f4e43e014db9111f59cdecaf83fe37d6734017bb07f545ceaa35ee5adcec",
+    "rust/src/native_graph.rs": "b4e655ca955302aede08ca76e4f75c028d6c06a15e167366595d070106b03e21",
+    "web/src/runs.ts": "449a1de9322328bd6811aee1fa5e8a9981f07186e4149c9f11e6da798fdb8c29",
+    "web/src/run-results.ts": "9cee5dfd8aa111b8eb9921a095a90cd53cbf14928ad752b6f052cf4e71fa4e67",
+    "src/runmap/experiments/benchmark_circular_loading.py": "6d7bdc370c31bec0f049ad09457db85632933163cd9dad6b6bfe256e11cacdc4"
+  },
+  "previous_failures": [
+    {
+      "name": "leppavaara_wide",
+      "request": {
+        "dataset_id": "2f8b220e40a1cf1c40b733db19b1be939e7e93ca064e52c3c110f29f824034b5",
+        "mode": "round_trip",
+        "home": {
+          "longitude": 24.795,
+          "latitude": 60.216,
+          "segment_id": null
+        },
+        "turnaround": {
+          "longitude": 25.03,
+          "latitude": 60.25,
+          "segment_id": null
+        },
+        "settings": {
+          "avoidance_ratio": 0.4,
+          "centre_enabled": true,
+          "radius_ratio": 0.15,
+          "transition_ratio": 0.05,
+          "side_strength": 2.0,
+          "reuse_strength": 4.0
+        },
+        "preferences": {
+          "hills": "low",
+          "signals": "low",
+          "busy_roads": "off",
+          "greenery": "off",
+          "environment_greenery": "low",
+          "environment_water": "low",
+          "environment_traffic": "low",
+          "environment_wetland": "off"
+        },
+        "radius_m": 50.0,
+        "surface": "all",
+        "avoid_stairs": true
+      },
+      "status": "area_limited",
+      "elapsed_s": 4.5414937500609085,
+      "search": {
+        "attempts": [
+          {
+            "bounds_epsg3067": [
+              369483.83400775894,
+              6664283.268331719,
+              399299.9237135038,
+              6694099.358037463
+            ],
+            "circular": true,
+            "nodes": 375767,
+            "segments": 519804,
+            "reason": "unloaded_connections",
+            "reached_frontier": true,
+            "near_boundary": false,
+            "source_coverage_limited": false
+          },
+          {
+            "bounds_epsg3067": [
+              354575.7891548865,
+              6649375.223478846,
+              414207.96856637625,
+              6709007.402890336
+            ],
+            "circular": true,
+            "nodes": 0,
+            "segments": 0,
+            "reason": "maximum_area",
+            "reached_frontier": false,
+            "near_boundary": false,
+            "source_coverage_limited": false
+          }
+        ],
+        "retries": 1,
+        "area_limited_reason": "maximum_area",
+        "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+      },
+      "snapped_separation_km": 13.552768048065861
+    },
+    {
+      "name": "leppavaara_shorter_wide",
+      "request": {
+        "dataset_id": "2f8b220e40a1cf1c40b733db19b1be939e7e93ca064e52c3c110f29f824034b5",
+        "mode": "round_trip",
+        "home": {
+          "longitude": 24.795,
+          "latitude": 60.216,
+          "segment_id": null
+        },
+        "turnaround": {
+          "longitude": 25.005,
+          "latitude": 60.25,
+          "segment_id": null
+        },
+        "settings": {
+          "avoidance_ratio": 0.4,
+          "centre_enabled": true,
+          "radius_ratio": 0.15,
+          "transition_ratio": 0.05,
+          "side_strength": 2.0,
+          "reuse_strength": 4.0
+        },
+        "preferences": {
+          "hills": "low",
+          "signals": "low",
+          "busy_roads": "off",
+          "greenery": "off",
+          "environment_greenery": "low",
+          "environment_water": "low",
+          "environment_traffic": "low",
+          "environment_wetland": "off"
+        },
+        "radius_m": 50.0,
+        "surface": "all",
+        "avoid_stairs": true
+      },
+      "status": "area_limited",
+      "elapsed_s": 2.398912166012451,
+      "search": {
+        "attempts": [
+          {
+            "bounds_epsg3067": [
+              370244.60152582376,
+              6665757.9620315125,
+              397158.78440763446,
+              6692672.144913322
+            ],
+            "circular": true,
+            "nodes": 345374,
+            "segments": 478933,
+            "reason": "unloaded_connections",
+            "reached_frontier": true,
+            "near_boundary": false,
+            "source_coverage_limited": false
+          },
+          {
+            "bounds_epsg3067": [
+              356787.5100849184,
+              6652300.870590608,
+              410615.8758485398,
+              6706129.236354227
+            ],
+            "circular": true,
+            "nodes": 0,
+            "segments": 650001,
+            "reason": "maximum_segments",
+            "reached_frontier": false,
+            "near_boundary": false,
+            "source_coverage_limited": false
+          }
+        ],
+        "retries": 1,
+        "area_limited_reason": "maximum_segments",
+        "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+      },
+      "snapped_separation_km": 12.233719491732122
+    }
+  ],
+  "previous_controls": [
+    {
+      "name": "leppavaara_wide",
+      "variant": "old_square",
+      "status": "complete",
+      "elapsed_s": 6.582211999921128,
+      "search": {
+        "attempts": [
+          {
+            "bounds_epsg3067": [
+              374227.302824582,
+              6669026.737148542,
+              394556.4548966808,
+              6689355.88922064
+            ],
+            "circular": false,
+            "nodes": 296021,
+            "segments": 412622,
+            "reason": "unloaded_connections",
+            "reached_frontier": true,
+            "near_boundary": false,
+            "source_coverage_limited": false
+          },
+          {
+            "bounds_epsg3067": [
+              364062.7267885326,
+              6658862.161112493,
+              404721.0309327302,
+              6699520.465256689
+            ],
+            "circular": false,
+            "nodes": 465513,
+            "segments": 635917,
+            "reason": "settled",
+            "reached_frontier": false,
+            "near_boundary": false,
+            "source_coverage_limited": false
+          }
+        ],
+        "retries": 1,
+        "area_limited_reason": null,
+        "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+      },
+      "costs": [
+        [
+          44989.72587352828,
+          50224.63246376413
+        ],
+        [
+          50456.87403249433,
+          45488.8701355655
+        ]
+      ]
+    },
+    {
+      "name": "leppavaara_wide",
+      "variant": "intermediate_disk",
+      "status": "area_limited",
+      "elapsed_s": 2.7363931249128655,
+      "search": {
+        "attempts": [
+          {
+            "bounds_epsg3067": [
+              365756.8227945408,
+              6660556.257118501,
+              403026.93492672197,
+              6697826.369250681
+            ],
+            "circular": true,
+            "nodes": 432468,
+            "segments": 593681,
+            "reason": "unloaded_connections",
+            "reached_frontier": true,
+            "near_boundary": false,
+            "source_coverage_limited": false
+          },
+          {
+            "bounds_epsg3067": [
+              347121.7667284502,
+              6641921.2010524105,
+              421661.99099281256,
+              6716461.4253167715
+            ],
+            "circular": true,
+            "nodes": 0,
+            "segments": 0,
+            "reason": "maximum_area",
+            "reached_frontier": false,
+            "near_boundary": false,
+            "source_coverage_limited": false
+          }
+        ],
+        "retries": 1,
+        "area_limited_reason": "maximum_area",
+        "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+      },
+      "costs": []
+    },
+    {
+      "name": "leppavaara_shorter_wide",
+      "variant": "old_square",
+      "status": "complete",
+      "elapsed_s": 4.2297904579900205,
+      "search": {
+        "attempts": [
+          {
+            "bounds_epsg3067": [
+              374526.40334793,
+              6670039.763853618,
+              392876.9825855282,
+              6688390.343091217
+            ],
+            "circular": false,
+            "nodes": 266734,
+            "segments": 371395,
+            "reason": "unloaded_connections",
+            "reached_frontier": true,
+            "near_boundary": false,
+            "source_coverage_limited": false
+          },
+          {
+            "bounds_epsg3067": [
+              365351.1137291309,
+              6660864.4742348185,
+              402052.27220432734,
+              6697565.632710016
+            ],
+            "circular": false,
+            "nodes": 450169,
+            "segments": 616107,
+            "reason": "settled",
+            "reached_frontier": false,
+            "near_boundary": false,
+            "source_coverage_limited": false
+          }
+        ],
+        "retries": 1,
+        "area_limited_reason": null,
+        "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+      },
+      "costs": [
+        [
+          40322.14091745219,
+          47065.55256446168
+        ],
+        [
+          47767.645962878756,
+          40434.02799434583
+        ]
+      ]
+    },
+    {
+      "name": "leppavaara_shorter_wide",
+      "variant": "intermediate_disk",
+      "status": "area_limited",
+      "elapsed_s": 2.6473812500480562,
+      "search": {
+        "attempts": [
+          {
+            "bounds_epsg3067": [
+              366880.3286655974,
+              6662393.689171285,
+              400523.0572678608,
+              6696036.417773549
+            ],
+            "circular": true,
+            "nodes": 407726,
+            "segments": 561417,
+            "reason": "unloaded_connections",
+            "reached_frontier": true,
+            "near_boundary": false,
+            "source_coverage_limited": false
+          },
+          {
+            "bounds_epsg3067": [
+              350058.96436446573,
+              6645572.324870153,
+              417344.4215689925,
+              6712857.7820746815
+            ],
+            "circular": true,
+            "nodes": 0,
+            "segments": 0,
+            "reason": "maximum_area",
+            "reached_frontier": false,
+            "near_boundary": false,
+            "source_coverage_limited": false
+          }
+        ],
+        "retries": 1,
+        "area_limited_reason": "maximum_area",
+        "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+      },
+      "costs": []
+    },
+    {
+      "name": "leppavaara_wide",
+      "variant": "disk_1_5_of_default_radius",
+      "status": "complete",
+      "elapsed_s": 3.6900437499862164,
+      "search": {
+        "attempts": [
+          {
+            "bounds_epsg3067": [
+              362029.8115813227,
+              6656829.245905282,
+              406753.94613994006,
+              6701553.3804639
+            ],
+            "circular": true,
+            "nodes": 464048,
+            "segments": 634101,
+            "reason": "settled",
+            "reached_frontier": false,
+            "near_boundary": false,
+            "source_coverage_limited": false
+          }
+        ],
+        "retries": 0,
+        "area_limited_reason": null,
+        "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+      },
+      "costs": [
+        [
+          44989.72587352828,
+          50224.63246376413
+        ],
+        [
+          50456.87403249433,
+          45488.8701355655
+        ]
+      ]
+    },
+    {
+      "name": "leppavaara_shorter_wide",
+      "variant": "disk_1_5_of_default_radius",
+      "status": "complete",
+      "elapsed_s": 3.2323727919720113,
+      "search": {
+        "attempts": [
+          {
+            "bounds_epsg3067": [
+              363516.0558053711,
+              6659029.416311059,
+              403887.33012808714,
+              6699400.690633776
+            ],
+            "circular": true,
+            "nodes": 446831,
+            "segments": 612203,
+            "reason": "settled",
+            "reached_frontier": false,
+            "near_boundary": false,
+            "source_coverage_limited": false
+          }
+        ],
+        "retries": 0,
+        "area_limited_reason": null,
+        "optimality_note": "Boundary expansion is heuristic; a better route outside the loaded area can remain undetected."
+      },
+      "costs": [
+        [
+          40322.14091745219,
+          47065.55256446168
+        ],
+        [
+          47767.645962878756,
+          40434.02799434583
+        ]
+      ]
+    }
+  ],
+  "checks": {
+    "complete_cost_matching_requests": 27,
+    "containment_and_shift_limits": true,
+    "first_expansion_reads_only_added_chunks": true,
+    "repeated_expansion_payload_reads": 0,
+    "python_tests": 593,
+    "python_subtests": 808,
+    "python_skipped": 1,
+    "web_tests": 42,
+    "rust_tests": 29,
+    "web_build": true,
+    "clippy": true
+  }
+}

@@ -118,11 +118,28 @@ pub fn chunk_index_bytes(index: &ChunkIndex) -> usize {
         + index.lengths.capacity() * std::mem::size_of::<Option<f64>>()
 }
 
-fn selected_segment(chunk: &Chunk<'_>, segment: usize, bounds: Option<Bounds>) -> bool {
+fn selected_segment(
+    chunk: &Chunk<'_>,
+    segment: usize,
+    bounds: Option<Bounds>,
+    circular: bool,
+) -> bool {
     let Some((west, south, east, north)) = bounds else {
         return true;
     };
     let boxes = chunk.columns[SEGMENT_BOUNDS];
+    if circular {
+        let x = (west + east) / 2.0;
+        let y = (south + north) / 2.0;
+        let dx = (boxes.float(segment * 4) - x)
+            .max(0.0)
+            .max(x - boxes.float(segment * 4 + 2));
+        let dy = (boxes.float(segment * 4 + 1) - y)
+            .max(0.0)
+            .max(y - boxes.float(segment * 4 + 3));
+        let radius = (east - west) / 2.0;
+        return dx * dx + dy * dy <= radius * radius;
+    }
     boxes.float(segment * 4) <= east
         && boxes.float(segment * 4 + 2) >= west
         && boxes.float(segment * 4 + 1) <= north
@@ -240,20 +257,21 @@ fn register_segments(
         }
         connections.lengths.push(vec![None; chunk.counts.segments]);
     }
-    select_segments(graph, chunks, bounds)
+    select_segments(graph, chunks, bounds, false)
 }
 
 fn select_segments(
     graph: &mut GraphIndex,
     chunks: &[Chunk<'_>],
     bounds: Option<Bounds>,
+    circular: bool,
 ) -> Result<(), RoutingError> {
     let mut incidence = vec![0i64; graph.node_ids.len()];
     for (c, chunk) in chunks.iter().enumerate() {
         let mut selected = Vec::with_capacity(chunk.counts.segments);
         for segment in 0..chunk.counts.segments {
             crate::chunk_search::check_deadline(None)?;
-            let active = selected_segment(chunk, segment, bounds);
+            let active = selected_segment(chunk, segment, bounds, circular);
             selected.push(active);
             if active {
                 for direction in 0..2 {
@@ -284,14 +302,32 @@ pub fn reselect(
     chunks: &[Chunk<'_>],
     bounds: Option<Bounds>,
 ) -> Result<GraphIndex, RoutingError> {
+    reselect_region(graph, chunks, bounds, false)
+}
+
+pub fn reselect_region(
+    graph: &GraphIndex,
+    chunks: &[Chunk<'_>],
+    bounds: Option<Bounds>,
+    circular: bool,
+) -> Result<GraphIndex, RoutingError> {
     validate_bounds(bounds)?;
+    if circular
+        && !bounds.is_some_and(|(w, s, e, n)| {
+            e > w && ((e - w) - (n - s)).abs() <= 1e-6_f64.max((e - w).abs() * 1e-12)
+        })
+    {
+        return Err(RoutingError::Invalid(
+            "Circular selection requires square bounds",
+        ));
+    }
     let mut selection = GraphIndex {
         connections: Arc::clone(&graph.connections),
         selected: Vec::new(),
         frontier: Vec::new(),
         active: Vec::new(),
     };
-    select_segments(&mut selection, chunks, bounds)?;
+    select_segments(&mut selection, chunks, bounds, circular)?;
     Ok(selection)
 }
 

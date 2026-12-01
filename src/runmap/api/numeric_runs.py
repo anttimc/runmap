@@ -1,6 +1,7 @@
 """Assemble API route geometry and diagnostics from native traversal results."""
 
 from collections import defaultdict
+from collections.abc import Iterator
 from dataclasses import dataclass, replace
 import json
 import math
@@ -74,7 +75,14 @@ def load_route_segments(connection: sqlite3.Connection, result: NumericRunResult
 
 
 def route_near_boundary(segments: RouteSegments, result: NumericRunResult, snaps: tuple[Snap, Snap],
-                        bounds: Bounds, margin: float) -> bool:
+                        bounds: Bounds, margin: float, *, circular: bool = False) -> bool:
+    return next(route_boundary_points(segments, result, snaps, bounds, margin, circular=circular), None) is not None
+
+
+def route_boundary_points(segments: RouteSegments, result: NumericRunResult, snaps: tuple[Snap, Snap],
+                          bounds: Bounds, margin: float, *, circular: bool = False
+                          ) -> Iterator[tuple[float, float]]:
+    """Use traversed endpoint spans when locating pressure near a query edge."""
     west, south, east, north = bounds
     spans = {(int(n), float(a), float(b)) for c in result.candidates for p in c.legs
              for n, a, b in zip(p.segment_ids, p.start_m, p.end_m)}
@@ -83,10 +91,12 @@ def route_near_boundary(segments: RouteSegments, result: NumericRunResult, snaps
         points = segments.projected[number]
         if min(a, b) > 1e-7 or max(a, b) < segment["length_m"] - 1e-7:
             points = projected_points(_coordinates(segment, points, a, b, snaps))
-        if any(x <= west + margin or x >= east - margin or y <= south + margin or y >= north - margin
-               for x, y in points):
-            return True
-    return False
+        if circular:
+            x, y = (west + east) / 2, (south + north) / 2
+            yield from ((a, b) for a, b in points if math.hypot(a-x, b-y) >= (east-west)/2-margin)
+        else:
+            yield from ((x, y) for x, y in points
+                        if x <= west + margin or x >= east - margin or y <= south + margin or y >= north - margin)
 
 
 def _coordinates(segment: Segment, points: list[tuple[float, float]], a: float, b: float,

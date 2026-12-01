@@ -1,5 +1,17 @@
 # Historical documentation
 
+The [2026-12-01 directed expansion follow-up](history/2026-12-01-directed-expansion.md)
+records smaller shifted disks, specific UI limit messages, previously failing
+wide loops, and per-attempt preparation/read measurements.
+
+The [2026-12-01 circular loading trial](history/2026-12-01-circular-loading.md)
+compares larger disks with square windows at 1 GiB retention, including stronger
+center penalties, area-limit failures, larger-window controls, and process memory.
+
+The [2026-11-30 routing retention experiment](history/2026-11-30-routing-retention.md)
+compares 128 MiB, 512 MiB, and 1 GiB caches across repeated center-penalty edits
+on three mixed-preference routes, including payload reads and process memory.
+
 The [2026-11-30 Gaussian search footprints](history/2026-11-30-gaussian-search-footprints.md)
 compare examined segments, loaded-window retries, and cumulative search work for
 three large loop cases, including the work omitted from final-attempt leg counts.
@@ -41,6 +53,10 @@ construction, goal-radius selection losses, and isolated native lookup timings.
 The [2026-11-30 Gaussian table experiment](history/2026-11-30-gaussian-tables.md)
 records exploratory continuous distance fields, radius–cosine tables, and
 resolution/domain checks. These numerical samples are not certified lower bounds.
+
+The [2026-11-27 landmark experiment](history/2026-11-27-landmark-routing.md)
+records the opt-in directed distance-only ALT prototype, conservative float32
+tables, nested 8/16/32 comparisons, and same-graph correctness checks.
 
 The [2026-11-26 coordinated-loading follow-up](history/2026-11-26-routing-coordination.md)
 records shared connection/channel indexes, independent coalesced loads, working

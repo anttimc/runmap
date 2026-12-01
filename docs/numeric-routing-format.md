@@ -75,6 +75,20 @@ records. It does not build a dense regional graph. Consumers must filter
 `segment_bounds` for exact window membership; candidate chunks may include other
 segments. This conservative candidate behavior retains long crossing segments.
 
+Numeric run planning first queries its disk's square envelope
+through the same R-tree, then tests chunk envelopes against the disk before
+reading payloads. Rust applies the corresponding segment-envelope test before
+computing active nodes and unloaded frontiers. Entire intersecting segments are
+retained, including those with both endpoints outside the disk; envelopes can
+still produce false positives. No artifact rebuild or new chunk footprint is
+required. The default disk radius is 1.1 times snapped endpoint separation.
+Exploration and reference routing retain their square windows. Graph cache identities
+distinguish circular and square selections; merged connections remain reusable
+for identical chunk sets. Packed input channels follow the selected chunk set.
+Native node-position lookup returns only requested active frontier nodes for
+directed disk expansion, without exporting a regional node-coordinate array.
+See [trial commands](development.md#circular-loading-trial).
+
 `iter_numeric_payloads` supplies the same immutable bytes directly to Rust,
 avoiding the intermediate NumPy descriptors when a native graph is loaded.
 
@@ -419,6 +433,46 @@ approximately 32–38 ms. The first fixed working set, including snapping,
 preparation, and initial native run, took approximately 122–224 ms. These are
 primitive measurements, exclude HTTP rendering/serialization and automatic
 window expansion, and do not establish a complete 100 ms request guarantee.
+
+## Experimental landmark artifact
+
+The opt-in distance-only ALT experiment publishes a separate directory; it does
+not change the numeric database format or enable landmarks in normal API routing.
+See [selection and runtime boundaries](routing-scalability.md#landmark-experiment)
+and [preparation/comparison commands](development.md#landmark-routing-experiment).
+
+The `directed-relaxed-distance-f32-v1` artifact contains:
+
+| File | Contract |
+| --- | --- |
+| `manifest.json` | Model/selection identifiers, source identity, node/landmark counts, ordered landmark global IDs, per-landmark directional preprocessing error allowances, preparation duration, and file byte sizes/SHA-256 checksums |
+| `node-ids.npy` | Sorted unique nonnegative global node IDs, little-endian int64, shape `(nodes,)` |
+| `distances.npy` | Little-endian float32, C order, shape `(nodes, landmarks, 2)`; direction 0 is landmark-to-node and direction 1 is node-to-landmark |
+
+NumPy files contain no pickled objects. Positive infinity means unreachable;
+negative, NaN, and finite values above half the float32 maximum are rejected.
+Landmark count is 1–32. Preparation uses float64 Dijkstra distances over the full
+relaxed network, rounds tables to float32, and publishes the directory atomically.
+The source SHA-256 covers sorted numeric metadata and ordered chunk
+`(number, sha256, byte_size)` records. Preparation verifies each source payload;
+runtime checks source identity and both complete file checksums before mapping.
+
+The reader selects a nested landmark prefix and copies rows in the native graph's
+global-node order. Subset comparisons share the same maximum-size artifact, so
+file size and startup checksum work stay fixed while attached bytes and evaluated
+bounds vary. A separate attachment budget accounts conservatively for
+selection, serialization, native copying, and index temporaries. Runtime maps the
+full files read-only; OS page residency is outside that budget. There is no
+production cache or admission integration for these experimental tables.
+
+Bounds use float64 arithmetic with intervals expanded to adjacent float32 values,
+directional preprocessing error allowances, and arithmetic margins. The
+preprocessing allowance enlarges the standard accumulated-addition error bound
+using node count and the largest finite landmark distance. Preparation rejects
+graphs outside its supported numeric range. Interval subtraction uses the
+minuend's lower and subtrahend's upper endpoint. Split endpoint connections extend
+intervals conservatively, unreachable terms are skipped, and search supports
+reopening improved states. Route costs retain their existing precision.
 
 ## Embedded Gaussian guidance table
 

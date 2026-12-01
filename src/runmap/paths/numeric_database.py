@@ -13,6 +13,7 @@ from typing import cast
 
 from runmap.paths.database import NetworkMetadata, _validate_bounds, network_metadata, open_network_database
 from runmap.paths.graph_chunks import TopologyChunk
+from runmap.routing.search_region import DISK_BOX_SQL, disk_parameters
 from runmap.paths.numeric_format import FORMAT_VERSION, NumericChunk, decode_numeric_chunk, encode_numeric_chunk
 from runmap.paths.numeric_preparation import prepare_numeric_chunk
 from runmap.paths.numeric_hills import separate_hill_intervals
@@ -191,15 +192,13 @@ def open_numeric_database(path: Path, cache_kib: int = 16384, *, check_same_thre
 
 
 def iter_numeric_payloads(connection: sqlite3.Connection, bounds: Bounds, *,
-                          verify_checksums: bool = False) -> Iterator[NumericPayload]:
-    """Supply immutable bytes directly to native traversal without NumPy wrappers."""
-    _validate_bounds(bounds)
-    west, south, east, north = bounds
+                          verify_checksums: bool = False, circular: bool = False) -> Iterator[NumericPayload]:
+    """Fetch only selected envelopes, before materializing their payloads."""
+    predicate, parameters = _numeric_selection(bounds, circular)
     rows = connection.execute("""
         SELECT c.number, c.payload, c.sha256, c.byte_size
         FROM chunk_bounds b JOIN numeric_chunks c ON c.number = b.number
-        WHERE b.west <= ? AND b.east >= ? AND b.south <= ? AND b.north >= ? ORDER BY c.number
-    """, (east, west, north, south))
+        WHERE """ + predicate + " ORDER BY c.number", parameters)
     for number, payload, checksum, byte_size in rows:
         if byte_size != len(payload):
             raise ValueError("Numeric chunk byte count mismatch")
@@ -208,14 +207,23 @@ def iter_numeric_payloads(connection: sqlite3.Connection, bounds: Bounds, *,
         yield NumericPayload(number, byte_size, payload)
 
 
-def numeric_chunk_ids(connection: sqlite3.Connection, bounds: Bounds) -> tuple[int, ...]:
+def numeric_chunk_ids(connection: sqlite3.Connection, bounds: Bounds, *,
+                      circular: bool = False) -> tuple[int, ...]:
     """Select chunk identities without fetching already resident payloads."""
+    predicate, parameters = _numeric_selection(bounds, circular)
+    return tuple(row[0] for row in connection.execute(
+        "SELECT number FROM chunk_bounds WHERE " + predicate + " ORDER BY number", parameters))
+
+
+def _numeric_selection(bounds: Bounds, circular: bool) -> tuple[str, dict[str, float]]:
     _validate_bounds(bounds)
     west, south, east, north = bounds
-    return tuple(row[0] for row in connection.execute("""
-        SELECT number FROM chunk_bounds
-        WHERE west <= ? AND east >= ? AND south <= ? AND north >= ? ORDER BY number
-    """, (east, west, north, south)))
+    parameters = dict(west=west, south=south, east=east, north=north)
+    predicate = "west <= :east AND east >= :west AND south <= :north AND north >= :south"
+    if circular:
+        parameters.update(disk_parameters(bounds))
+        predicate += " AND (" + DISK_BOX_SQL + ")"
+    return predicate, parameters
 
 
 def read_numeric_payload(connection: sqlite3.Connection, number: int, *,

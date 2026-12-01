@@ -435,6 +435,8 @@ fn graph_from_chunks(
         input_owners: Vec::new(),
         bounds,
         input_bounds: bounds,
+        circular: false,
+        input_circular: false,
         landmarks: None,
     })
 }
@@ -451,15 +453,18 @@ pub struct NumericGraph {
     input_owners: Vec<Arc<InputChunk>>,
     bounds: Option<Bounds>,
     input_bounds: Option<Bounds>,
+    circular: bool,
+    input_circular: bool,
 }
 
 #[pymethods]
 impl NumericGraph {
-    #[pyo3(signature = (bounds, *, timeout_seconds=None))]
+    #[pyo3(signature = (bounds, *, circular=false, timeout_seconds=None))]
     fn reselect(
         &self,
         py: Python<'_>,
         bounds: Option<Bounds>,
+        circular: bool,
         timeout_seconds: Option<f64>,
     ) -> PyResult<Self> {
         if (!self.input_owners.is_empty() || self.environment.is_some() || self.signals.is_some())
@@ -471,15 +476,29 @@ impl NumericGraph {
                 "Reselection exceeds prepared input coverage",
             ));
         }
+        if self.input_circular
+            && self.input_bounds.is_some_and(|old| {
+                !circular
+                    || bounds.is_none_or(|new| {
+                        let offset = (((new.0 + new.2) - (old.0 + old.2)) / 2.0)
+                            .hypot(((new.1 + new.3) - (old.1 + old.3)) / 2.0);
+                        offset + (new.2 - new.0) / 2.0 > (old.2 - old.0) / 2.0
+                    })
+            })
+        {
+            return Err(PyValueError::new_err(
+                "Reselection exceeds prepared circular input coverage",
+            ));
+        }
         let end = deadline(timeout_seconds)?;
         let chunks = views(py, &self.owners)?;
         let graph = py
             .detach(|| {
                 check_deadline(end)?;
-                let graph = if bounds == self.bounds {
+                let graph = if bounds == self.bounds && circular == self.circular {
                     self.graph.clone()
                 } else {
-                    chunk_graph::reselect(&self.graph, &chunks, bounds)?
+                    chunk_graph::reselect_region(&self.graph, &chunks, bounds, circular)?
                 };
                 check_deadline(end)?;
                 Ok::<_, RoutingError>(graph)
@@ -495,6 +514,8 @@ impl NumericGraph {
             input_owners: self.input_owners.clone(),
             bounds,
             input_bounds: self.input_bounds,
+            circular,
+            input_circular: self.input_circular,
             landmarks: self.landmarks.clone(),
         })
     }
@@ -595,6 +616,7 @@ impl NumericGraph {
         }
         self.input_owners = owners;
         self.input_bounds = if full_chunks { None } else { self.bounds };
+        self.input_circular = !full_chunks && self.circular;
         Ok(())
     }
 
@@ -654,6 +676,17 @@ impl NumericGraph {
     #[getter]
     fn node_count(&self) -> usize {
         self.graph.active.iter().filter(|v| **v).count()
+    }
+
+    fn node_points(&self, node_ids: Vec<i64>) -> PyResult<Vec<(f64, f64)>> {
+        node_ids
+            .into_iter()
+            .map(|id| {
+                chunk_graph::find_node(&self.graph, id)
+                    .map(|index| self.graph.points[index])
+                    .map_err(routing_error)
+            })
+            .collect()
     }
 
     #[getter]
@@ -771,6 +804,7 @@ impl NumericGraph {
         }
         self.signals = Some(Arc::new(data));
         self.input_bounds = self.bounds;
+        self.input_circular = self.circular;
         Ok(())
     }
 
@@ -802,6 +836,7 @@ impl NumericGraph {
         validate_environment_graph(&self.graph, &chunks, &intervals)?;
         self.environment = Some(Arc::new(intervals));
         self.input_bounds = self.bounds;
+        self.input_circular = self.circular;
         Ok(())
     }
 
