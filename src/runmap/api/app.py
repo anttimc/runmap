@@ -101,8 +101,8 @@ async def lifespan(application):
         application.state.run_limits = RunAreaLimits(
             circular=defaults.circular,
             initial_distance_factor=defaults.initial_distance_factor,
-            max_area_km2=float(os.environ.get("RUNMAP_RUN_MAX_AREA_KM2", 2500)),
-            max_segments=int(os.environ.get("RUNMAP_RUN_MAX_SEGMENTS", 650000)),
+            max_area_km2=float(os.environ.get("RUNMAP_RUN_MAX_AREA_KM2", defaults.max_area_km2)),
+            max_segments=int(os.environ.get("RUNMAP_RUN_MAX_SEGMENTS", defaults.max_segments)),
             max_retries=int(os.environ.get("RUNMAP_RUN_MAX_RETRIES", 5)),
             minimum_dimension_m=float(os.environ.get("RUNMAP_RUN_MIN_DIMENSION_M", 1000)),
             boundary_margin_m=float(os.environ.get("RUNMAP_RUN_BOUNDARY_MARGIN_M", 100)))

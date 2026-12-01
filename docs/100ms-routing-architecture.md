@@ -143,7 +143,7 @@ measures the later 40 km workload after removing duplicated hill storage and
 restoring packed-hill edit performance. It does not establish browser acceptance
 of the one-second target. The observations below retain their original context.
 
-The API segment cap is now 650,000, with five retries, a 2,500 km² window
+These observations used a 650,000-segment cap, five retries, a 2,500 km² window
 limit, and the existing 15-second deadline. A request from `(24.795, 60.216)`
 to `(24.96, 60.25)` completed after windows of 96,953, 303,738, and 550,897
 segments, with hills off and default shape settings. The two candidate runs

@@ -962,8 +962,8 @@ authorization layer; do not expose a deployment containing private coverage.
 | `RUNMAP_NUMERIC_CACHE_BYTES` | 1,073,741,824 accounted bytes (1 GiB) of retained numeric working sets per process |
 | `RUNMAP_ROUTING_HEURISTIC` | `gaussian_approximate` (default) or `baseline` queue guidance for numeric target searches |
 | `RUNMAP_RUN_DEADLINE` | 15 seconds per planner request |
-| `RUNMAP_RUN_MAX_AREA_KM2` | 2,500 km² maximum run-planning query area |
-| `RUNMAP_RUN_MAX_SEGMENTS` | 650,000 complete candidate segments per planning query |
+| `RUNMAP_RUN_MAX_AREA_KM2` | 5,000 km² maximum run-planning query area |
+| `RUNMAP_RUN_MAX_SEGMENTS` | 750,000 complete candidate segments per planning query |
 | `RUNMAP_RUN_MAX_RETRIES` | 5 retries; numeric disks grow radius by 1.5× and shift toward boundary pressure; reference squares double both dimensions |
 | `RUNMAP_RUN_MIN_DIMENSION_M` | 1,000 m minimum initial disk diameter, or reference box width/height |
 | `RUNMAP_RUN_BOUNDARY_MARGIN_M` | 100 m minimum candidate proximity band; also at least 5% of the disk diameter or shorter reference box dimension |

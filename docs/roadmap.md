@@ -156,6 +156,9 @@ Other remaining work:
   frontier clusters and source-coverage edges. Evaluate reuse of the last
   successful area so settings edits avoid repeated retries. Confirm browser
   latency and concurrent-worker memory under the new defaults.
+  The local runner accepted longer routes with the raised 5,000 km² /
+  750,000-source-segment planning defaults on 2026-12-01; recorded latency and
+  memory checks remain open.
 - Reduce cold zoomed-out tile preparation; evaluate compact display chunks using
   complete browser tile-set timings. Preserve inspection, coverage, policy flags,
   and distance boundaries; see [existing measurements](archive/history/52-distance-tiles.md).

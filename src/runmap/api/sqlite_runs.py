@@ -38,8 +38,8 @@ from runmap.routing.types import Bounds
 
 @dataclass(frozen=True)
 class RunAreaLimits:
-    max_area_km2: float = 2500
-    max_segments: int = 650000
+    max_area_km2: float = 5000
+    max_segments: int = 750000
     max_retries: int = 5
     minimum_dimension_m: float = 1000
     boundary_margin_m: float = 100
