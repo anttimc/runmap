@@ -1,12 +1,20 @@
 # Mixtures of polynomial loop-length regressions
 
+This offline model combines local polynomial estimates of physical loop length.
+Start with [inputs](#inputs-and-polynomial-experts) and
+[predictions](#soft-and-hard-predictions), then use
+[MAP EM](#bayesian-formulation-and-map-em) for the implemented fit.
+[GP uncertainty and adaptive sampling](#gaussian-process-interpretation-and-adaptive-sampling)
+are proposed extensions. This mixture is not the main map's runtime cubic
+turnaround estimator.
+
 The first MAP implementation is available through the
-[development command](../development.md#loop-length-map-mixtures).
+[development command](../development/loop-experiments.md#loop-length-map-mixtures).
 The adaptive sampling and posterior uncertainty extensions below remain proposed.
 The model extends the [polynomial baseline experiment](../archive/history/55-loop-length-baselines.md)
 with several local polynomial experts and an input-dependent regime selector.
 Existing fitting commands and validation contracts are documented in
-[development](../development.md#loop-length-baseline-fits).
+[development](../development/loop-experiments.md#loop-length-baseline-fits).
 
 ## Inputs and polynomial experts
 

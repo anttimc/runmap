@@ -5,7 +5,7 @@ eligible shape settings, with geometric/ALT fallback. Set
 `RUNMAP_ROUTING_HEURISTIC=baseline` to select baseline guidance; this is not a
 request field. Approximate mode preserves routing constraints and
 cost reporting but can return a higher-cost feasible path. See
-[configuration](../development.md#native-gaussian-guidance).
+[configuration](../development/numeric-routing.md#native-gaussian-guidance).
 
 The [glossary](../glossary.md) explains traversals, chainage, snapshots, and other
 terms used in request and response descriptions.
@@ -165,7 +165,7 @@ filtered against that disk, boundary proximity is radial, and admission uses its
 area. The reference SQLite fallback retains square windows with side 1.5 times
 endpoint separation and box doubling. Programmatic `RunAreaLimits` can override
 selection; geometry is not an HTTP request option. See
-[loading configuration](../development.md#circular-loading-trial).
+[loading configuration](../development/numeric-routing.md#circular-loading-trial).
 
 Expansion is heuristic: a better route outside the loaded area can remain
 undetected. Run metadata reports attempted bounds, counts, retry reasons, frontier
@@ -187,7 +187,7 @@ Dataset services own read-only database connections and shared immutable numeric
 working sets. Searches own endpoint overlays, traversal state, cost context, and
 prepared partial-segment hill inputs. Endpoints describe locations only.
 Hills, environment fields, and signals share the
-[prepared input boundary](../architecture.md#prepared-routing-inputs).
+[prepared input boundary](routing-runtime.md#prepared-routing-inputs).
 Numeric working sets are cached by bounds and loaded channel presence;
 different bounds also reuse resident immutable chunks and their validated native
 topology through the same dataset service's shared graph store. With the optional
@@ -232,7 +232,7 @@ two executing and two waiting requests per process. An independent conservative
 working-memory allowance is reserved before loading and remains leased through
 search. Oversized areas return `area_limited` with `working_memory` as their
 search reason; waits for capacity can return `deadline`. See
-[configuration and accounting](../development.md#export-a-sqlite-network-dataset).
+[configuration and accounting](../development/numeric-routing.md#export-numeric-routing-and-packed-inputs).
 One planning deadline spans HTTP admission, snapping, connection waits, loading,
 retries, and search. The response's `elapsed_s` measures worker execution and
 excludes admission time. Native graph construction

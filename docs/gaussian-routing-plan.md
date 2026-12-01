@@ -53,7 +53,7 @@ Python planner and native target API default to `gaussian_approximate`; use
 back to baseline. No technical controls were added to the map UI. See the maintained
 [behavior](reference/routing-mathematics.md#native-approximate-gaussian-guidance),
 [binary contract](numeric-routing-format.md#embedded-gaussian-guidance-table),
-and [commands](development.md#native-gaussian-guidance).
+and [commands](development/numeric-routing.md#native-gaussian-guidance).
 
 The approximate policy uses the raw numerical Cartesian field, without the
 prototype's global multiplier, source offset, boundary-distance cap, or rigorous

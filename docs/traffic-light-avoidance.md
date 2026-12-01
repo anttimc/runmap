@@ -9,7 +9,7 @@ Routing counts prepared crossing steps, not simply signal points on the map.
 A gate records a crossing along a segment; a movement records a crossing when
 turning from one segment to another. The [glossary](glossary.md) explains these
 terms, including stages, passages, and unresolved evidence. [Usage](guide.md#traffic-light-avoidance),
-[preparation](development.md#prepare-traffic-light-passages),
+[preparation](development/data-preparation.md#prepare-traffic-light-passages),
 [storage](reference/prepared-data.md#traffic-light-sidecar), and
 [routing mathematics](reference/routing-mathematics.md#traffic-light-passages)
 cover the detailed rules. Remaining calibration, field review, and

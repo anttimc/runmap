@@ -243,7 +243,7 @@ requests but do not make preparation fast.
 ## Required storage and runtime
 
 The storage and search design below is mostly implemented. The
-[architecture](architecture.md#routing-backend-boundaries) describes current
+[architecture](reference/routing-runtime.md#routing-backend-boundaries) describes current
 ownership and loading; the [roadmap](roadmap.md#next-routing-responsiveness-and-scaling)
 lists remaining work.
 

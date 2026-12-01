@@ -9,16 +9,23 @@ and optional native/reference routing consumption are implemented. Public
 preference controls are implemented, and the local runner accepted environment
 route planning and the preference UI on 2026-11-06. Recorded regional calibration
 and performance benchmarks remain follow-up validation.
-Updated 2026-11-06.
+Current/planned boundary reviewed 2026-12-01; dated acceptance above is retained.
 
-The [source inspection map](guide.md#environment-source-inspection) and
-[four raster layers](guide.md#experimental-environment-rasters) are implemented
+Read [field meanings](#spatial-meaning-and-overlapping-outputs) and
+[routing integration](#track-1-routing-application-layers-and-segment-projection)
+for delivered behavior. [Road-noise learning](#track-2-osm-only-road-noise-prediction)
+remains proposed. Commands live in [environment setup](development/environment.md);
+the [cost reference](reference/routing-mathematics.md#prepared-environment-cost-function)
+owns the implemented formula.
+
+The [source inspection map](reference/environment-inspection.md#environment-source-inspection) and
+[four raster layers](reference/environment-inspection.md#experimental-environment-rasters) are implemented
 for the Leppävaara pilot. The current greenery, water, traffic-exposure, and
-wetland layers are sufficient to start application integration, with focused
+wetland layers supply the current application integration, with focused
 fixes as needed. A manual OSM-validation or location-labeling campaign is not
 part of the plan and is not a prerequisite for routing integration.
 
-This document owns the proposed design for two independent development tracks;
+This document owns current field meanings and the separate proposed learning track;
 the [roadmap](roadmap.md#planned-environment-preferences-experiment) owns their
 outstanding work and acceptance criteria. Existing capabilities remain in the
 [guide](guide.md).
@@ -34,16 +41,15 @@ calibrated real-world noise.
 
 1. **Routing application integration:** the main routing map displays the
    rasters through tiled delivery, and an offline join projects their values
-   onto physical route segments. Next connect that join to routing and design
-   the cost structure and preference-weighting UI.
+   onto physical route segments. Routing costs and preference controls consume
+   that join. Saved-route calibration and performance validation remain open.
 2. **Road-noise learning:** predict municipal road-noise maps from OSM inputs
    only. First fit the existing road-exposure model's road-class weights to the
    reference data, then compare gradient boosting and neural networks.
 
-Routing integration can proceed with the current baseline independently of the
-learning experiment. Main-map exploration, segment projection, and routing costs
-are the next priority; road-noise learning follows later. Existing-feature
-validation is deferred in the roadmap and does not block this integration.
+Routing integration uses the current baseline independently of the learning
+experiment. Main-map exploration, segment projection, and routing costs are
+implemented; their remaining validation is tracked in the roadmap.
 Greenery, water proximity, and wetlands remain geometric
 OSM-derived layers; learning missing woodland or collecting manual labels for
 all four fields is outside the current scope. A successful noise model can later
@@ -117,7 +123,12 @@ The user's source-map review identified these requirements before field generati
 Keep raw OSM tags unchanged. Version these interpretation rules separately from
 acquisition, and show which source and rule contributed to each derived field.
 
-## Proposed preparation and delivery boundaries
+<a id="proposed-preparation-and-delivery-boundaries"></a>
+
+## Preparation and delivery boundaries
+
+The baseline field, tile, and segment paths are implemented. The training and
+replacement traffic-field branches below remain proposed.
 
 ```mermaid
 flowchart LR
@@ -141,7 +152,7 @@ them offline; panning and route requests never fetch OSM or run a neural network
 Use bounded spatial reads for tiles and inspection. A missing environment
 artifact must leave existing terrain and routing services usable.
 
-Proposed ownership follows the existing [architecture](architecture.md):
+Ownership follows the existing [architecture](architecture.md):
 `sources/` handles acquisition, the existing `environment/` package handles object
 normalization and field preparation, `experiments/` owns training/evaluation,
 `paths/` joins fields to physical segments, and `api/` plus `web/src/` deliver
@@ -249,12 +260,12 @@ where acquisition coverage is valid.
 
 The main routing map now has a bounded G/W/T/H tile path and independent controls.
 See [usage](guide.md#environment-layers-in-the-routing-map),
-[regional preparation](development.md#capital-area-environment-layers), and the
+[regional preparation](development/environment.md#capital-area-environment-layers), and the
 [tile API](reference/api.md#environment-map-tiles). It uses on-demand Web Mercator
 XYZ PNGs from an offline analytical TIFF, with nearest-neighbor resampling,
 versioned cache keys, and bounded source reads. Analytical values remain separate
 from colored display tiles. Regional source acquisition is complete through a
-[shared Finland snapshot](development.md#shared-finland-osm-snapshot-pipeline).
+[shared Finland snapshot](development/environment.md#shared-finland-osm-snapshot-pipeline).
 The local runner accepted visuals, ordinary UI use, and rendering latency on
 2026-11-05. Broader keyboard and screen-reader review remains deferred.
 
@@ -262,7 +273,7 @@ Expose independent toggles, opacity, legends, and coverage/no-data indication in
 the routing map. Preserve overlapping layers and combinations with terrain,
 paths, and route overlays. Check tile seams, zoom changes, rapid panning,
 cancellation, stale responses, keyboard/mobile use, and cold/warm delivery costs.
-This increment changes visualization before environment weights affect routes.
+Layer visibility remains independent of environment route weights.
 
 ### Project fields onto route segments
 
@@ -272,9 +283,9 @@ coverage/support, and raster/network/model identities. It does not sample
 colored tiles. The bounded reader and partial-span integration are available;
 both routing backends can consume it through bounded reads and score arcs with
 explicit weights. Public requests expose four independent environment preferences when the native router has a validated join. All default to Off. Compare representative full and
-partial segment summaries with direct raster sampling before enabling costs.
-Repeated traversals must count each passage when route summaries are added.
-The following cost/UI work consumes this prepared join without raster
+partial segment summaries with direct raster sampling as follow-up validation.
+Repeated traversals count each passage in costs and route summaries.
+The cost/UI path consumes this prepared join without raster
 processing during each route request.
 
 `environment_fields.py` defines Python field names, typed measurements and
@@ -299,10 +310,10 @@ unchanged by the named interface.
 The pure environment cost function and both routing backends now supply four
 nonnegative penalty terms with an explicit conservative policy for NoData and
 unsupported context. Public controls use Low=0.25 and Off=0 for all fields.
-Traffic High uses 4.0; other fields use High=1.0. Regional calibration remains outstanding. Design individual and combined preference
-weights, defaults, ranges, an explicit Off state, and route exposure/coverage
-summaries together. Check route behavior and latency using saved route requests
-before enabling controls. These are integration checks, not a manual
+Traffic High uses 4.0; other fields use High=1.0. Controls and per-field route
+diagnostics are implemented. Regional calibration remains outstanding; compare
+individual and combined preferences using saved routes, including route behavior,
+unknown lengths, and latency. These are integration checks, not a manual
 OSM-labeling exercise. See the
 [cost contract](reference/routing-mathematics.md#prepared-environment-cost-function).
 
@@ -420,54 +431,29 @@ training details in developer inspection rather than ordinary preference control
 Check source holes, tile seams, zoom changes, keyboard/mobile use, rapid panning,
 cancellation, stale responses, and combinations with existing terrain/path layers.
 
-## Later routing integration
+<a id="later-routing-integration"></a>
 
-The separate prepared join samples G/W/T/H into ordered physical-segment
-intervals with validity/support and artifact identity. It follows the existing
-projected/geodesic chainage contract in
-[prepared data](reference/prepared-data.md#published-graph-and-measurements).
-Refine sampling or intersect geometry where coarse cells miss narrow features
-if comparison with direct raster sampling supports that change. Both directed
-arcs share environmental context initially; access remains a separate policy.
-Repeated traversals incur repeated exposure costs.
+## Routing validation
 
-The implemented pure length-equivalent cost is:
+The prepared join and bounded native/reference consumption are implemented.
+Repeated and partial traversals use graph-distance chainage and incur costs on
+each passage. Enabled fields conservatively penalize NoData and unsupported
+context while reporting unknown lengths separately. See the
+[cost contract](reference/routing-mathematics.md#prepared-environment-cost-function)
+for the formula and [prepared data](reference/prepared-data.md#published-graph-and-measurements)
+for chainage and identity rules.
 
-\[
-C(e)=\int_e [1+w_g(1-G(s))+w_w(1-W(s))+w_tT(s)+w_hH(s)]\,ds,
-\qquad w_g,w_w,w_t,w_h\geq0.
-\]
+Outstanding work is saved-route calibration and performance validation. Compare
+individual preferences and combinations against Off, recording length, exposure,
+unknown fraction, expanded states, latency, and tradeoffs. The local runner has
+accepted ordinary environment routing; reproducible measurements remain separate
+acceptance tasks in the [roadmap](roadmap.md#planned-environment-preferences-experiment).
 
-Here ds is graph-distance chainage in metres and the weights are dimensionless.
-Wetland avoidance has its own weight, initially Off, so it does not cancel
-woodland evidence or affect users who have no wetland preference.
-This adds nonnegative penalties and preserves distance as a lower bound; it
-does not define the full existing hill/shape objective. Review native/reference
-cost integration and admissible heuristics before enabling controls. Prove that
-all environment weights Off reproduce existing routes and costs.
+<a id="documentation-transition"></a>
 
-The pure function assigns maximum unit penalty to NoData and unsupported
-context for enabled fields and reports unknown graph metres separately. This
-is a conservative routing choice, not a measured exposure value. The affected
-controls are available with a validated join; regional route acceptance remains outstanding.
-Show route coverage and environment summaries separately from preference
-strength; lack of evidence must not become an apparent quiet or forest-free area.
-
-Version the field artifact by source, feature rules, grid, and model/checkpoint.
-Version its segment join by network identity and sampling rules. Connect the
-separate join to bounded numeric and reference loading, preserving segment
-order, partial-endpoint semantics, and native/reference equivalence. Calibrate individual
-preferences and combinations against Off using saved familiar routes; report
-length, exposure, unknown fraction, expanded states, latency, and route tradeoffs.
-These checks do not require manually validating the underlying OSM objects.
-
-## Documentation transition
-
-As stages ship, move delivered usage to the guide, component boundaries to the
-architecture, configuration/commands to development, artifact contracts to
-prepared-data references, and accepted cost definitions to routing mathematics.
-Remove completed tasks from the roadmap, retaining outstanding runner acceptance
-explicitly. Keep this proposal clearly marked or archive it once superseded.
+Usage belongs in the guide, commands in development recipes, component boundaries
+in architecture, and costs in routing mathematics. This page retains field
+interpretation and the proposed learning protocol.
 
 ## Technical references
 

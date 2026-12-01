@@ -23,13 +23,15 @@ after server startup separately. Before declaring success, choose the hardware,
 number of simultaneous requests, network conditions, and latency percentile to
 use. The 100 ms server target supports this goal but does not replace it.
 
-## Proposed architectural boundaries
+<a id="proposed-architectural-boundaries"></a>
+
+## Architectural direction
 
 Keep preparation and API delivery in Python, with Rust search inside the same
 process. Start by improving which data is shared and how long it stays available.
 These changes can be tested without creating a separate routing service.
 
-| Part | Proposed responsibility |
+| Part | Responsibility and remaining direction |
 | --- | --- |
 | Offline preparation | Publish matching versions of connections, preference observations, path geometry, and experimental landmark tables |
 | Shared graph store | Keep read-only chunks and connection indexes, coordinate loads, and limit cached bytes |
@@ -38,15 +40,16 @@ These changes can be tested without creating a separate routing service.
 | Browser coordinator | Submit the latest settings, replace outdated requests, and measure time until the route is drawn |
 
 A request should first reuse as much prepared data as possible. Shared chunks
-already avoid repeated decoding and validation. The next step is to avoid
-rebuilding all connection indexes whenever the search area changes. Keep data
+already avoid repeated decoding and validation. Matching chunk sets share merged
+connection indexes. The next step is
+to extend reuse across changed chunk sets and oversized areas. Keep data
 from different dataset versions separate. Active searches must keep their chunks
 alive, even after cache eviction. Limit temporary working memory as well as caches.
 
-Next, load only the preference inputs a search needs. Hills, environment, and
-signals already share a [preparation interface](architecture.md#prepared-routing-inputs)
-and can use compact files organized by chunk. Changing a preference weight should
-reuse the observations. Read route diagnostics and display geometry only for the
+Requests load only the preference channels a search needs. Hills, environment, and
+signals already share a [preparation interface](reference/routing-runtime.md#prepared-routing-inputs)
+and can use compact files organized by chunk. Changing weights within an enabled
+channel reuses the observations. Read route diagnostics and display geometry for the
 selected route where possible. Search still needs geometry for snapping and exact
 shape-cost calculations; that geometry cannot be deferred until display.
 
@@ -82,13 +85,15 @@ coverage while keeping local requests fixed and check that memory stays bounded.
 A longer route and a larger prepared dataset create different challenges. A local
 run should load local data even if the prepared dataset covers all of Finland.
 
-Today, `api/sqlite_runs.py` selects a rectangular search area. It checks reached
-boundaries and the returned route, then may retry with a larger rectangle. These
-checks are heuristic: they do not prove that no better route exists outside the
-loaded area. Rust's `chunk_search.rs` guides search with a scaled straight-line
-lower bound, adjusted for temporary endpoint connections. When signals are
-enabled, search also remembers how it arrived at a node so it can charge the
-correct crossing movement.
+Today, `api/sqlite_runs.py` selects a circular region for numeric planning and a
+square for the reference backend. Numeric retries grow the radius by 1.5× and
+shift toward reached frontiers or near-boundary route points. These checks are
+heuristic: they do not prove that no better route exists outside the loaded area.
+Native target searches default to approximate Cartesian Gaussian guidance, with
+geometric/available ALT baseline fallback. Approximate guidance is not a promised
+lower bound. When signals are enabled, search also remembers how it arrived at a
+node so it can charge the correct crossing movement. See the
+[runtime reference](reference/routing-runtime.md) for current loading behavior.
 
 `api/numeric_data.py` caches exact-area graphs and uses the byte-limited shared
 chunk cache in `routing/numeric_store.py`. New areas load and prepare only missing
@@ -117,7 +122,7 @@ packed inputs, enabled channels use the older per-area loading path.
 
 Tests cover overlapping areas, concurrent preparation, eviction, deadlines, and
 route equivalence. Graphs too large for the exact-area cache can still reuse
-chunks that fit the shared cache. See [cache accounting](development.md#export-a-sqlite-network-dataset)
+chunks that fit the shared cache. See [cache accounting](development/numeric-routing.md#export-numeric-routing-and-packed-inputs)
 for what the budgets include.
 
 Active graphs separately reserve conservative working-memory allowances before
@@ -158,7 +163,7 @@ checks after macOS required local administrator authentication.
 New packed exports and conversions add covering indexes for identity scans;
 startup continues to validate every checksum/size record. Existing compressed
 pairs can be republished with these indexes without rewriting payloads. See
-[preparation commands](development.md#export-a-sqlite-network-dataset).
+[preparation commands](development/numeric-routing.md#export-numeric-routing-and-packed-inputs).
 The [November 25 loading follow-up](archive/history/2026-11-25-routing-loading.md)
 records 250 matching responses, fresh-worker startup medians of 810/295 ms, and
 about 10% lower repeated preparation time for the longest mixed case. First hill
@@ -244,10 +249,11 @@ called landmarks. Triangle inequalities then give a lower bound on the distance
 still to travel. The approach is described in Goldberg and Harrelson's
 [2004 report](https://www.microsoft.com/en-us/research/wp-content/uploads/2004/07/tr-2004-24.pdf)
 and [conference version](https://www.microsoft.com/en-us/research/wp-content/uploads/2005/01/soda05.pdf).
-The experiment is implemented separately from production routing, which retains
-its geometric heuristic. The starting scope agreed on 2026-11-26 is distance-only
+The experiment is implemented separately from production routing, which uses
+Gaussian guidance with geometric fallback and no production landmark tables.
+The starting scope agreed on 2026-11-26 is distance-only
 ALT with float32 tables, followed by experiments with independent hill and
-environment cost components. See the [experiment commands](development.md#landmark-routing-experiment).
+environment cost components. See the [experiment commands](development/routing-experiments.md#landmark-routing-experiment).
 
 Preparation selects at most 32 landmarks using deterministic network-distance
 farthest-point sampling on an undirected relaxation of the largest weakly
@@ -318,7 +324,7 @@ float32. Float16 is not the starting format.
 
 ### Cost-component follow-up
 
-First benchmark distance-only ALT against the current geometric heuristic. Then
+First benchmark distance-only ALT against explicit baseline geometric guidance. Then
 experiment with separate tables for the unweighted hill penalty and each of the
 four environment penalties, using the same landmarks. Each table contains
 shortest-path costs for that component alone on the relaxed graph, in both
@@ -344,7 +350,7 @@ and complete request latency before retaining it. Selected blended-profile
 tables are a later experiment if independent components are too weak; their
 runtime applicability needs a separate lower-bound justification.
 
-Landmark tables alone neither remove rectangular loading nor prove that an
+Landmark tables alone neither remove bounded-region loading nor prove that an
 unloaded detour cannot improve a route. Such a proof needs valid bounds for every
 possible exit and continuation, compared with the cost of a known complete route.
 

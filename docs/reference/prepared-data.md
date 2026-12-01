@@ -151,8 +151,8 @@ The preview manifest lists available layers. The frontend omits standalone park
 controls even for bundles supplying a diagnostic preview, and displays only score
 channels actually present in the sampled TIFF.
 
-See [usage](../guide.md#experimental-environment-rasters) and
-[preparation](../development.md#prepare-environment-rasters).
+See [usage](environment-inspection.md#experimental-environment-rasters) and
+[preparation](../development/environment.md#prepare-environment-rasters).
 
 ## Elevation products
 
@@ -187,7 +187,7 @@ siblings without rebuilding path or numeric routing datasets.
 The store reuses matching ready products. Missing derivatives may be generated
 on request; there is no automatic disk eviction or inter-process acquisition
 lock. Preparation and serving commands are in
-[Prepare elevation](../development.md#prepare-elevation).
+[Prepare elevation](../development/data-preparation.md#prepare-elevation).
 
 ## Published graph and measurements
 
@@ -261,7 +261,7 @@ the interactive path service requires measurements and coverage.
 
 Export writes a staging database and publishes without overwriting an existing
 destination. Schema/model changes require re-export to a new file. See
-[SQLite export](../development.md#export-a-sqlite-network-dataset).
+[SQLite export](../development/data-preparation.md#export-a-sqlite-network-dataset).
 
 ## Traffic-light sidecar
 
@@ -299,7 +299,7 @@ The SQLite path service discovers this file beside `network.sqlite`; absence
 supports Signals Off only. A mismatched sidecar fails identity validation.
 Connections and native maps live with their dataset/working-set owners; restart
 the API after publishing a sidecar. See
-[preparation](../development.md#prepare-traffic-light-passages) and
+[preparation](../development/data-preparation.md#prepare-traffic-light-passages) and
 [attribution limitations](../traffic-light-avoidance.md#evidence-and-attribution).
 
 ## Selected windows and identities
@@ -417,7 +417,7 @@ requests; UI preference controls are not yet enabled.
 It is separate from the immutable network and numeric routing databases, so
 publishing new raster fields does not require re-exporting graph topology. The
 corresponding CLI and required inputs are in
-[development](../development.md#capital-area-environment-layers).
+[development](../development/environment.md#capital-area-environment-layers).
 
 ## Shared OSM snapshot and regional source bundles
 
@@ -450,4 +450,4 @@ raster preparation can consume either PBF-derived or Overpass-derived sources.
 sidecar binds the source PBF and export checksum; explicit path preparation
 verifies it and propagates source identities into graph provenance. Existing
 Overpass JSON inputs without PBF sidecars retain their explicit-input behavior.
-See [commands](../development.md#shared-finland-osm-snapshot-pipeline).
+See [commands](../development/environment.md#shared-finland-osm-snapshot-pipeline).

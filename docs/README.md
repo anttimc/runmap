@@ -4,6 +4,15 @@ Start with the [guide](guide.md) for what exists, [goals](goals.md) for why it
 exists, and [roadmap](roadmap.md) for outstanding work. Use the
 [glossary](glossary.md) for the meaning of code and data terms in Runmap.
 
+For a first read, follow **README → guide → architecture**. For a fresh checkout,
+start with [development](development.md), then its preparation recipes. Technical
+references define exact contracts; experiment recipes and archived measurements
+do not establish current performance or acceptance.
+
+The December 1, 2026 overview review checked these pages against API startup,
+routing defaults, frontend controls, and build configuration. It did not repeat
+the archived measurements or validate every mathematical derivation.
+
 | Page | Authoritative content |
 | --- | --- |
 | [Project README](../README.md) | Introduction and quick start |
@@ -15,8 +24,14 @@ exists, and [roadmap](roadmap.md) for outstanding work. Use the
 | [Glossary](glossary.md) | Runmap meanings of network, search, preference, storage, and runtime terms |
 | [Architecture](architecture.md) | High-level components, dependencies, data flow, and ownership boundaries |
 | [Development](development.md) | Setup, preparation, commands, and configuration |
+| [Preparation recipes](development/data-preparation.md) | Elevation, path import, network SQLite export, and traffic-light preparation |
+| [Environment setup](development/environment.md) | Pilot and regional acquisition, raster preparation, and shared OSM snapshot commands |
+| [Numeric routing setup](development/numeric-routing.md) | Numeric export, packed inputs, cache/admission budgets, circular loading, and Gaussian configuration |
+| [Local Suunto setup](development/suunto.md) | Optional importer configuration and local operation storage |
 | [Prepared data](reference/prepared-data.md) | OSM snapshots, artifact identity, publication, network schema, and spatial-selection contracts |
 | [API reference](reference/api.md) | Endpoint roles, result contracts, search limits, and request/cache lifetimes |
+| [Routing runtime](reference/routing-runtime.md) | Graph reuse, loading coordination, preference attachment, and native/reference boundaries |
+| [Environment inspector](reference/environment-inspection.md) | Developer pilot inspection and raster interpretation |
 | [Numeric routing format](numeric-routing-format.md) | Routing file versions, matching rules, binary layout, and memory ownership |
 | [Routing scalability](routing-scalability.md) | How requests reuse data, proposed search improvements, and open route-reshaping decisions |
 | [Gaussian routing plan](gaussian-routing-plan.md) | Approximate Cartesian implementation scope and outstanding route-quality/deployment validation |
@@ -25,6 +40,9 @@ exists, and [roadmap](roadmap.md) for outstanding work. Use the
 | [Terrain mathematics](reference/terrain-mathematics.md) | Terrain calculations |
 | [Routing mathematics](reference/routing-mathematics.md) | Planner calculations |
 | [Loop-length mixtures](reference/loop-length-mixture.md) | MAP polynomial mixture mathematics and implementation; proposed GP uncertainty and adaptive sampling |
+| [Routing benchmarks](development/routing-benchmarks.md) | Backend and browser performance reproduction commands |
+| [Routing experiments](development/routing-experiments.md) | Landmark, Gaussian-table, and reference-kernel experiment commands |
+| [Loop-length experiments](development/loop-experiments.md) | Grid sampling, model fitting, multi-start sweeps, and calibration export commands |
 | [Archive](archive/README.md) | Dated plans, experiments, and supporting artifacts |
 
 ## Writing clearly
@@ -54,6 +72,9 @@ for current behavior.
 
 - Give each behavior, default, and unresolved task one authoritative home;
   link to it instead of repeating its description across documents.
+- Begin long references with a short summary and reading map. Split by reader
+  task when setup, experiments, and internals obscure the main flow. Keep dense
+  formulas and binary contracts together when a split would make them harder to use.
 - Describe module purpose in module docstrings or documentation comments. Keep
   internal code explanations close to the implementation. Architecture covers
   component relationships; contracts and formats belong in technical references.

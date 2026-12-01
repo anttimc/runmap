@@ -31,7 +31,7 @@ order does not establish execution order.
 
 ## Environment follow-up validation
 
-The [four-field raster baseline](guide.md#experimental-environment-rasters) and
+The [four-field raster baseline](reference/environment-inspection.md#experimental-environment-rasters) and
 [environment routing controls](environment-preferences.md) are delivered.
 Remaining reproducible validation work:
 
@@ -202,7 +202,7 @@ Other remaining work:
 ## Loop recommendation experiments
 
 - Reproduce and fix archived snapped-endpoint offset errors from the
-  [grid experiment](development.md#loop-length-parameter-grid), separately from
+  [grid experiment](development/loop-experiments.md#loop-length-parameter-grid), separately from
   unreachable cases.
 - Develop residual uncertainty and network/partition features for polynomial
   estimates; add coefficient/gate uncertainty to the
@@ -336,7 +336,7 @@ These measurements do not complete route-level or interaction acceptance.
   shell overlap, dragging/stale responses, and cold/warm latency. The
   [offline polynomial comparison](archive/history/60-extended-width-polynomials.md)
   is complete; browser and local runner acceptance remain open.
-- Review [grid-sampled routes](development.md#loop-length-parameter-grid) at
+- Review [grid-sampled routes](development/loop-experiments.md#loop-length-parameter-grid) at
   contrasting locations/preferences.
 - Test polynomial transfer and residual/network features on held-out regions
   and width slices, including switches, crossings, repetition, and target success.

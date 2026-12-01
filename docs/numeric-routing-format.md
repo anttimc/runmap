@@ -1,6 +1,5 @@
 # Numeric routing artifacts
 
-
 The numeric routing database stores the pedestrian graph as integer IDs and typed
 arrays. Python loads the relevant chunks, and Rust searches them directly. This
 avoids reconstructing Python records for every node and arc during a request.
@@ -9,13 +8,20 @@ server caches loaded data within byte budgets for planning and distance explorat
 
 “Numeric” describes this data representation; “native” means the compiled Rust
 implementation. The [glossary](glossary.md) explains these and other terms. The
-[architecture](architecture.md#routing-backend-boundaries) describes the request
+[architecture](reference/routing-runtime.md#routing-backend-boundaries) describes the request
 flow; this page specifies file versions, layouts, and validation rules supporting
 the [100 ms routing goal](100ms-routing-architecture.md).
 
 The [schema visualization](reference/numeric-routing-schema.svg) shows
 the legacy schema-2 database tables, indexes, and declared foreign keys. See
 [generation instructions](reference/schema-visualization.md) to refresh it.
+
+Read [Export and read](#export-and-read) for matching and selection rules,
+[Binary layout](#binary-layout) for graph buffers, and
+[Packed routing inputs](#packed-routing-inputs) for optional channels and required
+topology-v3 pairing. [Landmarks](#experimental-landmark-artifact) are experimental;
+the [Gaussian table](#embedded-gaussian-guidance-table) supports default guidance.
+For setup commands, use [numeric routing setup](development/numeric-routing.md).
 
 ## Export and read
 
@@ -58,7 +64,7 @@ The optional `runmap.paths.compact_routing` conversion publishes SQLite schema 3
 with binary format 3 and a paired compressed input artifact. It preserves topology
 identities, geometry, access masks, bounds, and adjacency; it removes all four hill
 columns and the `hill_intervals` table. Routing hill data lives solely in the paired
-input artifact. See [conversion instructions](development.md#export-a-sqlite-network-dataset).
+input artifact. See [conversion instructions](development/numeric-routing.md#export-numeric-routing-and-packed-inputs).
 Readers accept schema/format pairs (1, 2), (2, 2), and (3, 3).
 Default API discovery prefers `numeric-routing-v3.sqlite`, then version 2.
 
@@ -87,7 +93,7 @@ distinguish circular and square selections; merged connections remain reusable
 for identical chunk sets. Packed input channels follow the selected chunk set.
 Native node-position lookup returns only requested active frontier nodes for
 directed disk expansion, without exporting a regional node-coordinate array.
-See [trial commands](development.md#circular-loading-trial).
+See [trial commands](development/numeric-routing.md#circular-loading-trial).
 
 `iter_numeric_payloads` supplies the same immutable bytes directly to Rust,
 avoiding the intermediate NumPy descriptors when a native graph is loaded.
@@ -108,7 +114,7 @@ and be shared across those selections; endpoint detail and costs remain local.
 Reselection cannot expand beyond the coverage of partially prepared inputs.
 Changed chunk sets still require merging; this is not incremental traversal over
 a persistent global graph index. Active graph admission is separate from retained
-cache accounting; see [working memory](development.md#export-a-sqlite-network-dataset).
+cache accounting; see [working memory](development/numeric-routing.md#export-numeric-routing-and-packed-inputs).
 
 ## Identity and chunk connections
 
@@ -194,7 +200,7 @@ prepared request graph, not `NumericEndpoint`, which contains only location data
 Legacy graph-cache keys remain independent of endpoints and hill preferences.
 Legacy embedded intervals remain usable without conversion.
 
-Hills are one channel of [prepared routing inputs](architecture.md#prepared-routing-inputs),
+Hills are one channel of [prepared routing inputs](reference/routing-runtime.md#prepared-routing-inputs),
 alongside mapped environment fields and directed signals. Older topology files
 also contain hill data for compatibility. Packed inputs load hill totals through
 the same interface as other channels; topology format 3 removes the duplicated
@@ -311,7 +317,7 @@ environment arrays. Signal lookups are assembled for selected outgoing segments
 and retain arrivals from outside the window. Active graphs keep their inputs
 alive after cache eviction or database closure.
 
-See [preparation and cache budgets](development.md#export-a-sqlite-network-dataset).
+See [preparation and cache budgets](development/numeric-routing.md#export-numeric-routing-and-packed-inputs).
 
 Export validates finite values, dimensions, references, incidence, CSR consistency,
 bounds, flags, and IDs, then stores a checksum. Decoding always validates header,
@@ -409,7 +415,7 @@ reached-node IDs/distances; numeric endpoint metadata for inspected segments is
 queried on demand from the source database. Their byte/TTL budget excludes graph
 owners because snapshot result bytes remain valid independently of graph-cache
 eviction or shutdown. Profiles, partial starts, whole-interval inclusion, and
-frontier expansion retain reference semantics. See [API setup](development.md#export-a-sqlite-network-dataset)
+frontier expansion retain reference semantics. See [API setup](development/numeric-routing.md#export-numeric-routing-and-packed-inputs)
 and [complete request timings](100ms-routing-architecture.md).
 
 ```sh
@@ -439,7 +445,7 @@ window expansion, and do not establish a complete 100 ms request guarantee.
 The opt-in distance-only ALT experiment publishes a separate directory; it does
 not change the numeric database format or enable landmarks in normal API routing.
 See [selection and runtime boundaries](routing-scalability.md#landmark-experiment)
-and [preparation/comparison commands](development.md#landmark-routing-experiment).
+and [preparation/comparison commands](development/routing-experiments.md#landmark-routing-experiment).
 
 The `directed-relaxed-distance-f32-v1` artifact contains:
 

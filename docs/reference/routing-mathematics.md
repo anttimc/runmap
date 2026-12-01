@@ -5,6 +5,14 @@ is better under those settings; it is not a prediction of running time. The
 [glossary](../glossary.md) explains arcs, traversals, weights, and shape fields
 before the formulas below define their calculations.
 
+Read [geometry and settings](#1-geometry-and-settings),
+[shape penalties](#2-loop-shape-penalties), [hills](#3-hill-penalty),
+[environment costs](#prepared-environment-cost-function), and
+[signal passages](#traffic-light-passages) for the objective. Approximate
+[Gaussian guidance](#native-approximate-gaussian-guidance) orders search;
+the [turnaround estimate](#turnaround-region-estimate) is a separate advisory model.
+Offline continuous-field and Cartesian prototypes are labeled separately below.
+
 Numeric run planning defaults to a disk centered at the midpoint of the snapped
 endpoints, with radius 1.1 times their separation (minimum diameter 1,000 m). For an envelope $[w,e] \times [s,n]$, center $(c_x,c_y)$ and
 radius $r$, retain the envelope when
@@ -25,7 +33,7 @@ segments. Far endpoints of whole crossing segments do not dominate direction
 through their distance. These rules remain heuristic;
 avoiding the frontier does not prove that no cheaper route exists outside the
 disk. Reference routing retains square loading; see the
-[loading configuration](../development.md#circular-loading-trial).
+[loading configuration](../development/numeric-routing.md#circular-loading-trial).
 
 The current cost-model identifier is `distance-preferences-v1`. The hill model
 is `minetti-excess-uphill-preference-v4`, with weight table
@@ -186,7 +194,7 @@ Both legs share a slice with the goal direction reversed.
 These numerical tables are not admissible heuristics. Finite-domain error,
 first-order discretization, and interpolation remain separate from certification
 against continuous and implemented graph costs. No production search uses them.
-See [reproduction instructions](../development.md#gaussian-distance-tables) and
+See [reproduction instructions](../development/routing-experiments.md#gaussian-distance-tables) and
 the [dated results](../archive/history/2026-11-30-gaussian-tables.md).
 
 ### Cartesian lookup prototype (offline)
@@ -255,7 +263,7 @@ $$
 The connecting segment is radial with cost at most $\Delta$. Selection runs once
 per request; corrected bounds can be combined with existing bounds by maximum.
 No production search currently attaches these experimental tables. See
-[reproduction](../development.md#cartesian-gaussian-lookup-prototype) and
+[reproduction](../development/routing-experiments.md#cartesian-gaussian-lookup-prototype) and
 [measurements and deployment decisions](../archive/history/2026-11-30-gaussian-cartesian.md).
 
 ### Native approximate Gaussian guidance
@@ -284,7 +292,7 @@ estimate prunes against actual-cost budgets or proves infeasibility. Window
 expansion remains heuristic and can change when different frontier nodes are
 visited. Sequential outbound/return construction retains its existing objective.
 
-See [configuration](../development.md#native-gaussian-guidance),
+See [configuration](../development/numeric-routing.md#native-gaussian-guidance),
 [format](../numeric-routing-format.md#embedded-gaussian-guidance-table), and
 [remaining validation](../gaussian-routing-plan.md).
 
